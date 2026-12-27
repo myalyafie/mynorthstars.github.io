@@ -11,7 +11,8 @@ describe('matchFaq', () => {
     expect(matchFaq('what are your opening hours?')?.id).toBe('hours');
     expect(matchFaq('are you open on friday')?.id).toBe('hours');
     expect(matchFaq('is there halal food?')?.id).toBe('halal');
-    expect(matchFaq('how much is soy milk')?.id).toBe('store-products');
+    expect(matchFaq('how much is soy milk')?.id).toBe('store-soya');
+    expect(matchFaq('soya milk price')?.id).toBe('store-soya');
     expect(matchFaq('do you have abaya')?.id).toBe('heritage');
     expect(matchFaq('what is your whatsapp')?.id).toBe('contact');
     expect(matchFaq('can i pay with card')?.id).toBe('payment');
@@ -37,6 +38,41 @@ describe('matchFaq', () => {
     expect(matchFaq('how to book a packge')?.id).toBe('booking');
   });
 
+  it('handles casual and typo phrasings', () => {
+    expect(matchFaq('how to bok a package')?.id).toBe('booking');
+    expect(matchFaq('phne number')?.id).toBe('contact');
+    expect(matchFaq('where r u')?.id).toBe('location');
+    expect(matchFaq('what is khadem')?.id).toBe('identity');
+    expect(matchFaq('what is your company')?.id).toBe('company-info');
+    expect(matchFaq('thx')?.id).toBe('thanks');
+    expect(matchFaq('see ya')?.id).toBe('bye');
+    expect(matchFaq('food')?.id).toBe('restaurant');
+    expect(matchFaq('do u ship to penang')?.id).toBe('delivery');
+    expect(matchFaq('dental')?.id).toBe('medical');
+    expect(matchFaq('help')?.id).toBe('capabilities');
+    expect(matchFaq('what do u do')?.id).toBe('capabilities');
+    expect(matchFaq('privacy policy')?.id).toBe('legal');
+    expect(matchFaq('terms')?.id).toBe('legal');
+    expect(matchFaq('price?')?.id).toBe('pricing');
+    expect(matchFaq('how much?')?.id).toBe('pricing');
+  });
+
+  it('lists the real packages for a destination price question', () => {
+    const bali = matchFaq('how much for bali');
+    expect(bali?.id).toBe('packages-indonesia');
+    expect(bali?.answer.en).toContain('Bali express 4 days / 3 nights — 2400 RM');
+    expect(bali?.answer.en).not.toContain('3800');
+
+    const turkey = matchFaq('best package for turkey');
+    expect(turkey?.id).toBe('packages-turkey');
+    expect(turkey?.answer.en).toContain('Turkey Istanbul 7 days / 6 nights — 4799 RM');
+
+    const malaysia = matchFaq('family trip to malaysia');
+    expect(malaysia?.id).toBe('packages-malaysia');
+    // medical keeps priority over destination lookup
+    expect(matchFaq('medical trip to malaysia')?.id).toBe('medical');
+  });
+
   it('routes medical questions to the medical tourism answer', () => {
     expect(matchFaq('i am sick')?.id).toBe('medical');
     expect(matchFaq("i'm not feeling well")?.id).toBe('medical');
@@ -59,7 +95,6 @@ describe('matchFaq', () => {
 
   it('returns null for unrelated messages so the model can answer', () => {
     expect(matchFaq('lankw')).toBeNull();
-    expect(matchFaq('i want a family trip to Malaysia for a week')).toBeNull();
     expect(matchFaq('merry christmas')).toBeNull();
     expect(matchFaq('i love this package')).toBeNull();
     expect(matchFaq('')).toBeNull();

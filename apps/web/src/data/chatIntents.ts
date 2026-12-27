@@ -1,7 +1,7 @@
 // Small intent helpers for «خادم زربيان».
 
 const GREETING =
-  /^(hi|hello|hey|good morning|good evening|مرحبا|مرحبًا|هلا|أهلا|اهلا|السلام عليكم|سلام|صباح الخير|مساء الخير)[\s!.,?؟]*$/i;
+  /^(hi|hello|hey|hi there|hello there|hey there|yo|sup|whats up|what's up|good morning|good afternoon|good evening|good night|how are you|how r u|how ru|how are u|salam|salam alaikum|salamualaikum|مرحبا|مرحبًا|مرحبتين|هلا|اهلين|أهلا|اهلا|السلام عليكم|سلام|صباح الخير|صباح النور|مساء الخير|مساء النور|كيفك|كيف حالك|شلونك|وش اخبارك)[\s!.,?؟]*$/i;
 
 function normalizeIntent(text: string): string {
   return text

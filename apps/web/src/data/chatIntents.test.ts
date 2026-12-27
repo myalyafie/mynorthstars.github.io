@@ -10,7 +10,21 @@ import {
 
 describe('isGreeting', () => {
   it('matches bare greetings in Arabic and English', () => {
-    for (const text of ['hi', 'Hello!', 'مرحبا', 'السلام عليكم', 'هلا', ' good morning ']) {
+    for (const text of [
+      'hi',
+      'Hello!',
+      'مرحبا',
+      'السلام عليكم',
+      'هلا',
+      ' good morning ',
+      "what's up",
+      'how are you',
+      'how r u',
+      'salam',
+      'صباح النور',
+      'كيفك',
+      'اهلين'
+    ]) {
       expect(isGreeting(text), text).toBe(true);
     }
   });

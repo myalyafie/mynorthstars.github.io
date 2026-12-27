@@ -1700,7 +1700,7 @@ Wedding gift box | 399 RM | Embroidered velvet sujjadah, mini burner, oud attar 
 ## FAQ · Who is Khadem Zurbian
 
 - id: `faq-identity`
-- tags: who are you, what are you, your name, what is your name, whats your name, introduce yourself, are you a bot, are you a robot, are you ai, are you human, من انت, ما اسمك, وش اسمك, عرف عن نفسك, هل انت روبوت, هل انت ذكاء اصطناعي
+- tags: who are you, who r u, who ru, hu r u, what are you, your name, what is your name, whats your name, what is khadem, khadem, zurbian, introduce yourself, are you a bot, are you a robot, are you ai, are you human, من انت, ما اسمك, وش اسمك, منو انت, خادم زربيان, عرف عن نفسك, هل انت روبوت, هل انت ذكاء اصطناعي
 
 **AR**
 
@@ -1713,7 +1713,7 @@ I am Khadem Zurbian, your dedicated assistant. I help with products, services an
 ## FAQ · What I can help with
 
 - id: `faq-capabilities`
-- tags: what can you do, how can you help, what do you offer, what services, ماذا تستطيع, ماذا يمكنك, كيف تساعدني, كيف يمكنك مساعدتي, وش تقدر, ماذا تقدمون
+- tags: what can you do, how can you help, what do you offer, what services, help, help me, what do u do, what can u do, wat can u do, how to use, whats this, what is this, ماذا تستطيع, ماذا يمكنك, كيف تساعدني, كيف يمكنك مساعدتي, كيف استخدم, ماذا افعل, وش اسوي, وش تقدر, وش عندكم, ايش عندكم, ماذا تقدمون, ماذا عندكم
 
 **AR**
 
@@ -1726,7 +1726,7 @@ I can help you choose products, services or travel packages, share prices and bo
 ## FAQ · Medical tourism — feeling unwell
 
 - id: `faq-medical`
-- tags: i am sick, i'm sick, im sick, sick, ill, illness, unwell, not feeling well, feel sick, pain, in pain, disease, symptom, symptoms, doctor, hospital, treatment, surgery, operation, checkup, check up, health screening, medical, medical tourism, medical treatment, screening, cardiac, heart, knee, ivf, fertility, bariatric, weight loss, مريض, مريضة, انا مريض, تعبان, تعبانة, مرض, مرضى, وجع, الم, طبيب, دكتور, مستشفى, علاج, فحص, سياحة علاجية, عملية, جراحة, قلب, ركبة, أطفال الأنابيب, سمنة
+- tags: i am sick, i'm sick, im sick, sick, ill, illness, unwell, not feeling well, feel sick, pain, in pain, disease, symptom, symptoms, doctor, hospital, treatment, surgery, operation, checkup, check up, health screening, medical, medical tourism, medical treatment, screening, cardiac, heart, knee, ivf, fertility, bariatric, weight loss, dental, tooth, teeth, اسنان, مريض, مريضة, انا مريض, تعبان, تعبانة, مرض, مرضى, وجع, الم, طبيب, دكتور, مستشفى, علاج, فحص, سياحة علاجية, عملية, جراحة, قلب, ركبة, أطفال الأنابيب, سمنة
 
 **AR**
 
@@ -1808,7 +1808,7 @@ I can see your passion! Settle your relationship first and book a trip with us s
 ## FAQ · How to book
 
 - id: `faq-booking`
-- tags: how to book, how do i book, how can i book, book a package, book, booking, reserve, reservation, كيف احجز, طريقة الحجز, حجز باقة, احجز, حجز
+- tags: how to book, how do i book, how can i book, book a package, book, bok, boook, booking, bookng, bookin, reserve, reservation, كيف احجز, طريقة الحجز, حجز باقة, احجز, حجز, ابي باكدج, باكدج, بكج
 
 **AR**
 
@@ -1831,6 +1831,19 @@ Choose a package, then pay online via Stripe (in full or a 20% deposit) or book 
 
 Online payment via Stripe (cards, FPX, Apple Pay). Packages can be paid in full or with a 20% deposit and the rest later. Booking via WhatsApp is also available.
 
+## FAQ · Prices
+
+- id: `faq-pricing`
+- tags: price, prices, pricing, how much, how much does it cost, cost, rate, rates, cheap, cheapest, كم سعر, بكم, بكم الباقة, الاسعار, كم يكلف, وش السعر, السعر, ارخص
+
+**AR**
+
+تبدأ باقات السفر من 150 RM (استقبال وتوديع من المطار)، وحليب الصويا من 3 RM، وبرامج السياحة العلاجية من 600 RM. أخبرني بالوجهة أو المنتج وسأعطيك السعر الحالي بدقة.
+
+**EN**
+
+Travel packages start from 150 RM (Airport pickup & drop-off), soy milk from 3 RM and medical programmes from 600 RM. Tell me the destination or product and I'll quote the exact current price.
+
 ## FAQ · Refund and cancellation
 
 - id: `faq-refund`
@@ -1844,10 +1857,23 @@ Online payment via Stripe (cards, FPX, Apple Pay). Packages can be paid in full 
 
 For a refund, change or cancellation, contact our team at group@northstars.my or WhatsApp +60 11-5782 9925 and we will help you.
 
+## FAQ · Privacy policy and terms
+
+- id: `faq-legal`
+- tags: privacy, privacy policy, terms, terms and conditions, policy, policies,  cookies, سياسة الخصوصية, الخصوصية, الشروط والأحكام, الشروط, الأحكام
+
+**AR**
+
+سياسة الخصوصية: /privacy/ — الشروط والأحكام: /terms/. لا نستخدم كوكيز خاصة بنا، وبيانات الاستفسارات محفوظة في Cloudflare ولا تُباع، وبيانات البطاقة تُعالج عبر Stripe.
+
+**EN**
+
+Privacy policy: /privacy/ — Terms & conditions: /terms/. The site sets no first-party cookies, inquiry data is stored on Cloudflare and never sold, and card data is handled by Stripe.
+
 ## FAQ · Contact us
 
 - id: `faq-contact`
-- tags: contact, phone number, whatsapp number, whatsapp, phone, email, email address, how to contact, customer service, تواصل, رقم الهاتف, رقم الواتساب, بريد إلكتروني, كيف اتواصل, خدمة العملاء, ايميل, الإيميل
+- tags: contact, phone number, whatsapp number, whatsapp, phone, phne, fone, numba, email, email address, how to contact, customer service, تواصل, رقم الهاتف, رقم الواتساب, رقمكم, وش رقمكم, الرقم, بريد إلكتروني, كيف اتواصل, خدمة العملاء, ايميل, الإيميل, ايميلكم, بريدكم
 
 **AR**
 
@@ -1860,7 +1886,7 @@ Reach us on WhatsApp +60 11-5782 9925 or email group@northstars.my — travel: t
 ## FAQ · Office location
 
 - id: `faq-location`
-- tags: where are you, location, address, office, where is your office, اين انتم, وين موقعكم, العنوان, الموقع, وين مكتبكم
+- tags: where are you, where r u, where are u, where u at, location, address, adress, office, where is your office, اين انتم, وين موقعكم, وين انتوا, وين انت, وينكم, العنوان, الموقع, وين مكتبكم
 
 **AR**
 
@@ -1886,7 +1912,7 @@ Opening hours: Al-Gharamah Arab Restaurant 11:00 – 23:00, Al-Gharamah Arab Foo
 ## FAQ · Delivery and shipping
 
 - id: `faq-delivery`
-- tags: delivery, shipping, ship, how long is delivery, توصيل, شحن, التوصيل, الشحن, كم يستغرق التوصيل
+- tags: delivery, deliver, delivers, shipping, ship, ships, ship to, do you deliver, how long is delivery, توصيل, شحن, التوصيل, الشحن, كم يستغرق التوصيل
 
 **AR**
 
@@ -1948,10 +1974,10 @@ We have a professional Arabic-speaking female guide for women-only groups: 450 R
 
 Airport pickup & drop-off is available 24/7: 150 RM per car from KLIA / KLIA2 to your Kuala Lumpur hotel.
 
-## FAQ · Store products
+## FAQ · Soy milk
 
-- id: `faq-store-products`
-- tags: soy milk, soya milk, what products, حليب الصويا, حليب صويا, منتجاتكم, ماذا تبيعون, وش تبيعون
+- id: `faq-store-soya`
+- tags: soy milk, soya milk, soy, soya, حليب الصويا, حليب صويا, منتجاتكم, ماذا تبيعون, وش تبيعون
 
 **AR**
 
@@ -1960,6 +1986,19 @@ Airport pickup & drop-off is available 24/7: 150 RM per car from KLIA / KLIA2 to
 **EN**
 
 We sell soy milk in three sizes (250 ml 3 RM, 500 ml 6 RM, 1 litre 12 RM) in the online store /ecommerce/, with delivery across Malaysia and Stripe payment.
+
+## FAQ · Store products
+
+- id: `faq-store-products`
+- tags: what products, منتجاتكم, ماذا تبيعون, وش تبيعون
+
+**AR**
+
+متجرنا يضم حليب الصويا وأطقم المتجر التراثي وأدوات العطور والهدايا — استعرضوا /ecommerce/ و/ecommerce/heritage/.
+
+**EN**
+
+Our store sells soy milk plus the Arabian Heritage range (abayas, thobes, prayer essentials, oud and gifts) — browse /ecommerce/ and /ecommerce/heritage/.
 
 ## FAQ · Arabian Heritage & Lifestyle Store
 
@@ -1977,7 +2016,7 @@ Visit the Arabian Heritage & Lifestyle Store (/ecommerce/heritage/) with five de
 ## FAQ · Al-Gharamah Arab Restaurant
 
 - id: `faq-restaurant`
-- tags: restaurant, arab restaurant, menu, dining, مطعم, المطعم, مأكولات, قائمة الطعام
+- tags: restaurant, arab restaurant, menu, dining, food, مطعم, المطعم, مأكولات, قائمة الطعام, اكل
 
 **AR**
 
@@ -2029,7 +2068,7 @@ Yusof Ventures offers second-home consulting, the MM2H programme and second-home
 ## FAQ · About the company
 
 - id: `faq-company-info`
-- tags: what companies, your companies, who owns, about us, about the company, شركاتكم, ما هي شركاتكم, من يملك, عن الشركة, عن المجموعة
+- tags: what companies, your companies, what is your company, your company, which company, what company, who owns, about us, about the company, شركاتكم, شركتكم, ما هي شركاتكم, اي شركة, من انتم, من يملك, عن الشركة, عن المجموعة
 
 **AR**
 
@@ -2042,7 +2081,7 @@ Alyafie Group is the parent company of NorthStar Travel, Al-Gharamah Medical Tou
 ## FAQ · Thanks
 
 - id: `faq-thanks`
-- tags: thanks, thank you, شكرا, مشكور, يعطيك العافية
+- tags: thanks, thank you, thx, tnx, ty, thanx, شكرا, شكرا جزيلا, مشكور, تسلم, يعطيك العافية
 
 **AR**
 
@@ -2055,7 +2094,7 @@ You're welcome! Ask me anything else anytime.
 ## FAQ · Goodbye
 
 - id: `faq-bye`
-- tags: bye, goodbye, see you, مع السلامة, وداعا, الى اللقاء
+- tags: bye, bye bye, goodbye, see you, see ya, see u, cya, take care, مع السلامة, وداعا, الى اللقاء, باي
 
 **AR**
 

@@ -57,6 +57,10 @@ const MEDICAL_EN = MEDICAL_PACKAGES.map(
   (pkg) => `${translate(pkg.title, 'en')} — from ${pkg.priceFrom} RM`
 ).join('; ');
 
+const CHEAPEST_TRAVEL = PACKAGES.filter((pkg) => !pkg.id.startsWith('services-') && !pkg.venture)
+  .slice()
+  .sort((a, b) => a.priceMyr - b.priceMyr)[0];
+
 const ROMANCE_AR =
   'أرى أنك في مزاج رومانسي! رتّب علاقتك أولًا ثم احجز معنا باقة شهر عسل أو رحلة رومانسية. ' +
   'أخبرني بالوجهة وعدد الأيام وعدد المسافرين وسأقترح لك الباقة المناسبة.';
@@ -77,10 +81,16 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     topic: 'identity',
     keywords: [
       'who are you',
+      'who r u',
+      'who ru',
+      'hu r u',
       'what are you',
       'your name',
       'what is your name',
       'whats your name',
+      'what is khadem',
+      'khadem',
+      'zurbian',
       'introduce yourself',
       'are you a bot',
       'are you a robot',
@@ -89,6 +99,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'من انت',
       'ما اسمك',
       'وش اسمك',
+      'منو انت',
+      'خادم زربيان',
       'عرف عن نفسك',
       'هل انت روبوت',
       'هل انت ذكاء اصطناعي'
@@ -107,12 +119,26 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'how can you help',
       'what do you offer',
       'what services',
+      'help',
+      'help me',
+      'what do u do',
+      'what can u do',
+      'wat can u do',
+      'how to use',
+      'whats this',
+      'what is this',
       'ماذا تستطيع',
       'ماذا يمكنك',
       'كيف تساعدني',
       'كيف يمكنك مساعدتي',
+      'كيف استخدم',
+      'ماذا افعل',
+      'وش اسوي',
       'وش تقدر',
-      'ماذا تقدمون'
+      'وش عندكم',
+      'ايش عندكم',
+      'ماذا تقدمون',
+      'ماذا عندكم'
     ],
     answer: {
       ar: 'أساعدك في اختيار المنتجات أو الخدمات أو الباقات السياحية، وأعرض الأسعار وتفاصيل الحجز، وأجيب عن أسئلة الشركة ووسائل التواصل.',
@@ -157,6 +183,10 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'fertility',
       'bariatric',
       'weight loss',
+      'dental',
+      'tooth',
+      'teeth',
+      'اسنان',
       'مريض',
       'مريضة',
       'انا مريض',
@@ -345,14 +375,21 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'how can i book',
       'book a package',
       'book',
+      'bok',
+      'boook',
       'booking',
+      'bookng',
+      'bookin',
       'reserve',
       'reservation',
       'كيف احجز',
       'طريقة الحجز',
       'حجز باقة',
       'احجز',
-      'حجز'
+      'حجز',
+      'ابي باكدج',
+      'باكدج',
+      'بكج'
     ],
     answer: {
       ar: 'اختر الباقة وادفع إلكترونيًا عبر Stripe (كامل المبلغ أو 20% دفعة حجز) أو احجز عبر واتساب +60 11-5782 9925. أخبرني بالوجهة وعدد الأيام وعدد المسافرين وسأقترح الباقة المناسبة.',
@@ -388,6 +425,35 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     }
   },
   {
+    id: 'pricing',
+    title: 'Prices',
+    topic: 'booking',
+    keywords: [
+      'price',
+      'prices',
+      'pricing',
+      'how much',
+      'how much does it cost',
+      'cost',
+      'rate',
+      'rates',
+      'cheap',
+      'cheapest',
+      'كم سعر',
+      'بكم',
+      'بكم الباقة',
+      'الاسعار',
+      'كم يكلف',
+      'وش السعر',
+      'السعر',
+      'ارخص'
+    ],
+    answer: {
+      ar: `تبدأ باقات السفر من ${CHEAPEST_TRAVEL?.priceMyr ?? 1200} RM (${CHEAPEST_TRAVEL?.name ?? 'هروب إلى لنكاوي'})، وحليب الصويا من 3 RM، وبرامج السياحة العلاجية من 600 RM. أخبرني بالوجهة أو المنتج وسأعطيك السعر الحالي بدقة.`,
+      en: `Travel packages start from ${CHEAPEST_TRAVEL?.priceMyr ?? 1200} RM (${CHEAPEST_TRAVEL?.nameEn ?? 'Langkawi escape'}), soy milk from 3 RM and medical programmes from 600 RM. Tell me the destination or product and I'll quote the exact current price.`
+    }
+  },
+  {
     id: 'refund',
     title: 'Refund and cancellation',
     topic: 'booking',
@@ -408,6 +474,29 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     }
   },
   {
+    id: 'legal',
+    title: 'Privacy policy and terms',
+    topic: 'company',
+    keywords: [
+      'privacy',
+      'privacy policy',
+      'terms',
+      'terms and conditions',
+      'policy',
+      'policies',
+      ' cookies',
+      'سياسة الخصوصية',
+      'الخصوصية',
+      'الشروط والأحكام',
+      'الشروط',
+      'الأحكام'
+    ],
+    answer: {
+      ar: 'سياسة الخصوصية: /privacy/ — الشروط والأحكام: /terms/. لا نستخدم كوكيز خاصة بنا، وبيانات الاستفسارات محفوظة في Cloudflare ولا تُباع، وبيانات البطاقة تُعالج عبر Stripe.',
+      en: 'Privacy policy: /privacy/ — Terms & conditions: /terms/. The site sets no first-party cookies, inquiry data is stored on Cloudflare and never sold, and card data is handled by Stripe.'
+    }
+  },
+  {
     id: 'contact',
     title: 'Contact us',
     topic: 'contact',
@@ -417,6 +506,9 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'whatsapp number',
       'whatsapp',
       'phone',
+      'phne',
+      'fone',
+      'numba',
       'email',
       'email address',
       'how to contact',
@@ -424,11 +516,16 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'تواصل',
       'رقم الهاتف',
       'رقم الواتساب',
+      'رقمكم',
+      'وش رقمكم',
+      'الرقم',
       'بريد إلكتروني',
       'كيف اتواصل',
       'خدمة العملاء',
       'ايميل',
-      'الإيميل'
+      'الإيميل',
+      'ايميلكم',
+      'بريدكم'
     ],
     answer: {
       ar: `تواصل معنا عبر واتساب ${COMPANY.whatsapp} أو البريد group@northstars.my — للسياحة: t.info@northstars.my، للسياحة العلاجية: m.info@northstars.my، للمتجر: e.info@northstars.my، وليوسف فينتشرز: v.info@northstars.my.`,
@@ -441,12 +538,19 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     topic: 'contact',
     keywords: [
       'where are you',
+      'where r u',
+      'where are u',
+      'where u at',
       'location',
       'address',
+      'adress',
       'office',
       'where is your office',
       'اين انتم',
       'وين موقعكم',
+      'وين انتوا',
+      'وين انت',
+      'وينكم',
       'العنوان',
       'الموقع',
       'وين مكتبكم'
@@ -484,8 +588,13 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     topic: 'store',
     keywords: [
       'delivery',
+      'deliver',
+      'delivers',
       'shipping',
       'ship',
+      'ships',
+      'ship to',
+      'do you deliver',
       'how long is delivery',
       'توصيل',
       'شحن',
@@ -565,13 +674,14 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     }
   },
   {
-    id: 'store-products',
-    title: 'Store products',
+    id: 'store-soya',
+    title: 'Soy milk',
     topic: 'store',
     keywords: [
       'soy milk',
       'soya milk',
-      'what products',
+      'soy',
+      'soya',
       'حليب الصويا',
       'حليب صويا',
       'منتجاتكم',
@@ -581,6 +691,16 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     answer: {
       ar: 'نبيع حليب الصويا بثلاثة أحجام (250 مل 3 RM، 500 مل 6 RM، 1 لتر 12 RM) في المتجر الإلكتروني /ecommerce/، مع توصيل عبر ماليزيا ودفع Stripe.',
       en: 'We sell soy milk in three sizes (250 ml 3 RM, 500 ml 6 RM, 1 litre 12 RM) in the online store /ecommerce/, with delivery across Malaysia and Stripe payment.'
+    }
+  },
+  {
+    id: 'store-products',
+    title: 'Store products',
+    topic: 'store',
+    keywords: ['what products', 'منتجاتكم', 'ماذا تبيعون', 'وش تبيعون'],
+    answer: {
+      ar: 'متجرنا يضم حليب الصويا وأطقم المتجر التراثي وأدوات العطور والهدايا — استعرضوا /ecommerce/ و/ecommerce/heritage/.',
+      en: 'Our store sells soy milk plus the Arabian Heritage range (abayas, thobes, prayer essentials, oud and gifts) — browse /ecommerce/ and /ecommerce/heritage/.'
     }
   },
   {
@@ -617,10 +737,12 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'arab restaurant',
       'menu',
       'dining',
+      'food',
       'مطعم',
       'المطعم',
       'مأكولات',
-      'قائمة الطعام'
+      'قائمة الطعام',
+      'اكل'
     ],
     answer: {
       ar: `مطعم الغرامة العربي في كوالالمبور يقدم مأكولات عربية حلال (${RESTAURANT.hours}). الصفحة /restaurant/ — للطلب عبر واتساب +60 11-5782 9925.`,
@@ -702,11 +824,18 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     keywords: [
       'what companies',
       'your companies',
+      'what is your company',
+      'your company',
+      'which company',
+      'what company',
       'who owns',
       'about us',
       'about the company',
       'شركاتكم',
+      'شركتكم',
       'ما هي شركاتكم',
+      'اي شركة',
+      'من انتم',
       'من يملك',
       'عن الشركة',
       'عن المجموعة'
@@ -720,7 +849,19 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     id: 'thanks',
     title: 'Thanks',
     topic: 'smalltalk',
-    keywords: ['thanks', 'thank you', 'شكرا', 'مشكور', 'يعطيك العافية'],
+    keywords: [
+      'thanks',
+      'thank you',
+      'thx',
+      'tnx',
+      'ty',
+      'thanx',
+      'شكرا',
+      'شكرا جزيلا',
+      'مشكور',
+      'تسلم',
+      'يعطيك العافية'
+    ],
     answer: {
       ar: 'على الرحب والسعة! تفضل بسؤال آخر في أي وقت.',
       en: "You're welcome! Ask me anything else anytime."
@@ -730,7 +871,20 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     id: 'bye',
     title: 'Goodbye',
     topic: 'smalltalk',
-    keywords: ['bye', 'goodbye', 'see you', 'مع السلامة', 'وداعا', 'الى اللقاء'],
+    keywords: [
+      'bye',
+      'bye bye',
+      'goodbye',
+      'see you',
+      'see ya',
+      'see u',
+      'cya',
+      'take care',
+      'مع السلامة',
+      'وداعا',
+      'الى اللقاء',
+      'باي'
+    ],
     answer: {
       ar: 'في أمان الله! نتشرف بخدمتكم في أي وقت.',
       en: 'Goodbye! We are happy to help anytime.'
@@ -792,6 +946,114 @@ function wordMatches(queryWord: string, keywordWord: string): boolean {
   return editDistance(queryWord, keywordWord) <= maxDistance;
 }
 
+// ---------- Country package lookup (accurate prices, no model guessing) ----------
+
+const COUNTRY_KEYS: Array<{ country: string; en: string; keys: string[] }> = [
+  {
+    country: 'ماليزيا',
+    en: 'Malaysia',
+    keys: [
+      'malaysia',
+      'ماليزيا',
+      'kuala lumpur',
+      'كوالالمبور',
+      'langkawi',
+      'لنكاوي',
+      'penang',
+      'بينانج'
+    ]
+  },
+  {
+    country: 'تايلاند',
+    en: 'Thailand',
+    keys: ['thailand', 'تايلاند', 'تايلند', 'bangkok', 'بانكوك', 'phuket', 'فوكيت']
+  },
+  {
+    country: 'إندونيسيا',
+    en: 'Indonesia',
+    keys: ['indonesia', 'اندونيسيا', 'bali', 'بالي', 'jakarta', 'جاكرتا']
+  },
+  { country: 'سنغافورة', en: 'Singapore', keys: ['singapore', 'سنغافورة', 'سنغافوره'] },
+  {
+    country: 'تركيا',
+    en: 'Turkey',
+    keys: [
+      'turkey',
+      'تركيا',
+      'istanbul',
+      'اسطنبول',
+      'trabzon',
+      'طرابزون',
+      'cappadocia',
+      'كابادوكيا'
+    ]
+  }
+];
+
+const PACKAGE_ASK_KEYS = [
+  'price',
+  'prices',
+  'cost',
+  'how much',
+  'package',
+  'packages',
+  'trip',
+  'tour',
+  'holiday',
+  'travel',
+  'visit',
+  'go to',
+  'اسافر',
+  'سفر',
+  'ازور',
+  'best',
+  'recommend',
+  'cheap',
+  'cheapest',
+  'باقة',
+  'باقات',
+  'سعر',
+  'كم',
+  'بكم',
+  'ارخص',
+  'افضل',
+  'رحلة',
+  'رحلات',
+  'برنامج'
+];
+
+function countryPackageIntent(country: string, en: string): ChatFaqIntent | null {
+  const pkgs = PACKAGES.filter(
+    (pkg) => pkg.country === country && !pkg.id.startsWith('services-') && !pkg.venture
+  );
+  if (!pkgs.length) return null;
+  const listAr = pkgs.map((pkg) => `${pkg.name} — ${pkg.priceMyr} RM`).join('؛ ');
+  const listEn = pkgs.map((pkg) => `${pkg.nameEn} — ${pkg.priceMyr} RM`).join('; ');
+  return {
+    id: 'packages-' + en.toLowerCase(),
+    title: `${en} packages`,
+    topic: 'travel',
+    keywords: [],
+    answer: {
+      ar: `باقات ${country}: ${listAr}. الحجز عبر صفحة الباقات أو واتساب +60 11-5782 9925.`,
+      en: `${en} packages: ${listEn}. Book on the packages page or WhatsApp +60 11-5782 9925.`
+    }
+  };
+}
+
+function detectCountryPackageQuery(padded: string): ChatFaqIntent | null {
+  const hasAsk = PACKAGE_ASK_KEYS.some((key) => {
+    const normalizedKey = normalizeFaqText(key);
+    return normalizedKey && padded.includes(' ' + normalizedKey + ' ');
+  });
+  if (!hasAsk) return null;
+  for (const entry of COUNTRY_KEYS) {
+    const hit = entry.keys.some((key) => padded.includes(' ' + normalizeFaqText(key) + ' '));
+    if (hit) return countryPackageIntent(entry.country, entry.en);
+  }
+  return null;
+}
+
 /**
  * Match the visitor's message against the FAQ intents using exact word,
  * phrase and fuzzy (typo-tolerant) matching. Returns the best intent or null
@@ -820,10 +1082,18 @@ export function matchFaq(query: string): ChatFaqIntent | null {
         score += 3;
       }
     }
-    if (score > bestScore) {
+    if (
+      score > bestScore ||
+      (score === bestScore && best?.id === 'pricing' && intent.id !== 'pricing')
+    ) {
       bestScore = score;
       best = intent;
     }
   }
+
+  // A destination + price/wish wording is answered with that country's real
+  // package list (prevents the model from inventing prices).
+  const countryIntent = detectCountryPackageQuery(padded);
+  if (countryIntent && (!best || best.id === 'pricing' || bestScore < 4)) return countryIntent;
   return bestScore >= 3 ? best : null;
 }
