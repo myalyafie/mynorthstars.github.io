@@ -112,7 +112,7 @@ function renderCard(item, locale, dict, common) {
               </div>`
     : `<span class="absolute inset-x-0 top-0 h-1.5 w-full bg-linear-to-r from-sky-400 to-sky-300" aria-hidden="true"></span>`;
 
-  return `<article class="relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 ${tag ? 'pt-16' : 'pt-7'} shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md">
+  return `<article class="relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-6 pb-6 pt-9 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md">
               ${ribbon}
               <h3 class="font-display text-xl font-bold leading-snug tracking-tight text-ink rtl:tracking-normal">${esc(name)}</h3>
               <p class="mb-4 mt-1 text-sm text-slate-500">${esc(route)}</p>
