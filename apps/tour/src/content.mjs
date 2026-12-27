@@ -5,7 +5,7 @@
 export const CONTACT = {
   whatsapp: '601157829925',
   phoneDisplay: '+60 11-5782 9925',
-  email: 'northstars@gmail.com'
+  email: 'northstar20251@gmail.com'
 };
 
 const PACKAGE_FEATURES = {

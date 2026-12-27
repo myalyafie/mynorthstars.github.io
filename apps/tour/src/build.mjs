@@ -107,8 +107,8 @@ function renderCard(item, locale, dict, common) {
 
   const ribbon = tag
     ? `<div class="absolute inset-x-0 top-0 flex flex-col items-start">
-                <span class="h-1.5 w-full bg-orange-500" aria-hidden="true"></span>
                 <b class="ms-6 rounded-t-none rounded-b-xl bg-orange-500 px-3.5 py-1 text-xs font-semibold leading-4 text-indigo-950">${esc(tag)}</b>
+                <span class="h-1.5 w-full bg-orange-500" aria-hidden="true"></span>
               </div>`
     : `<span class="absolute inset-x-0 top-0 h-1.5 w-full bg-linear-to-r from-sky-400 to-sky-300" aria-hidden="true"></span>`;
 
