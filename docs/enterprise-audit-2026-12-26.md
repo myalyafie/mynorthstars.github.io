@@ -67,6 +67,9 @@ gate unless noted.
 | F5 | CORS headers had no `Access-Control-Allow-Credentials`. | Added for allowlisted origins only (the origin is validated before being echoed), needed for cookie sessions on subdomain admin pages. |
 | F6 | `/api/admin/orders` loaded every unit's orders + all child rows, then filtered in memory. | Business-unit scope pushed into the D1 orders query; order_items / shipments / order_events are fetched via a scoped subquery (regression test added). |
 | F7 | Stripe sandbox flow was unverified. | Real test-mode purchase executed against the sandbox Payment Link with the documented test card (Playwright, success page confirmed) and saved as the opt-in `e2e/stripe-sandbox.spec.ts` (`E2E_STRIPE=1 pnpm test:stripe-sandbox`). |
+| F8 | Worker/client errors were only visible in console/email, not queryable. | D1 `error_log` table records Worker 500s + client `js_error` reports; `GET /api/admin/errors` (audit.view) returns the latest 100; 30-day retention in the nightly cleanup. |
+| F9 | `AUTH_PEPPER` was optional and unset. | Secret set on the `northstar-api` Worker (random 64-hex); OTP/backup-code digests are now keyed. Existing backup codes were invalidated (regenerate in `/admin/profile/`). |
+| F10 | `worker.mjs` held the whole D1 schema inline. | Schema SQL extracted to `workers/api/src/schema.mjs` (550 lines); test harness loads it as a separate module. |
 
 ## Residual recommendations (not blocking)
 

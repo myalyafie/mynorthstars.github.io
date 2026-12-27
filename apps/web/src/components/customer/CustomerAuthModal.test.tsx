@@ -69,6 +69,7 @@ describe('CustomerAuthModal', () => {
     await user.click(screen.getByRole('button', { name: 'Forgot your password?' }));
 
     // Step 1: enter email and request the reset code.
+    expect(screen.getByRole('heading', { name: 'Reset password' })).toBeInTheDocument();
     const emailInput = screen.getByLabelText('Email address');
     expect(emailInput).toBeInTheDocument();
     fireEvent.change(emailInput, { target: { value: 'amal@example.com' } });

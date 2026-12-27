@@ -51,6 +51,8 @@ The group overview is `/group/`. Staff of one company do not expect revenue from
 
 ### `workers/api/` (Cloudflare Worker)
 - `src/worker.mjs` – all admin, orders, leads, stock, reports, analytics, chat/calls endpoints
+- `src/schema.mjs` – D1 schema SQL (tables/indexes) applied by `ensureSchema()`
+- `src/heritageSeed.mjs` – seed data for the heritage catalogue
 - `test/worker.test.mjs` – Worker tests (node:test)
 - `migrations/` – D1 schema migrations
 - `wrangler.toml` – deployment config (bindings, cron)

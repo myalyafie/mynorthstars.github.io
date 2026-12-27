@@ -7,6 +7,8 @@
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
+import * as brevoOtpModule from '../../src/brevo-otp.mjs';
+
 const WORKER_SOURCE = new URL('../../src/worker.mjs', import.meta.url);
 const SEED_SOURCE = new URL('../../src/heritageSeed.mjs', import.meta.url);
 const SCHEMA_SOURCE = new URL('../../src/schema.mjs', import.meta.url);
@@ -41,6 +43,7 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
   const source = (await readFile(WORKER_SOURCE, 'utf8'))
     .replace(/^import \{ HERITAGE_SEED \} from '\.\/heritageSeed\.mjs';\s*$/m, '')
     .replace(/^import \{ SCHEMA_SQL \} from '\.\/schema\.mjs';\s*$/m, '')
+    .replace(/await import\('\.\/brevo-otp\.mjs'\)/g, '__brevoOtpModule')
     .replace(/^export default/m, 'var __workerModule =');
   const seedSource = (await readFile(SEED_SOURCE, 'utf8')).replace(
     /^export const HERITAGE_SEED =/m,
@@ -61,6 +64,7 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
     TextDecoder,
     crypto: globalThis.crypto,
     ORDERS: kv,
+    __brevoOtpModule: brevoOtpModule,
     fetch:
       fetchMock ||
       (async () => {
@@ -73,12 +77,9 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
   const context = vm.createContext(sandbox);
   vm.runInContext(schemaSource, context, { filename: 'schema.mjs' });
   vm.runInContext(seedSource, context, { filename: 'heritageSeed.mjs' });
-  // Real filename + dynamic-import loader so lazy imports (e.g. brevo-otp.mjs)
-  // resolve from src/ just like they do in the bundled Worker.
-  vm.runInContext(source, context, {
-    filename: WORKER_SOURCE.href,
-    importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER
-  });
+  // The lazy Brevo import is swapped for the imported module above, so the
+  // harness never depends on experimental VM module loading.
+  vm.runInContext(source, context, { filename: 'worker.mjs' });
 
   const workerModule = context.__workerModule;
   const handlers = {};

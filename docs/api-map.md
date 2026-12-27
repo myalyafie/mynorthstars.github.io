@@ -149,6 +149,7 @@ are separate from admin RBAC.
 | GET / PUT | `/admin/reports/settings` | `reports.view` / `reports.settings` |
 | DELETE | `/admin/reports/:date` | `reports.delete` |
 | GET | `/admin/health` | `settings.manage` |
+| GET | `/admin/errors` | `audit.view` — recent Worker 500s + client JS errors (D1 `error_log`, 30-day retention) |
 
 ## Admin – users, permissions, sessions & audit
 
