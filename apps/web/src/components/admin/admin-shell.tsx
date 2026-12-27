@@ -27,6 +27,7 @@ import {
   Star,
   Store,
   Sun,
+  Tag,
   Target,
   UserCircle,
   Users,
@@ -216,6 +217,13 @@ const NAV_GROUPS: Array<{ id: string; labelAr: string; labelEn: string; items: N
       { href: '/admin/customers/', labelAr: 'العملاء', labelEn: 'Customers', icon: Users2 },
       { href: '/admin/inquiries/', labelAr: 'الاستفسارات', labelEn: 'Inquiries', icon: Inbox },
       { href: '/admin/ecommerce/', labelAr: 'المتجر', labelEn: 'Store', icon: Store },
+      {
+        href: '/admin/packages/',
+        labelAr: 'أسعار الباقات',
+        labelEn: 'Package prices',
+        icon: Tag,
+        permission: 'settings.manage'
+      },
       {
         href: '/admin/products/',
         labelAr: 'المنتجات',

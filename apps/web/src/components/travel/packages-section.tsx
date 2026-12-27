@@ -39,6 +39,8 @@ import {
   type TravelProduct
 } from '@/catalogue';
 
+import { livePriceFor, useLivePackagePrices } from '@/lib/live-prices';
+
 import { displayPrice, useCurrency } from './currency-context';
 import { useTravelSearch } from './search-context';
 
@@ -87,6 +89,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
   const [country, setCountry] = useState<CountryKey | 'all'>('malaysia');
   const tabs = [{ key: 'all' as const, label: 'جميع الوجهات' }, ...COUNTRIES];
   const { currency } = useCurrency();
+  const livePrices = useLivePackagePrices();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   // The search query selects the country tab ("all" shows every country).
@@ -135,8 +138,9 @@ export function PackagesSection({ locale }: { locale: Locale }) {
   const filtering = Boolean(query && matchedIds.length > 0);
 
   function price(product: TravelProduct): string {
-    if (product.myr === null) return t('حسب الطلب');
-    const { amount, label } = displayPrice(product.myr, currency);
+    const myr = livePriceFor(livePrices, product.id, product.myr);
+    if (myr === null) return t('حسب الطلب');
+    const { amount, label } = displayPrice(myr, currency);
     const unit = product.priceUnit ? PRICE_UNITS[product.priceUnit] : '';
     return unit ? amount + ' ' + t(label) + ' / ' + t(unit) : amount + ' ' + t(label);
   }
@@ -170,7 +174,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
         id={'svc-' + service.id}
         data-testid="service-card"
         data-product-id={service.id}
-        data-price-myr={service.myr ?? ''}
+        data-price-myr={livePriceFor(livePrices, service.id, service.myr) ?? ''}
         className="flex scroll-mt-28 flex-col rounded-2xl border-2 border-line bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-emerald-600 hover:shadow-xl"
       >
         <div className="mb-3 flex items-center gap-3">
@@ -221,7 +225,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
             {t('باقات السفر الشاملة')}
           </h2>
           <p className="mt-4 leading-relaxed text-ocean-500">
-            {t('كل باقة تشمل الطيران والإقامة والتنقل والجولات، لتصلوا وتستمتعوا دون أي عناء.')}
+            {t('كل باقة تشمل الإقامة والتنقل والجولات. تذاكر الطيران الدولية غير مشمولة وتُحجز بشكل منفصل، ونرتّب لكم تذاكر الطيران الداخلي أيضًا.')}
           </p>
         </div>
 
@@ -302,7 +306,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                 id={'pkg-' + product.id}
                 data-testid="package-card"
                 data-product-id={product.id}
-                data-price-myr={product.myr ?? ''}
+                data-price-myr={livePriceFor(livePrices, product.id, product.myr) ?? ''}
                 data-match={isMatch ? 'true' : undefined}
                 data-selected={selected ? 'true' : undefined}
                 className={[

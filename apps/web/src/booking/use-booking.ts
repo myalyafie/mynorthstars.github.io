@@ -7,6 +7,7 @@ import type { Currency } from '@northstars/travel-core';
 
 import { productById, PACKAGES, type TravelProduct } from '@/catalogue';
 import { trackEvent } from '@/lib/analytics';
+import { useLivePackagePrices, withLivePrice } from '@/lib/live-prices';
 import { useCurrency, displayPrice } from '@/components/travel/currency-context';
 import { readTravelState, useTravelSearch } from '@/components/travel/search-context';
 
@@ -69,6 +70,8 @@ export function useBooking(): UseBooking {
   const { selectedPackageId, date: urlDate, setDate, selectPackage } = useTravelSearch();
   const { t } = useLanguage();
   const { currency } = useCurrency();
+  // Admin-editable prices from the live price map (falls back to catalogue defaults).
+  const livePrices = useLivePackagePrices();
 
   const [state, setState] = useState<BookingState>(() => initialBookingState());
   const [hydrated, setHydrated] = useState(false);
@@ -145,10 +148,11 @@ export function useBooking(): UseBooking {
   useEffect(() => {
     if (!hydrated) return;
     setState((current) => {
-      const next = normalizePaymentPlan(current);
+      const base = productById(current.packageId);
+      const next = normalizePaymentPlan(current, base ? withLivePrice(base, livePrices) : undefined);
       return next === current ? current : next;
     });
-  }, [hydrated, state.packageId, state.date, state.guestsIndex, state.addons]);
+  }, [hydrated, state.packageId, state.date, state.guestsIndex, state.addons, livePrices]);
 
   // Persist the draft on every change (the legacy only saved on navigation –
   // documented improvement) and drop it once the booking was submitted.
@@ -171,7 +175,8 @@ export function useBooking(): UseBooking {
     if (url.date !== state.date) setDate(state.date);
   }, [state.packageId, state.date, hydrated, selectPackage, setDate]);
 
-  const product = productById(state.packageId);
+  const baseProduct = productById(state.packageId);
+  const product = baseProduct ? withLivePrice(baseProduct, livePrices) : undefined;
 
   const set = useCallback(<K extends keyof BookingState>(key: K, value: BookingState[K]) => {
     interactedRef.current = true;
@@ -228,7 +233,8 @@ export function useBooking(): UseBooking {
     const reference = withReference.reference as string;
     setState(withReference);
 
-    const currentProduct = productById(state.packageId);
+    const baseCurrent = productById(state.packageId);
+    const currentProduct = baseCurrent ? withLivePrice(baseCurrent, livePrices) : undefined;
     const payment = paymentContext(state, currentProduct);
     const handoff = handoffFor(state, reference, currentProduct, { t, formatMoney });
     trackEvent('pay_click', {
@@ -283,7 +289,7 @@ export function useBooking(): UseBooking {
       submittingRef.current = false;
       setSubmitting(false);
     }
-  }, [state, success, minDate, t, formatMoney]);
+  }, [state, success, minDate, t, formatMoney, livePrices]);
 
   const restart = useCallback(() => {
     // A fresh booking must also clear the URL state, otherwise the

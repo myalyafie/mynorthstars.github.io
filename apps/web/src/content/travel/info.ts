@@ -435,6 +435,11 @@ export const BOOKING_TERMS: readonly TermsSection[] = [
         'الأسعار بالرنغت الماليزي (MYR)؛ عرض الريال والدولار تقديري فقط.',
         'Prices are in Malaysian Ringgit (MYR); SAR/USD displays are indicative only.',
         'Harga dalam Ringgit Malaysia (MYR); paparan SAR/USD adalah anggaran sahaja.'
+      ),
+      L(
+        'تذاكر الطيران الدولية غير مشمولة في أسعار الباقات؛ نرتّبها لكم بشكل منفصل حسب الوجهة والتواريخ.',
+        'International flight tickets are not included in package prices; we arrange them separately based on destination and dates.',
+        'Tiket penerbangan antarabangsa tidak termasuk dalam harga pakej; kami menguruskannya secara berasingan mengikut destinasi dan tarikh.'
       )
     ]
   },

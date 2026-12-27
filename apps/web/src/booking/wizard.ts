@@ -143,8 +143,11 @@ export function toggleAddon(state: BookingState, id: AddonId): BookingState {
  * Keep the payment plan valid for the current selection: switching to a
  * cheaper package can remove the deposit/installment options.
  */
-export function normalizePaymentPlan(state: BookingState): BookingState {
-  const quoted = quoteFor(state);
+export function normalizePaymentPlan(
+  state: BookingState,
+  product?: TravelProduct
+): BookingState {
+  const quoted = quoteFor(state, product);
   const scheme = schemeFor(state.packageId);
   const deposit = depositAmount(quoted.total, scheme.depositRate);
   if (state.payMode === 'installments' && !canUseInstallments(quoted.total, scheme)) {

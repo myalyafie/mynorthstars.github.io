@@ -40,6 +40,8 @@
 //     DELETE /api/admin/reports/:date   delete a stored report (super_admin)
 //     GET  /api/admin/reports/settings  automatic report on/off
 //     PUT  /api/admin/reports/settings  toggle automatic report (admin+)
+//     GET  /api/admin/report-recipients daily analytics report recipients per group (super_admin)
+//     PUT  /api/admin/report-recipients set recipients for one group (super_admin)
 //     GET  /api/admin/stats             dashboard totals (orders, leads, revenue, stock)
 //     GET  /api/admin/stats/revenue     30-day revenue series
 //     GET  /api/admin/stock             list stock items (RBAC)
@@ -201,6 +203,102 @@ async function senderFor(env, ORDERS, business = 'group', kind = 'info') {
   if (kvOverride) return kvOverride;
   if (business === 'group' && env.EMAIL_FROM) return env.EMAIL_FROM;
   return SENDER_NAMES[business] + ' <' + businessEmail(business, kind) + '>';
+}
+
+// ---------- Daily analytics report groups ----------
+// Each group receives its own daily report. `group` (Alyafie Group) gets the
+// full group-wide report; every business gets a filtered report that only
+// contains pages and activity that belong to it.
+const REPORT_GROUPS = {
+  group: { name: 'Alyafie Group' },
+  travel: { name: 'NorthStar Travel' },
+  ecommerce: { name: 'Alyafie eCommerce' },
+  ventures: { name: 'Yusof Ventures' },
+  medical: { name: 'Al-Gharamah Medical Tourism' }
+};
+const REPORT_GROUP_KEYS = ['group', 'travel', 'ecommerce', 'ventures', 'medical'];
+
+// Default recipients, seeded once into report_recipients. Super admins manage
+// the live lists from the admin panel; removing every address stops delivery.
+const DEFAULT_REPORT_RECIPIENTS = {
+  group: 'group@northstars.my',
+  travel: 'travel@northstars.my',
+  ecommerce: 'ecommerce@northstars.my',
+  ventures: 'ventures@northstars.my',
+  medical: 'medical@northstars.my'
+};
+
+// Customer-facing path prefixes owned by each business (locale prefixes are
+// stripped before matching). `group` is never filtered – it is the full report.
+const BUSINESS_PATH_PREFIXES = {
+  travel: [
+    '/',
+    '/destinations',
+    '/offers',
+    '/hotels',
+    '/places',
+    '/blog',
+    '/travel-guide',
+    '/travel-info',
+    '/booking-confirmed',
+    '/booking-terms',
+    '/search',
+    '/customer-profile',
+    '/restaurant'
+  ],
+  ecommerce: ['/ecommerce', '/products'],
+  ventures: ['/ventures'],
+  medical: ['/medical']
+};
+
+/** True when a request path belongs to the given business's section. */
+function pathForBusiness(pathname, business) {
+  if (business === 'group') return true;
+  let p = String(pathname || '/');
+  // Locale prefixes (/en, /ms) are not part of the business section.
+  p = p.replace(/^\/(en|ms)(?=\/|$)/, '') || '/';
+  if (p.length > 1) p = p.replace(/\/+$/, '');
+  const prefixes = BUSINESS_PATH_PREFIXES[business] || [];
+  return prefixes.some((prefix) =>
+    prefix === '/' ? p === '/' : p === prefix || p.startsWith(prefix + '/')
+  );
+}
+
+/** From header for a daily analytics report – the group's own display name. */
+function reportSenderFor(business) {
+  const key = REPORT_GROUPS[business] ? business : 'group';
+  return REPORT_GROUPS[key].name + ' <' + businessEmail(key, 'info') + '>';
+}
+
+/** Recipient list for a daily report group (managed by super admins in D1). */
+async function reportRecipientsFor(env, business) {
+  const key = REPORT_GROUPS[business] ? business : 'group';
+  try {
+    const res = await env.ADMIN_DB.prepare(
+      'SELECT email FROM report_recipients WHERE business = ? ORDER BY id'
+    )
+      .bind(key)
+      .all();
+    const list = (res.results || [])
+      .map((row) => String(row.email || '').trim().toLowerCase())
+      .filter(Boolean);
+    if (list.length) return list;
+    // No rows: an intentionally emptied list stays empty once the seed ran.
+    const seeded = await env.ADMIN_DB.prepare(
+      "SELECT value FROM admin_kv WHERE key = 'migration:report_recipients_seeded'"
+    ).first();
+    if (seeded) return [];
+  } catch {
+    /* table not migrated yet – fall back to defaults */
+  }
+  // Legacy override: ANALYTICS_REPORT_EMAIL (comma separated) for the group report.
+  if (key === 'group' && env.ANALYTICS_REPORT_EMAIL) {
+    return String(env.ANALYTICS_REPORT_EMAIL)
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+  }
+  return [DEFAULT_REPORT_RECIPIENTS[key]];
 }
 
 function roleLevel(role) {
@@ -734,6 +832,26 @@ async function ensureSchema(env) {
     }
   } catch {
     /* products/admin_kv table not migrated yet */
+  }
+
+  // Seed the default daily-report recipients exactly once. After this a super
+  // admin can add/remove addresses freely (including removing all of them).
+  try {
+    const seeded = await DB.prepare(
+      "SELECT value FROM admin_kv WHERE key = 'migration:report_recipients_seeded'"
+    ).first();
+    if (!seeded) {
+      for (const business of REPORT_GROUP_KEYS) {
+        await DB.prepare('INSERT OR IGNORE INTO report_recipients (business, email) VALUES (?, ?)')
+          .bind(business, DEFAULT_REPORT_RECIPIENTS[business])
+          .run();
+      }
+      await DB.prepare(
+        "INSERT OR REPLACE INTO admin_kv (key, value) VALUES ('migration:report_recipients_seeded', '1')"
+      ).run();
+    }
+  } catch {
+    /* report_recipients table not migrated yet */
   }
 
   // Seed default super_admin from ADMIN_SEED_EMAIL secret if no users exist.
@@ -3257,7 +3375,9 @@ function sumHttpGroups(groups) {
  * Collect the raw numbers from the GraphQL Analytics API (3 small queries),
  * compute the insights, and render the email. Never sends by itself.
  */
-async function buildAnalyticsReport(env) {
+async function buildAnalyticsReport(env, business = 'group') {
+  const groupKey = REPORT_GROUPS[business] ? business : 'group';
+  const groupName = REPORT_GROUPS[groupKey].name;
   const zone = env.CF_ZONE_ID || ANALYTICS_DEFAULT_ZONE;
   const account = env.CF_ACCOUNT_ID || ANALYTICS_DEFAULT_ACCOUNT;
   const now = Date.now();
@@ -3292,8 +3412,8 @@ async function buildAnalyticsReport(env) {
   // 2) Breakdowns for the last 24h (top pages / countries). Referrers are
   //    plan-locked on the free plan, so they are queried separately and
   //    simply start working if the plan ever allows them.
-  let topPages = [];
-  let prevPages = [];
+  let allPages = [];
+  let allPrevPages = [];
   let topReferrers = [];
   let topCountries = [];
   try {
@@ -3301,15 +3421,15 @@ async function buildAnalyticsReport(env) {
       env,
       `query Breakdowns($zone: String!, $from: Time!, $to: Time!, $prevFrom: Time!, $prevTo: Time!) {
         viewer { zones(filter: { zoneTag: $zone }) {
-          topPages: httpRequestsAdaptiveGroups(limit: 10, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
-          prevPages: httpRequestsAdaptiveGroups(limit: 10, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
+          topPages: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
+          prevPages: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
       topCountries: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientCountryName } }
         } }
       }`,
       { zone, from: lastFrom, to: lastTo, prevFrom, prevTo }
     );
     const z = breakdowns.viewer.zones[0] || {};
-    topPages = (z.topPages || [])
+    allPages = (z.topPages || [])
       .map((g) => ({
         label: g.dimensions.clientRequestPath || '/',
         count: g.count
@@ -3329,7 +3449,7 @@ async function buildAnalyticsReport(env) {
         if (['/robots.txt', '/sitemap.xml', '/favicon.ico'].includes(label)) return false;
         return !/\.(js|css|png|jpe?g|gif|svg|ico|woff2?|ttf|map|txt|xml|json)$/i.test(label);
       });
-    prevPages = (z.prevPages || []).map((g) => ({
+    allPrevPages = (z.prevPages || []).map((g) => ({
       label: g.dimensions.clientRequestPath || '/',
       count: g.count
     }));
@@ -3340,6 +3460,18 @@ async function buildAnalyticsReport(env) {
   } catch {
     /* breakdowns are optional – the email still goes out */
   }
+
+  // Business scope: the group report covers the whole site; every business
+  // report only keeps the pages that belong to that business's section.
+  const scopedPages = (list) =>
+    groupKey === 'group' ? list : list.filter((p) => pathForBusiness(p.label, groupKey));
+  const scopedNow = scopedPages(allPages);
+  const scopedPrev = scopedPages(allPrevPages);
+  const topPages = scopedNow.slice(0, 10);
+  const prevPages = scopedPrev;
+  const bizRequests = scopedNow.reduce((sum, p) => sum + p.count, 0);
+  const bizPrevRequests = scopedPrev.reduce((sum, p) => sum + p.count, 0);
+  const bizPageCount = scopedNow.length;
 
   try {
     const referrers = await analyticsGraphql(
@@ -3360,6 +3492,7 @@ async function buildAnalyticsReport(env) {
 
   // Business activity in the last 24h (D1 + KV) – ties traffic to outcomes.
   const activity = { messages: 0, calls: 0, leads: 0, orders: 0 };
+  const businessLeads = {};
   try {
     const row = await env.ADMIN_DB.prepare(
       `SELECT
@@ -3385,7 +3518,15 @@ async function buildAnalyticsReport(env) {
         if (!raw) continue;
         try {
           const record = JSON.parse(raw);
-          if (new Date(record.at || 0).getTime() >= cutoff) activity[field] += 1;
+          if (new Date(record.at || 0).getTime() >= cutoff) {
+            activity[field] += 1;
+            if (field === 'leads') {
+              const leadBiz = String(record.business || 'travel').toLowerCase();
+              if (REPORT_GROUPS[leadBiz]) {
+                businessLeads[leadBiz] = (businessLeads[leadBiz] || 0) + 1;
+              }
+            }
+          }
         } catch {
           /* skip malformed record */
         }
@@ -3547,8 +3688,8 @@ async function buildAnalyticsReport(env) {
     ? { label: 'Top countries (RUM visitors)', items: rum.countries }
     : { label: 'Top countries (Edge requests)', items: topCountries };
 
-  const subject = 'Alyafie Group analytics report – ' + new Date(now).toISOString().slice(0, 10);
   const NL = String.fromCharCode(10);
+  const subject = groupName + ' analytics report – ' + new Date(now).toISOString().slice(0, 10);
   const text = [
     subject,
     'REAL VISITORS (RUM) – last 24h',
@@ -3645,6 +3786,167 @@ async function buildAnalyticsReport(env) {
       ? String.fromCodePoint(...[...code].map((ch) => 127397 + ch.charCodeAt(0)))
       : '🌍';
 
+  // ---- Per-business report (NorthStar Travel, eCommerce, Ventures, Medical) ----
+  // Only that business's pages and activity are shared – no group-wide
+  // traffic, staff activity, countries, referrers or RUM numbers.
+  if (groupKey !== 'group') {
+    const dateLabel = new Date(now).toISOString().slice(0, 10);
+    const bizSubject = groupName + ' analytics report – ' + dateLabel;
+    const bizChange = pctChange(bizRequests, bizPrevRequests);
+    const bizPrevCounts = new Map(prevPages.map((p) => [p.label, p.count]));
+    const bizTopGrowing = topPages
+      .map((p) => ({
+        label: p.label,
+        growth: p.count - (bizPrevCounts.get(p.label) || 0),
+        count: p.count
+      }))
+      .sort((a, b) => b.growth - a.growth)[0];
+    let bizOrders = 0;
+    try {
+      const row = await env.ADMIN_DB.prepare(
+        "SELECT COUNT(*) AS c FROM orders WHERE business = ? AND payment_status = 'paid' AND created_at >= datetime('now', '-1 day')"
+      )
+        .bind(groupKey)
+        .first();
+      bizOrders = Number((row && row.c) || 0);
+    } catch {
+      /* orders optional */
+    }
+    const bizLeads = businessLeads[groupKey] || 0;
+    const siteRequests = allPages.reduce((sum, p) => sum + p.count, 0);
+
+    const bizCallouts = [];
+    if (bizPrevRequests > 0 && Math.abs(bizChange) >= 20) {
+      bizCallouts.push(
+        (bizChange > 0 ? '📈 Page traffic up ' : '📉 Page traffic down ') +
+          Math.abs(bizChange) +
+          '% vs the previous 24h.'
+      );
+    }
+    if (bizTopGrowing && bizTopGrowing.growth > 0) {
+      bizCallouts.push(
+        '⭐ Fastest-growing page: ' +
+          bizTopGrowing.label +
+          ' (+' +
+          fmt(bizTopGrowing.growth) +
+          ' requests).'
+      );
+    }
+    if (siteRequests > 0) {
+      bizCallouts.push(
+        '🎯 ' +
+          groupName +
+          ' pages get ' +
+          Math.round((bizRequests / siteRequests) * 100) +
+          '% of site page requests.'
+      );
+    }
+    if (!bizCallouts.length) {
+      bizCallouts.push('✅ No major changes – performance is in the normal range.');
+    }
+
+    const bizText = [
+      bizSubject,
+      groupName + ' – website activity for the last 24 hours',
+      '',
+      'Page requests (24h): ' +
+        fmt(bizRequests) +
+        ' (' +
+        (bizChange > 0 ? '+' : '') +
+        bizChange +
+        '% vs previous 24h)',
+      'Pages with traffic: ' + fmt(bizPageCount),
+      'New inquiries: ' + fmt(bizLeads),
+      'Paid orders: ' + fmt(bizOrders),
+      '',
+      'Highlights:',
+      ...bizCallouts.map((c) => '- ' + c),
+      '',
+      'Top pages:',
+      ...(topPages.length
+        ? topPages.map((p) => '- ' + p.label + ': ' + fmt(p.count))
+        : ['- not available']),
+      '',
+      'Admin panel: https://alyafie.my/admin/'
+    ].join(NL);
+
+    const bizMaxPage = Math.max(...topPages.map((p) => p.count), 1);
+    const bizPageRows = topPages.length
+      ? topPages
+          .map(
+            (p) =>
+              '<tr style="height:16px;">' +
+              '<td style="padding:3px 0;font-size:12px;color:#334155;" dir="ltr" width="55%">' +
+              escapeHtml(p.label) +
+              '</td>' +
+              '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
+              fmt(p.count) +
+              '</td>' +
+              '<td style="padding:3px 0;">' +
+              '<div style="height:7px;border-radius:4px;background:#e2e8f0;">' +
+              '<div style="height:7px;border-radius:4px;background:#2b3990;width:' +
+              Math.max(4, Math.round((p.count / bizMaxPage) * 100)) +
+              '%;"></div></div></td>' +
+              '</tr>'
+          )
+          .join('')
+      : '<tr><td style="font-size:13px;color:#54646e;">not available</td></tr>';
+
+    const bizHtml =
+      '<div dir="ltr" style="font-family:Segoe UI,Tahoma,Arial,sans-serif;max-width:640px;margin:0 auto;background:#f3f4f8;">' +
+      '<div style="max-width:640px;margin:0 auto;border-radius:16px;border:1px solid #e2e8f2;overflow:hidden;background:#ffffff;">' +
+      '<div style="background:#0f172a;padding:24px 28px;color:#ffffff;">' +
+      '<div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#ffffff;">' +
+      escapeHtml(groupName) +
+      '</div>' +
+      '<div style="margin-top:4px;font-size:12px;font-weight:700;color:#f2c14e;">' +
+      escapeHtml(bizSubject) +
+      '</div>' +
+      '<div style="margin-top:6px;font-size:11px;color:#94a3b8;">' +
+      new Date(now).toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      }) +
+      '</div></div>' +
+      '<div style="padding:24px 28px;">' +
+      '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
+      kpiCard(
+        'Page requests (24h)',
+        fmt(bizRequests),
+        (bizChange > 0 ? '+' : '') + bizChange + '% vs prior 24h'
+      ) +
+      kpiCard('Pages with traffic', fmt(bizPageCount), '') +
+      kpiCard('New inquiries', fmt(bizLeads), '') +
+      kpiCard('Paid orders', fmt(bizOrders), '') +
+      '</tr></table>' +
+      sectionTitle('Highlights') +
+      bizCallouts.map(calloutBox).join('') +
+      sectionTitle('Top pages') +
+      '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
+      bizPageRows +
+      '</table>' +
+      '<p style="margin-top:20px;font-size:12px;color:#64748b;text-align:center;">' +
+      '<a href="https://alyafie.my/admin/" style="color:#146a8e;font-weight:700;">Admin panel</a>' +
+      '</p>' +
+      '</div></div>';
+
+    return {
+      subject: bizSubject,
+      text: bizText,
+      html: bizHtml,
+      insights: {
+        business: groupKey,
+        requests: bizRequests,
+        change: bizChange,
+        topPages,
+        inquiries: bizLeads,
+        orders: bizOrders,
+        callouts: bizCallouts
+      }
+    };
+  }
+
   const maxPage = Math.max(...topPages.map((p) => p.count), 1);
   const pageRows = topPages.length
     ? topPages
@@ -3720,7 +4022,9 @@ async function buildAnalyticsReport(env) {
     '<div style="max-width:640px;margin:0 auto;border-radius:16px;border:1px solid #e2e8f2;overflow:hidden;background:#ffffff;">' +
     // Header
     '<div style="background:#0f172a;padding:24px 28px;color:#ffffff;">' +
-    '<div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#ffffff;">Alyafie Group</div>' +
+    '<div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#ffffff;">' +
+    escapeHtml(groupName) +
+    '</div>' +
     '<div style="margin-top:4px;font-size:12px;font-weight:700;color:#f2c14e;">' +
     escapeHtml(subject) +
     '</div>' +
@@ -3803,6 +4107,7 @@ async function buildAnalyticsReport(env) {
     text,
     html,
     insights: {
+      business: groupKey,
       rum,
       rumChange,
       viewChange,
@@ -3817,16 +4122,27 @@ async function buildAnalyticsReport(env) {
   };
 }
 
-/** Send the analytics report (used by the cron and the manual endpoint). */
-async function sendAnalyticsReportEmail(env) {
+/**
+ * Send one group's analytics report (used by the cron and the manual endpoint).
+ * The sender display name is always the group's own brand (e.g. "Alyafie Group"
+ * or "NorthStar Travel") and recipients come from the super-admin managed
+ * report_recipients table (legacy ANALYTICS_REPORT_EMAIL fallback for group).
+ */
+async function sendAnalyticsReportEmail(env, business = 'group') {
   if (!env.CF_ANALYTICS_TOKEN) return { sent: false, reason: 'analytics_not_configured' };
-  const report = await buildAnalyticsReport(env);
-  const toRaw = env.ANALYTICS_REPORT_EMAIL || GROUP_EMAIL;
-  const to = toRaw
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const from = await senderFor(env, env.ORDERS, 'group');
+  const key = REPORT_GROUPS[business] ? business : 'group';
+  const report = await buildAnalyticsReport(env, key);
+  const to = await reportRecipientsFor(env, key);
+  const from = reportSenderFor(key);
+  if (!to.length) {
+    return {
+      sent: false,
+      reason: 'no_recipients',
+      business: key,
+      subject: report.subject,
+      recipients: []
+    };
+  }
   let result = { sent: false, reason: 'email_not_configured' };
   if (env.EMAIL && typeof env.EMAIL.send === 'function') {
     try {
@@ -3863,7 +4179,26 @@ async function sendAnalyticsReportEmail(env) {
       result = { sent: false, reason: String(err).slice(0, 200) };
     }
   }
-  return { sent: result.sent, reason: result.reason, subject: report.subject };
+  return {
+    sent: result.sent,
+    reason: result.reason,
+    business: key,
+    subject: report.subject,
+    recipients: to
+  };
+}
+
+/** Send the daily report to every group (Alyafie Group + four businesses). */
+async function sendAnalyticsReports(env) {
+  const results = [];
+  for (const business of REPORT_GROUP_KEYS) {
+    try {
+      results.push(await sendAnalyticsReportEmail(env, business));
+    } catch (err) {
+      results.push({ sent: false, business, reason: String(err).slice(0, 200) });
+    }
+  }
+  return results;
 }
 
 // ---------- Main request handler ----------
@@ -4550,6 +4885,20 @@ async function handleRequest(request, env, _ctx) {
       stats[k.name.replace('stat:', '')] = parseInt((await env.ORDERS.get(k.name)) || '0', 10);
     }
     return json(stats, 200, corsHeaders);
+  }
+
+  // Live package prices (admin-editable KV price map) – the site overlays these
+  // on the build-time catalogue so price changes apply without a rebuild.
+  if (path === '/api/packages/prices' && method === 'GET') {
+    let packages = {};
+    try {
+      const raw = await env.ORDERS.get('config:price_map');
+      const map = raw ? JSON.parse(raw) : null;
+      if (map && map.packages && typeof map.packages === 'object') packages = map.packages;
+    } catch {
+      /* fall back to empty – the site keeps its build-time prices */
+    }
+    return json({ packages }, 200, corsHeaders);
   }
 
   // Public store catalogue – the storefront reads this at runtime, so a
@@ -7591,6 +7940,58 @@ async function handleRequest(request, env, _ctx) {
       return json({ updated, skipped, errors: errors.slice(0, 20) }, 200, corsHeaders);
     }
 
+    // ----- Package prices (admin-editable KV price map for Stripe checkout) -----
+    if (path === '/api/admin/package-prices' && method === 'GET') {
+      if (!can(sessionUser, 'products.view') && !can(sessionUser, 'settings.manage'))
+        return json({ error: 'forbidden' }, 403, corsHeaders);
+      let map;
+      try {
+        map = JSON.parse((await env.ORDERS.get('config:price_map')) || '{}') || {};
+      } catch {
+        map = {};
+      }
+      return json({ packages: map.packages || {} }, 200, corsHeaders);
+    }
+    if (path === '/api/admin/package-prices' && method === 'PUT') {
+      if (!can(sessionUser, 'settings.manage'))
+        return json({ error: 'forbidden' }, 403, corsHeaders);
+      const body = await readBody(request);
+      const incoming = body && typeof body.prices === 'object' && body.prices ? body.prices : null;
+      if (!incoming) return json({ error: 'invalid_prices' }, 400, corsHeaders);
+      let map;
+      try {
+        map = JSON.parse((await env.ORDERS.get('config:price_map')) || '{}') || {};
+      } catch {
+        map = {};
+      }
+      const current = map.packages && typeof map.packages === 'object' ? map.packages : {};
+      const next = { ...current };
+      const changed = [];
+      for (const [id, raw] of Object.entries(incoming)) {
+        if (!Object.prototype.hasOwnProperty.call(current, id)) continue;
+        const value = Number(raw);
+        if (!Number.isFinite(value) || value < 1 || value > 1000000) {
+          return json({ error: 'invalid_price', id }, 400, corsHeaders);
+        }
+        const rounded = Math.round(value);
+        next[id] = rounded;
+        if (rounded !== Number(current[id])) changed.push(id + '=' + rounded);
+      }
+      if (!changed.length) return json({ ok: true, changed: [] }, 200, corsHeaders);
+      map.packages = next;
+      await env.ORDERS.put('config:price_map', JSON.stringify(map));
+      await audit(
+        env.ADMIN_DB,
+        sessionUser,
+        'update_package_prices',
+        'settings',
+        'package_prices',
+        changed.join(', '),
+        clientIP(request)
+      );
+      return json({ ok: true, prices: next }, 200, corsHeaders);
+    }
+
     // ----- Site settings (analytics ids, deploy hook, media base) -----
     if (path === '/api/admin/settings' && method === 'GET') {
       if (!can(sessionUser, 'settings.manage'))
@@ -9681,6 +10082,83 @@ async function handleRequest(request, env, _ctx) {
       return json({ ok: true, enabled }, 200, corsHeaders);
     }
 
+    // ----- Daily report recipients per business group (super admin only) -----
+    // Each group (Alyafie Group + the four businesses) has its own list of
+    // receiving addresses for the daily analytics email. Add/remove freely.
+    if (path === '/api/admin/report-recipients' && method === 'GET') {
+      if (sessionUser.role !== 'super_admin')
+        return json({ error: 'forbidden' }, 403, corsHeaders);
+      const res = await env.ADMIN_DB.prepare(
+        'SELECT business, email FROM report_recipients ORDER BY id'
+      ).all();
+      const byBusiness = {};
+      for (const key of REPORT_GROUP_KEYS) byBusiness[key] = [];
+      for (const row of res.results || []) {
+        if (byBusiness[row.business]) byBusiness[row.business].push(row.email);
+      }
+      const groups = REPORT_GROUP_KEYS.map((key) => ({
+        key,
+        name: REPORT_GROUPS[key].name,
+        recipients: byBusiness[key] || []
+      }));
+      return json({ groups }, 200, corsHeaders);
+    }
+
+    if (path === '/api/admin/report-recipients' && method === 'PUT') {
+      if (sessionUser.role !== 'super_admin')
+        return json({ error: 'forbidden' }, 403, corsHeaders);
+      const body = await readBody(request);
+      const business = String(body.business || '')
+        .trim()
+        .toLowerCase();
+      if (!REPORT_GROUPS[business]) {
+        return json({ error: 'invalid_business' }, 400, corsHeaders);
+      }
+      if (!Array.isArray(body.recipients)) {
+        return json({ error: 'invalid_recipients' }, 400, corsHeaders);
+      }
+      const emails = [
+        ...new Set(
+          body.recipients
+            .map((email) => String(email || '').trim().toLowerCase())
+            .filter(Boolean)
+        )
+      ];
+      if (emails.length > 20) {
+        return json({ error: 'too_many_recipients' }, 400, corsHeaders);
+      }
+      for (const email of emails) {
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return json({ error: 'invalid_email' }, 400, corsHeaders);
+        }
+      }
+      await env.ADMIN_DB.prepare('DELETE FROM report_recipients WHERE business = ?')
+        .bind(business)
+        .run();
+      for (const email of emails) {
+        await env.ADMIN_DB.prepare(
+          'INSERT OR IGNORE INTO report_recipients (business, email) VALUES (?, ?)'
+        )
+          .bind(business, email)
+          .run();
+      }
+      // Mark the one-time default seed as done so an intentionally empty list
+      // stays empty instead of falling back to the default address.
+      await env.ADMIN_DB.prepare(
+        "INSERT OR REPLACE INTO admin_kv (key, value) VALUES ('migration:report_recipients_seeded', '1')"
+      ).run();
+      await audit(
+        env.ADMIN_DB,
+        sessionUser,
+        'update_report_recipients',
+        'report_recipients',
+        business,
+        'Recipients: ' + (emails.join(', ') || '(none)'),
+        clientIP(request)
+      );
+      return json({ ok: true, business, recipients: emails }, 200, corsHeaders);
+    }
+
     // ----- Analytics email report: dry run / manual send -----
     // POST /api/admin/analytics/report  { "send": false }  -> rendered report only
     // POST /api/admin/analytics/report  { "send": true }   -> also emails it
@@ -9691,11 +10169,12 @@ async function handleRequest(request, env, _ctx) {
         return json({ error: 'analytics_not_configured' }, 503, corsHeaders);
       }
       const body = await readBody(request).catch(() => ({}));
+      const business = REPORT_GROUPS[body && body.business] ? body.business : 'group';
       try {
-        const report = await buildAnalyticsReport(env);
+        const report = await buildAnalyticsReport(env, business);
         let send = null;
         if (body && body.send === true) {
-          send = await sendAnalyticsReportEmail(env);
+          send = await sendAnalyticsReportEmail(env, business);
         }
         await audit(
           env.ADMIN_DB,
@@ -9703,12 +10182,16 @@ async function handleRequest(request, env, _ctx) {
           body && body.send === true ? 'send_analytics_report' : 'preview_analytics_report',
           'analytics_report',
           report.subject,
-          body && body.send === true ? 'Sent analytics email' : 'Previewed analytics email',
+          (body && body.send === true ? 'Sent' : 'Previewed') +
+            ' analytics email (' +
+            business +
+            ')',
           clientIP(request)
         );
         return json(
           {
             ok: true,
+            business,
             subject: report.subject,
             insights: report.insights,
             text: report.text,
@@ -11822,9 +12305,10 @@ export default {
       }
     }
 
-    // Daily analytics email (GraphQL Analytics → insights → HTML email).
+    // Daily analytics emails (GraphQL Analytics → insights → HTML email):
+    // one full report for Alyafie Group + one scoped report per business.
     try {
-      await sendAnalyticsReportEmail(env);
+      await sendAnalyticsReports(env);
     } catch {
       /* analytics must never break the scheduled job */
     }

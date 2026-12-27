@@ -104,12 +104,20 @@ const inc = (label: string, icon: string, highlight?: boolean): Inclusion => ({
   ...(highlight ? { highlight } : {})
 });
 
+// International airfare is never baked into the package price (it is
+// expensive and fluctuates daily). Make that explicit on every card so there
+// is no surprise later; we still arrange tickets separately on request.
+const FLIGHTS_NOT_INCLUDED = inc(
+  'الطيران الدولي غير مشمول — نرتّب لكم التذاكر الدولية والداخلية بشكل منفصل',
+  'plane'
+);
+
 const STANDARD_INCLUDES: readonly Inclusion[] = [
-  inc('طيران', 'plane'),
   inc('فندق', 'building-2'),
   inc('شريحة إنترنت', 'sim-card'),
   inc('سائق خاص وجولات سياحية', 'car'),
-  inc('استقبال وتوديع من المطار', 'user-check')
+  inc('استقبال وتوديع من المطار', 'user-check'),
+  FLIGHTS_NOT_INCLUDED
 ];
 
 export const PACKAGES: readonly PackageProduct[] = [
@@ -224,11 +232,11 @@ export const PACKAGES: readonly PackageProduct[] = [
     badge: 'جولة استكشاف',
     stock: 30,
     includes: [
-      inc('طيران', 'plane'),
       inc('فندق', 'building-2'),
       inc('شريحة إنترنت', 'sim-card'),
       inc('سائق خاص وجولات استكشاف للسكن الثاني', 'car'),
-      inc('استقبال وتوديع من المطار', 'user-check')
+      inc('استقبال وتوديع من المطار', 'user-check'),
+      FLIGHTS_NOT_INCLUDED
     ]
   },
   {
@@ -243,13 +251,13 @@ export const PACKAGES: readonly PackageProduct[] = [
     badge: 'الحد الأدنى 4 أفراد',
     stock: 40,
     includes: [
-      inc('طيران ذهاب وإياب', 'plane'),
       inc('فندق قريب من المساجد', 'building-2'),
       inc('شريحة إنترنت', 'sim-card'),
       inc('سائق خاص وجولات يومية', 'car'),
       inc('صلاة في مسجد مختلف كل يوم', 'map-pin', true),
       inc('مأكولات شوارع حلال وجولات حرة', 'check'),
-      inc('استقبال وتوديع من المطار', 'user-check')
+      inc('استقبال وتوديع من المطار', 'user-check'),
+      FLIGHTS_NOT_INCLUDED
     ]
   },
 
@@ -300,9 +308,9 @@ export const PACKAGES: readonly PackageProduct[] = [
     badge: 'أرخص بداية',
     stock: 80,
     includes: [
-      inc('طيران ذهاب وإياب', 'plane'),
       inc('فندق 3 نجوم', 'building-2'),
-      inc('نقل خاص وجولات سياحية', 'car')
+      inc('نقل خاص وجولات سياحية', 'car'),
+      FLIGHTS_NOT_INCLUDED
     ]
   },
 
@@ -353,9 +361,9 @@ export const PACKAGES: readonly PackageProduct[] = [
     badge: 'أرخص بداية',
     stock: 80,
     includes: [
-      inc('طيران ذهاب وإياب', 'plane'),
       inc('فندق 3 نجوم', 'building-2'),
-      inc('نقل خاص وجولات سياحية', 'car')
+      inc('نقل خاص وجولات سياحية', 'car'),
+      FLIGHTS_NOT_INCLUDED
     ]
   },
 
@@ -438,9 +446,9 @@ export const PACKAGES: readonly PackageProduct[] = [
     badge: 'أرخص بداية',
     stock: 45,
     includes: [
-      inc('طيران ذهاب وإياب', 'plane'),
       inc('فندق كهفي (Cave Hotel)', 'building-2'),
-      inc('نقل خاص وجولات سياحية', 'car')
+      inc('نقل خاص وجولات سياحية', 'car'),
+      FLIGHTS_NOT_INCLUDED
     ]
   },
 
@@ -456,10 +464,10 @@ export const PACKAGES: readonly PackageProduct[] = [
     badge: 'شهر العسل',
     stock: 25,
     includes: [
-      inc('طيران ذهاب وإياب', 'plane'),
       inc('فيلا مائية', 'building-2'),
-      inc('طيران مائي وانتقالات', 'car'),
-      inc('إفطار وعشاء', 'utensils')
+      inc('طيران مائي محلي وانتقالات', 'car'),
+      inc('إفطار وعشاء', 'utensils'),
+      FLIGHTS_NOT_INCLUDED
     ]
   },
   {
@@ -516,10 +524,10 @@ export const PACKAGES: readonly PackageProduct[] = [
     priceUnit: 'two-travellers',
     stock: 25,
     includes: [
-      inc('طيران ذهاب وإياب', 'plane'),
       inc('فندق 4 نجوم', 'building-2'),
       inc('جولات المدينة', 'car'),
-      inc('استقبال وتوديع من المطار', 'user-check')
+      inc('استقبال وتوديع من المطار', 'user-check'),
+      FLIGHTS_NOT_INCLUDED
     ]
   },
   {

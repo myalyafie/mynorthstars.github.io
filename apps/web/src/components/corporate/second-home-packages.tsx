@@ -22,6 +22,7 @@ import { CustomerAuthModal } from '@/components/customer/CustomerAuthModal';
 import { PaymentMethods } from '@/components/payment-methods';
 import { CurrencyProvider, displayPrice, useCurrency } from '@/components/travel/currency-context';
 import { fetchProfile } from '@/lib/customer-api';
+import { livePriceFor, useLivePackagePrices } from '@/lib/live-prices';
 
 /** Legacy inclusion icons, rendered per line. */
 const INCLUSION_ICONS: Record<string, LucideIcon> = {
@@ -45,10 +46,11 @@ const PRICE_UNITS: Record<string, string> = {
 function priceFor(
   product: TravelProduct,
   currency: Parameters<typeof displayPrice>[1],
-  t: (source: string) => string
+  t: (source: string) => string,
+  myr: number | null
 ): string {
-  if (product.myr === null) return '';
-  const { amount, label } = displayPrice(product.myr, currency);
+  if (myr === null) return '';
+  const { amount, label } = displayPrice(myr, currency);
   const unit = product.priceUnit ? PRICE_UNITS[product.priceUnit] : '';
   return unit ? amount + ' ' + t(label) + ' / ' + t(unit) : amount + ' ' + t(label);
 }
@@ -56,6 +58,7 @@ function priceFor(
 function SecondHomeCards({ locale }: { locale: Locale }) {
   const t = (source: string) => translate(source, locale);
   const { currency } = useCurrency();
+  const livePrices = useLivePackagePrices();
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
@@ -170,7 +173,7 @@ function SecondHomeCards({ locale }: { locale: Locale }) {
                   (featured ? 'text-gold-300' : 'text-emerald-600')
                 }
               >
-                {priceFor(product, currency, t)}
+                {priceFor(product, currency, t, livePriceFor(livePrices, product.id, product.myr))}
               </div>
               <ul className="mb-8 space-y-3 text-sm">
                 {product.includes.map((item) => {

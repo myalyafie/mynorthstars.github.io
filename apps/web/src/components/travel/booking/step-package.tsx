@@ -5,11 +5,13 @@ import { useLanguage } from '@northstars/i18n/react';
 import { BOOKABLE_PRODUCTS, COUNTRIES, packagesByCountry } from '@/catalogue';
 import type { UseBooking } from '@/booking/use-booking';
 import { quoteFor } from '@/booking/wizard';
+import { livePriceFor, useLivePackagePrices } from '@/lib/live-prices';
 
 export function StepPackage({ booking }: { booking: UseBooking }) {
   const { t } = useLanguage();
   const { state, product, formatMoney } = booking;
   const quoted = quoteFor(state, product);
+  const livePrices = useLivePackagePrices();
 
   const grouped = COUNTRIES.map((country) => ({
     label: country.label,
@@ -33,18 +35,21 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
           <optgroup key={group.label} label={t(group.label)}>
             {group.products.map((entry) => (
               <option key={entry.id} value={entry.id}>
-                {t(entry.title)} – {entry.myr} {t('ر.م')}
+                {t(entry.title)} – {livePriceFor(livePrices, entry.id, entry.myr)} {t('ر.م')}
               </option>
             ))}
           </optgroup>
         ))}
         <optgroup label={t('خدمات إضافية')}>
-          {BOOKABLE_PRODUCTS.filter((entry) => entry.kind === 'service').map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {t(entry.title)}
-              {entry.myr !== null ? ' – ' + entry.myr + ' ' + t('ر.م') : ''}
-            </option>
-          ))}
+          {BOOKABLE_PRODUCTS.filter((entry) => entry.kind === 'service').map((entry) => {
+            const myr = livePriceFor(livePrices, entry.id, entry.myr);
+            return (
+              <option key={entry.id} value={entry.id}>
+                {t(entry.title)}
+                {myr !== null ? ' – ' + myr + ' ' + t('ر.م') : ''}
+              </option>
+            );
+          })}
         </optgroup>
       </select>
 
@@ -73,7 +78,10 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
               <span className="mt-1 flex items-center justify-between gap-2 text-xs text-ocean-500">
                 <span>{entry.kind === 'package' ? t(entry.cities) : t(entry.subtitle ?? '')}</span>
                 <span className="shrink-0 font-bold text-emerald-600 transition-colors group-hover:text-emerald-700">
-                  {entry.myr !== null ? formatMoney(entry.myr) : t('حسب الطلب')}
+                  {(() => {
+                    const myr = livePriceFor(livePrices, entry.id, entry.myr);
+                    return myr !== null ? formatMoney(myr) : t('حسب الطلب');
+                  })()}
                 </span>
               </span>
             </button>

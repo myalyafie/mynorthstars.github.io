@@ -4415,3 +4415,360 @@ test('the admin errors endpoint requires audit.view', async () => {
   const res = await dispatch(makeRequest('/api/admin/errors', { headers: AUTH_HEADER }));
   assert.equal(res.status, 403);
 });
+
+// ---- Daily analytics reports: per-group recipients, sender and filtering ----
+
+function analyticsGraphqlMock() {
+  return async (url, init) => {
+    const target = String(url);
+    if (target.includes('api.cloudflare.com/client/v4/graphql')) {
+      const query = JSON.parse(init.body).query || '';
+      let data = {};
+      if (query.includes('query Traffic')) {
+        data = {
+          viewer: {
+            zones: [
+              {
+                last: [{ sum: { requests: 1000, pageViews: 500 } }],
+                prev: [{ sum: { requests: 900, pageViews: 450 } }],
+                week: [{ sum: { requests: 6300, pageViews: 3150 } }]
+              }
+            ]
+          }
+        };
+      } else if (query.includes('query Breakdowns')) {
+        data = {
+          viewer: {
+            zones: [
+              {
+                topPages: [
+                  { count: 300, dimensions: { clientRequestPath: '/destinations/malaysia/' } },
+                  { count: 200, dimensions: { clientRequestPath: '/' } },
+                  { count: 150, dimensions: { clientRequestPath: '/medical/' } },
+                  { count: 80, dimensions: { clientRequestPath: '/ecommerce/' } },
+                  { count: 40, dimensions: { clientRequestPath: '/ventures/' } },
+                  { count: 999, dimensions: { clientRequestPath: '/api/analytics' } }
+                ],
+                prevPages: [
+                  { count: 250, dimensions: { clientRequestPath: '/destinations/malaysia/' } },
+                  { count: 120, dimensions: { clientRequestPath: '/medical/' } }
+                ],
+                topCountries: [{ count: 100, dimensions: { clientCountryName: 'Malaysia' } }]
+              }
+            ]
+          }
+        };
+      } else if (query.includes('query Referrers')) {
+        data = {
+          viewer: {
+            zones: [
+              { topReferrers: [{ count: 10, dimensions: { clientRefererHost: 'google.com' } }] }
+            ]
+          }
+        };
+      } else if (query.includes('query Rum')) {
+        data = {
+          viewer: {
+            accounts: [
+              {
+                last: [{ count: 120, sum: { visits: 160 } }],
+                prev: [{ count: 100 }],
+                byCountry: [{ count: 50, dimensions: { countryName: 'Malaysia' } }]
+              }
+            ]
+          }
+        };
+      } else if (query.includes('query Vitals')) {
+        data = {
+          viewer: {
+            accounts: [
+              {
+                rumWebVitalsEventsAdaptiveGroups: [
+                  {
+                    count: 10,
+                    quantiles: { lcpP50: 1200, fcpP50: 400, clsP50: 0.01, ttfbP50: 200, inpP50: 50 }
+                  }
+                ]
+              }
+            ]
+          }
+        };
+      }
+      return new Response(JSON.stringify({ data }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' }
+      });
+    }
+    return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+}
+
+test('report recipients: super admin lists and updates them per group', async () => {
+  let deletedBusiness = null;
+  const inserted = [];
+  const db = sessionD1({}, (sql, args) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT business, email FROM report_recipients')) {
+      return {
+        results: [
+          { business: 'group', email: 'group@northstars.my' },
+          { business: 'travel', email: 'travel@northstars.my' }
+        ]
+      };
+    }
+    if (s.startsWith('DELETE FROM report_recipients')) {
+      deletedBusiness = args[0];
+      return {};
+    }
+    if (s.startsWith('INSERT OR IGNORE INTO report_recipients')) {
+      inserted.push(args);
+      return {};
+    }
+    return undefined;
+  });
+  const { dispatch } = await setup({ bindings: { ADMIN_DB: db } });
+
+  const listRes = await dispatch(
+    makeRequest('/api/admin/report-recipients', { headers: AUTH_HEADER })
+  );
+  assert.equal(listRes.status, 200);
+  const list = await listRes.json();
+  assert.equal(list.groups.length, 5);
+  assert.deepEqual(
+    list.groups.find((g) => g.key === 'group').recipients,
+    ['group@northstars.my']
+  );
+  assert.deepEqual(
+    list.groups.find((g) => g.key === 'travel').recipients,
+    ['travel@northstars.my']
+  );
+
+  inserted.length = 0; // ignore the one-time default seed inserts
+  const putRes = await dispatch(
+    makeRequest('/api/admin/report-recipients', {
+      method: 'PUT',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({
+        business: 'travel',
+        recipients: ['Travel@NorthStars.my', 'rahman@alyafie.my', 'rahman@alyafie.my']
+      })
+    })
+  );
+  assert.equal(putRes.status, 200);
+  const putData = await putRes.json();
+  assert.deepEqual(putData.recipients, ['travel@northstars.my', 'rahman@alyafie.my']);
+  assert.equal(deletedBusiness, 'travel');
+  assert.deepEqual(
+    inserted.map((args) => args[1]),
+    ['travel@northstars.my', 'rahman@alyafie.my']
+  );
+
+  const badEmail = await dispatch(
+    makeRequest('/api/admin/report-recipients', {
+      method: 'PUT',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ business: 'travel', recipients: ['not-an-email'] })
+    })
+  );
+  assert.equal(badEmail.status, 400);
+  assert.equal((await badEmail.json()).error, 'invalid_email');
+
+  const badBiz = await dispatch(
+    makeRequest('/api/admin/report-recipients', {
+      method: 'PUT',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ business: 'unknown', recipients: [] })
+    })
+  );
+  assert.equal(badBiz.status, 400);
+  assert.equal((await badBiz.json()).error, 'invalid_business');
+
+  const notSuper = sessionD1({ role: 'admin' });
+  const { dispatch: dispatchAdmin } = await setup({ bindings: { ADMIN_DB: notSuper } });
+  const forbidden = await dispatchAdmin(
+    makeRequest('/api/admin/report-recipients', { headers: AUTH_HEADER })
+  );
+  assert.equal(forbidden.status, 403);
+});
+
+test('analytics report for a business uses its own sender, recipients and pages only', async () => {
+  const sent = [];
+  const db = sessionD1({}, (sql) => {
+    if (normalizeSql(sql).startsWith('SELECT email FROM report_recipients WHERE business')) {
+      return {
+        results: [{ email: 'travel@northstars.my' }, { email: 'rahman@alyafie.my' }]
+      };
+    }
+    if (normalizeSql(sql).includes('FROM orders WHERE business')) return { c: 2 };
+    return undefined;
+  });
+  const { dispatch } = await setup({
+    bindings: {
+      ADMIN_DB: db,
+      CF_ANALYTICS_TOKEN: 'test-token',
+      EMAIL: {
+        send: async (message) => {
+          sent.push(message);
+        }
+      }
+    },
+    fetchMock: analyticsGraphqlMock()
+  });
+  const res = await dispatch(
+    makeRequest('/api/admin/analytics/report', {
+      method: 'POST',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ send: true, business: 'travel' })
+    })
+  );
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.business, 'travel');
+  assert.equal(data.send.sent, true);
+  assert.deepEqual(data.send.recipients, ['travel@northstars.my', 'rahman@alyafie.my']);
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].to, ['travel@northstars.my', 'rahman@alyafie.my']);
+  assert.equal(sent[0].from, 'NorthStar Travel <t.info@northstars.my>');
+  assert.match(sent[0].subject, /^NorthStar Travel analytics report/);
+  // Only travel pages are included – medical/ecommerce/ventures are excluded.
+  assert.ok(sent[0].text.includes('/destinations/malaysia/'));
+  assert.ok(!sent[0].text.includes('/medical/'));
+  assert.ok(!sent[0].text.includes('/ecommerce/'));
+  assert.ok(!sent[0].text.includes('/ventures/'));
+  assert.ok(!sent[0].html.includes('/medical/'));
+  // Scoped request count (300 + 200), not the group-wide 1000.
+  assert.ok(sent[0].text.includes('Page requests (24h): 500'));
+});
+
+test('analytics report for the group uses the Alyafie Group sender name', async () => {
+  const sent = [];
+  const db = sessionD1({}, (sql) => {
+    if (normalizeSql(sql).startsWith('SELECT email FROM report_recipients WHERE business')) {
+      return {
+        results: [{ email: 'group@northstars.my' }, { email: 'alyafie@northstars.my' }]
+      };
+    }
+    return undefined;
+  });
+  const { dispatch } = await setup({
+    bindings: {
+      ADMIN_DB: db,
+      CF_ANALYTICS_TOKEN: 'test-token',
+      EMAIL: {
+        send: async (message) => {
+          sent.push(message);
+        }
+      }
+    },
+    fetchMock: analyticsGraphqlMock()
+  });
+  const res = await dispatch(
+    makeRequest('/api/admin/analytics/report', {
+      method: 'POST',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ send: true })
+    })
+  );
+  assert.equal(res.status, 200);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].from, 'Alyafie Group <group@northstars.my>');
+  assert.deepEqual(sent[0].to, ['group@northstars.my', 'alyafie@northstars.my']);
+  assert.match(sent[0].subject, /^Alyafie Group analytics report/);
+  assert.ok(sent[0].text.includes('REAL VISITORS (RUM)'));
+});
+
+test('analytics report is skipped when a group has no recipients', async () => {
+  const sent = [];
+  const db = sessionD1({}, (sql) => {
+    if (normalizeSql(sql).startsWith('SELECT email FROM report_recipients WHERE business')) {
+      return { results: [] };
+    }
+    if (normalizeSql(sql).startsWith('SELECT value FROM admin_kv')) {
+      return { value: '1' };
+    }
+    return undefined;
+  });
+  const { dispatch } = await setup({
+    bindings: {
+      ADMIN_DB: db,
+      CF_ANALYTICS_TOKEN: 'test-token',
+      EMAIL: {
+        send: async (message) => {
+          sent.push(message);
+        }
+      }
+    },
+    fetchMock: analyticsGraphqlMock()
+  });
+  const res = await dispatch(
+    makeRequest('/api/admin/analytics/report', {
+      method: 'POST',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ send: true, business: 'medical' })
+    })
+  );
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.send.sent, false);
+  assert.equal(data.send.reason, 'no_recipients');
+  assert.equal(sent.length, 0);
+});
+
+// ---------- Admin-editable package prices ----------
+
+test('package prices: public endpoint returns the KV price map', async () => {
+  const kv = createMockKV({
+    'config:price_map': JSON.stringify({
+      packages: { 'malaysia-0': 4900, 'services-0': 250 }
+    })
+  });
+  const { dispatch } = await setup({
+    kv,
+    bindings: { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET }
+  });
+  const res = await dispatch(makeRequest('/api/packages/prices'));
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.deepEqual(data.packages, { 'malaysia-0': 4900, 'services-0': 250 });
+});
+
+test('package prices: admin can update the price map without losing other fields', async () => {
+  const kv = createMockKV({
+    'config:price_map': JSON.stringify({
+      packages: { 'malaysia-0': 4900, 'services-0': 250 },
+      names: { 'malaysia-0': 'X' }
+    })
+  });
+  const db = superAdminD1();
+  const { dispatch } = await setup({
+    kv,
+    bindings: { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, ADMIN_DB: db }
+  });
+  const res = await dispatch(
+    makeRequest('/api/admin/package-prices', {
+      method: 'PUT',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ prices: { 'malaysia-0': 5200, 'unknown-id': 100 } })
+    })
+  );
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.ok, true);
+  const map = JSON.parse(kv.store.get('config:price_map'));
+  assert.equal(map.packages['malaysia-0'], 5200);
+  assert.equal(map.packages['unknown-id'], undefined);
+  assert.equal(map.names['malaysia-0'], 'X');
+
+  const list = await dispatch(makeRequest('/api/admin/package-prices', { headers: AUTH_HEADER }));
+  assert.equal(list.status, 200);
+  assert.equal((await list.json()).packages['malaysia-0'], 5200);
+
+  const bad = await dispatch(
+    makeRequest('/api/admin/package-prices', {
+      method: 'PUT',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ prices: { 'malaysia-0': -5 } })
+    })
+  );
+  assert.equal(bad.status, 400);
+});
