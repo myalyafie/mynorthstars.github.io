@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Static build for tour.northstars.my.
-// Generates the root language gate plus /en/, /ar/ and /ms/ pages into apps/tour.
-// Usage: node apps/tour/src/build.mjs  (then run Prettier before committing)
+// Generates the root language gate plus /en/, /ar/ and /ms/ pages into apps/tour
+// and compiles the Tailwind CSS stylesheet into assets/site.css.
+// Usage: node apps/tour/src/build.mjs
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,7 +16,21 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE_ROOT = join(HERE, '..');
 
 const OG_LOCALES = { en: 'en_US', ar: 'ar_AR', ms: 'ms_MY' };
-const PHONE_HTML = `<strong><bdi dir="ltr">${CONTACT.phoneDisplay}</bdi></strong>`;
+const PHONE_HTML = `<strong class="font-semibold text-ink"><bdi dir="ltr">${CONTACT.phoneDisplay}</bdi></strong>`;
+
+// Cache-busting: asset URLs get a content hash once Tailwind has compiled.
+const VERSION_TOKEN = '__ASSET_VERSION__';
+const asset = (file) => `/assets/${file}?v=${VERSION_TOKEN}`;
+
+const RING =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2';
+const LINK_FOCUS = `rounded-sm ${RING}`;
+const BTN_BASE =
+  'inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 font-extrabold text-indigo-950 transition duration-200 hover:-translate-y-0.5 hover:bg-orange-400';
+const BTN_HERO = `${BTN_BASE} px-6 py-3.5 text-sm shadow-md shadow-orange-500/30 hover:shadow-lg ${RING}`;
+const BTN_CARD = `${BTN_BASE} mt-auto w-full px-5 py-3 text-sm shadow-sm hover:shadow-md ${RING}`;
+const BTN_HEADER = `${BTN_BASE} px-4 py-2 text-[0.8125rem] shadow-sm hover:shadow-md ${RING}`;
+const BTN_FLOAT = `${BTN_BASE} fixed end-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 px-5 py-3 text-sm shadow-md shadow-orange-500/30 hover:shadow-lg ${RING}`;
 
 function readJson(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
@@ -57,13 +74,24 @@ function waLink(message) {
   return `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 
+function renderEyebrow(text) {
+  return `<p class="mb-3 inline-flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.16em] text-indigo-900 rtl:normal-case rtl:tracking-normal">
+              <span class="inline-block h-0.5 w-5 rounded-full bg-orange-500" aria-hidden="true"></span>${esc(text)}
+            </p>`;
+}
+
 function renderLanguageSwitcher(locale, dict) {
   const options = LOCALE_CODES.map((code) => {
     const config = LOCALES[code];
-    const current = code === locale ? ' aria-current="page"' : '';
-    return `<a href="/${code}/" hreflang="${code}" lang="${code}" data-locale="${code}"${current} title="${esc(config.label)}">${esc(config.shortLabel)}</a>`;
+    const active = code === locale;
+    const classes = active
+      ? `rounded-full bg-indigo-950 px-2.5 py-1 text-xs font-bold text-white ${RING}`
+      : `rounded-full px-2.5 py-1 text-xs font-bold text-slate-500 transition-colors hover:text-ink ${RING}`;
+    const current = active ? ' aria-current="page"' : '';
+    return `<a class="${classes}" href="/${code}/" hreflang="${code}" lang="${code}" data-locale="${code}"${current} title="${esc(config.label)}">${esc(config.shortLabel)}</a>`;
   });
-  return `<div class="lang" role="group" aria-label="${esc(dict.language.label)}" dir="ltr">${options.join(' <span aria-hidden="true">|</span> ')}</div>`;
+  const separator = '<span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>';
+  return `<div class="flex items-center gap-0.5 rounded-full border border-slate-200/80 bg-white p-1 shadow-sm" role="group" aria-label="${esc(dict.language.label)}" dir="ltr">${options.join(separator)}</div>`;
 }
 
 function renderCard(item, locale, dict, common) {
@@ -77,30 +105,38 @@ function renderCard(item, locale, dict, common) {
     .replaceAll('{route}', route)
     .replaceAll('{price}', item.price);
 
-  return `<article${tag ? ' class="featured"' : ''}>
-              ${
-                tag
-                  ? `<div class="ribbon"><span class="ribbon-bar" aria-hidden="true"></span><b class="tag">${esc(tag)}</b></div>`
-                  : ''
-              }
-              <h3>${esc(name)}</h3>
-              <p class="route">${esc(route)}</p>
-              <p class="price">
-                <small>${esc(common.from)}</small>
-                <strong><bdi dir="ltr">RM ${esc(item.price)}</bdi></strong>
-                <small>${esc(unit)}</small>
+  const ribbon = tag
+    ? `<div class="absolute inset-x-0 top-0 flex flex-col items-start">
+                <span class="h-1.5 w-full bg-orange-500" aria-hidden="true"></span>
+                <b class="ms-6 rounded-t-none rounded-b-xl bg-orange-500 px-3.5 py-1 text-xs font-semibold leading-4 text-indigo-950">${esc(tag)}</b>
+              </div>`
+    : `<span class="absolute inset-x-0 top-0 h-1.5 w-full bg-linear-to-r from-sky-400 to-sky-300" aria-hidden="true"></span>`;
+
+  return `<article class="relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 ${tag ? 'pt-16' : 'pt-7'} shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md">
+              ${ribbon}
+              <h3 class="font-display text-xl font-bold leading-snug tracking-tight text-ink rtl:tracking-normal">${esc(name)}</h3>
+              <p class="mb-4 mt-1 text-sm text-slate-500">${esc(route)}</p>
+              <p class="mb-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 rounded-xl bg-slate-50 px-3.5 py-3">
+                <small class="text-xs font-semibold text-slate-500">${esc(common.from)}</small>
+                <strong class="font-display text-2xl font-extrabold tracking-tight text-ink"><bdi dir="ltr">RM ${esc(item.price)}</bdi></strong>
+                <small class="text-xs font-semibold text-slate-500">${esc(unit)}</small>
               </p>
-              <ul>
-                ${features.map((feature) => `<li>${esc(feature)}</li>`).join('\n                ')}
+              <ul class="mb-6 grid list-none gap-2.5 p-0">
+                ${features
+                  .map(
+                    (feature) =>
+                      `<li class="flex items-start gap-2.5 text-sm leading-relaxed text-slate-600"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sky-100 text-[0.65rem] font-extrabold text-sky-700" aria-hidden="true">✓</span><span>${esc(feature)}</span></li>`
+                  )
+                  .join('\n                ')}
               </ul>
-              <a class="btn" href="${waLink(message)}" target="_blank" rel="noopener">${esc(common.ask)}</a>
+              <a class="${BTN_CARD}" href="${waLink(message)}" target="_blank" rel="noopener">${esc(common.ask)}</a>
             </article>`;
 }
 
 function renderDestinationChip(destination, locale, dict) {
   const name = pickLocalized(destination, 'name', locale);
   const message = dict.destinations.message.replaceAll('{destination}', name);
-  return `<a href="${waLink(message)}" target="_blank" rel="noopener">${esc(name)}</a>`;
+  return `<a class="inline-flex items-center rounded-full border border-slate-200/80 bg-white px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-orange-500 hover:shadow-md ${RING}" href="${waLink(message)}" target="_blank" rel="noopener">${esc(name)}</a>`;
 }
 
 function renderPage(locale) {
@@ -138,14 +174,26 @@ function renderPage(locale) {
     renderDestinationChip(item, locale, dict)
   ).join('\n              ');
   const steps = booking.steps
-    .map((step) => `<li><h3>${esc(step.title)}</h3>${esc(step.body)}</li>`)
+    .map(
+      (
+        step,
+        index
+      ) => `<li class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+              <span class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-linear-to-br from-indigo-800 to-sea font-display text-sm font-extrabold text-white shadow-sm" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span>
+              <h3 class="mb-1.5 font-display text-lg font-bold tracking-tight text-ink rtl:tracking-normal">${esc(step.title)}</h3>
+              <p class="text-sm leading-relaxed text-slate-600">${esc(step.body)}</p>
+            </li>`
+    )
     .join('\n            ');
   const warning = esc(booking.warning).replaceAll('{phone}', PHONE_HTML);
   const heroHighlights = (hero.highlights || [])
-    .map((item) => `<li>${esc(item)}</li>`)
+    .map(
+      (item) =>
+        `<li class="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm"><span class="text-orange-500" aria-hidden="true">✓</span>${esc(item)}</li>`
+    )
     .join('\n            ');
   const arrowIcon =
-    '<svg class="icon flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>';
+    '<svg class="h-[1.125rem] w-[1.125rem] shrink-0 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>';
 
   return `<!doctype html>
 <html lang="${locale}" dir="${dir}">
@@ -161,131 +209,130 @@ function renderPage(locale) {
     <meta property="og:description" content="${esc(meta.description)}" />
     <meta property="og:url" content="${SITE_ORIGIN}/${locale}/" />
     <meta property="og:locale" content="${OG_LOCALES[locale]}" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/assets/styles.css" />
-    <script defer src="/assets/app.js"></script>
+    <link rel="stylesheet" href="${asset('site.css')}" />
+    <script defer src="${asset('app.js')}"></script>
   </head>
-  <body>
-    <header>
-      <nav class="w">
-        <a class="brand" href="#top"
-          ><span class="brand-mark" aria-hidden="true"
-            ><img src="/assets/logo.png" width="40" height="36" alt="" /></span
-          >${esc(nav.brand)}</a
-        >
-        <a href="#packages">${esc(nav.packages)}</a>
-        <a href="#booking">${esc(nav.howToBook)}</a>
-        <a href="#contact">${esc(nav.contact)}</a>
+  <body class="bg-paper font-sans text-slate-600 antialiased">
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+      <nav class="mx-auto flex min-h-[4.5rem] max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+        <a class="me-auto inline-flex items-center gap-2.5 rounded-full font-display text-lg font-extrabold tracking-tight text-ink ${LINK_FOCUS}" href="#top">
+          <span class="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200/80 bg-white shadow-sm" aria-hidden="true">
+            <img class="h-full w-full object-contain p-1" src="${asset('logo.png')}" width="40" height="36" alt="" />
+          </span>
+          ${esc(nav.brand)}
+        </a>
+        <a class="hidden text-sm font-semibold text-slate-600 transition-colors hover:text-ink md:inline-flex ${LINK_FOCUS}" href="#packages">${esc(nav.packages)}</a>
+        <a class="hidden text-sm font-semibold text-slate-600 transition-colors hover:text-ink md:inline-flex ${LINK_FOCUS}" href="#booking">${esc(nav.howToBook)}</a>
+        <a class="hidden text-sm font-semibold text-slate-600 transition-colors hover:text-ink md:inline-flex ${LINK_FOCUS}" href="#contact">${esc(nav.contact)}</a>
         ${renderLanguageSwitcher(locale, dict)}
-        <a class="btn" href="${helpLink}" target="_blank" rel="noopener">${esc(nav.whatsapp)}</a>
+        <a class="${BTN_HEADER}" href="${helpLink}" target="_blank" rel="noopener">${esc(nav.whatsapp)}</a>
       </nav>
     </header>
-    <main id="top">
-      <div class="w hero">
-        <div class="hero-copy">
-          <p class="eyebrow">${esc(hero.eyebrow)}</p>
-          <h1>${esc(hero.title)}</h1>
-          <p class="lead">${esc(hero.lead)}</p>
-          <p class="hero-actions">
-            <a class="btn" href="#packages">${esc(hero.cta)}${arrowIcon}</a>
-          </p>
-          <ul class="hero-highlights">
+    <main id="top" class="relative isolate overflow-clip">
+      <section class="relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(540px_380px_at_86%_34%,rgba(80,173,229,0.2),transparent_70%),radial-gradient(440px_320px_at_4%_86%,rgba(244,134,19,0.13),transparent_72%)]" aria-hidden="true"></div>
+        <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 text-center sm:px-6 sm:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:px-8 lg:text-start">
+          <div class="order-2 animate-rise motion-reduce:animate-none lg:order-1">
+            ${renderEyebrow(hero.eyebrow)}
+            <h1 class="bg-linear-to-r from-ink via-[#2c3892] to-sea bg-clip-text pb-[0.08em] font-display text-[clamp(2.5rem,6vw,4.3rem)] font-extrabold leading-[1.05] tracking-[-0.035em] text-transparent rtl:bg-linear-to-l rtl:tracking-normal">${esc(hero.title)}</h1>
+            <p class="mx-auto mt-5 max-w-prose text-lg leading-relaxed text-slate-600 sm:text-xl lg:mx-0">${esc(hero.lead)}</p>
+            <p class="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <a class="${BTN_HERO}" href="#packages">${esc(hero.cta)}${arrowIcon}</a>
+            </p>
+            <ul class="mt-6 flex list-none flex-wrap justify-center gap-2 p-0 lg:justify-start">
             ${heroHighlights}
-          </ul>
-        </div>
-        <div class="logo">
-          <img src="/assets/logo.png" width="560" height="502" alt="${esc(hero.logoAlt)}" />
-        </div>
-      </div>
-      <section class="showcase">
-        <div class="w">
-          <div class="section-head">
-            <p class="eyebrow">${esc(showcase.eyebrow)}</p>
-            <h2>${esc(showcase.title)}</h2>
-            <p class="lead">${esc(showcase.lead)}</p>
+            </ul>
           </div>
-          <figure class="showcase-figure">
-            <img
-              src="/assets/malaysia-wonders.webp"
-              width="1448"
-              height="1086"
-              loading="lazy"
-              decoding="async"
-              alt="${esc(showcase.alt)}"
-            />
+          <div class="relative isolate order-1 mx-auto grid aspect-square w-full max-w-[20rem] animate-rise place-items-center justify-self-center rounded-full border border-sky-300/40 bg-white p-[10%] shadow-[0_0_0_12px_rgba(232,245,254,0.85),0_36px_70px_-28px_rgba(29,35,82,0.45)] [animation-delay:80ms] motion-reduce:animate-none sm:max-w-[24rem] lg:order-2 lg:max-w-[27rem]">
+            <span class="pointer-events-none absolute -inset-[7%] rounded-full border border-dashed border-sky-400/40" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute -inset-[16%] -z-10 rounded-full bg-[radial-gradient(circle,rgba(80,173,229,0.28),transparent_68%)] blur-md" aria-hidden="true"></span>
+            <img class="h-auto w-full drop-shadow-[0_12px_18px_rgba(38,38,96,0.18)]" src="${asset('logo.png')}" width="560" height="502" alt="${esc(hero.logoAlt)}" />
+          </div>
+        </div>
+      </section>
+      <section>
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div class="max-w-2xl">
+            ${renderEyebrow(showcase.eyebrow)}
+            <h2 class="font-display text-3xl font-extrabold tracking-tight text-ink rtl:tracking-normal sm:text-4xl">${esc(showcase.title)}</h2>
+            <p class="mt-3 max-w-prose text-base leading-relaxed text-slate-600 sm:text-lg">${esc(showcase.lead)}</p>
+          </div>
+          <figure class="mt-9 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+            <img class="block h-auto w-full" src="${asset('malaysia-wonders.webp')}" width="1448" height="1086" loading="lazy" decoding="async" alt="${esc(showcase.alt)}" />
           </figure>
         </div>
       </section>
-      <section id="packages" class="alt">
-        <div class="w">
-          <div class="section-head">
-            <p class="eyebrow">${esc(packages.eyebrow)}</p>
-            <h2>${esc(packages.title)}</h2>
-            <p class="lead">${esc(packages.lead)}</p>
+      <section id="packages" class="bg-mist">
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div class="max-w-2xl">
+            ${renderEyebrow(packages.eyebrow)}
+            <h2 class="font-display text-3xl font-extrabold tracking-tight text-ink rtl:tracking-normal sm:text-4xl">${esc(packages.title)}</h2>
+            <p class="mt-3 max-w-prose text-base leading-relaxed text-slate-600 sm:text-lg">${esc(packages.lead)}</p>
           </div>
-          <div class="grid">
+          <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             ${packageCards}
           </div>
         </div>
       </section>
       <section>
-        <div class="w">
-          <div class="section-head">
-            <p class="eyebrow">${esc(shortTrips.eyebrow)}</p>
-            <h2>${esc(shortTrips.title)}</h2>
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div class="max-w-2xl">
+            ${renderEyebrow(shortTrips.eyebrow)}
+            <h2 class="font-display text-3xl font-extrabold tracking-tight text-ink rtl:tracking-normal sm:text-4xl">${esc(shortTrips.title)}</h2>
           </div>
-          <div class="grid">
+          <div class="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             ${shortTripCards}
           </div>
         </div>
       </section>
-      <section class="alt">
-        <div class="w">
-          <div class="section-head">
-            <p class="eyebrow">${esc(destinations.eyebrow)}</p>
-            <h2>${esc(destinations.title)}</h2>
-            <p class="lead">${esc(destinations.lead)}</p>
+      <section class="bg-mist">
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div class="max-w-2xl">
+            ${renderEyebrow(destinations.eyebrow)}
+            <h2 class="font-display text-3xl font-extrabold tracking-tight text-ink rtl:tracking-normal sm:text-4xl">${esc(destinations.title)}</h2>
+            <p class="mt-3 max-w-prose text-base leading-relaxed text-slate-600 sm:text-lg">${esc(destinations.lead)}</p>
           </div>
-          <div class="chips">
+          <div class="mt-8 flex flex-wrap gap-3">
               ${destinationChips}
           </div>
         </div>
       </section>
       <section id="booking">
-        <div class="w">
-          <div class="section-head">
-            <p class="eyebrow">${esc(booking.eyebrow)}</p>
-            <h2>${esc(booking.title)}</h2>
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+          <div class="max-w-2xl">
+            ${renderEyebrow(booking.eyebrow)}
+            <h2 class="font-display text-3xl font-extrabold tracking-tight text-ink rtl:tracking-normal sm:text-4xl">${esc(booking.title)}</h2>
           </div>
-          <ol>
+          <ol class="mt-9 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
             ${steps}
           </ol>
-          <p class="lead">${warning}</p>
+          <p class="mt-8 max-w-prose rounded-xl border-s-4 border-orange-500 bg-slate-50 px-5 py-4 text-sm leading-relaxed text-slate-600 sm:text-base">${warning}</p>
         </div>
       </section>
     </main>
-    <footer id="contact">
-      <div class="w grid">
+    <footer id="contact" class="relative overflow-hidden bg-indigo-950 text-indigo-100">
+      <div class="pointer-events-none absolute -bottom-36 -end-28 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(80,173,229,0.28),transparent_65%)]" aria-hidden="true"></div>
+      <div class="relative z-10 mx-auto grid max-w-6xl gap-8 px-4 pb-28 pt-14 sm:grid-cols-2 sm:px-6 sm:py-20 lg:grid-cols-[1.25fr_1fr_1.25fr] lg:px-8">
         <div>
-          <h2>${esc(footer.brand)}</h2>
-          ${esc(footer.tagline)}
+          <h2 class="font-display text-2xl font-extrabold tracking-tight text-white">${esc(footer.brand)}</h2>
+          <p class="mt-1 text-indigo-200">${esc(footer.tagline)}</p>
         </div>
         <div>
-          <h3>${esc(footer.name)}</h3>
-          ${esc(footer.role)}
+          <h3 class="font-display text-base font-bold text-white">${esc(footer.name)}</h3>
+          <p class="mt-1 text-indigo-200">${esc(footer.role)}</p>
         </div>
         <div>
-          <h3>${esc(footer.contact)}</h3>
-          <a href="${helpLink}" target="_blank" rel="noopener">${esc(footer.whatsapp)} <bdi dir="ltr">${esc(CONTACT.phoneDisplay)}</bdi></a><br /><a href="mailto:${CONTACT.email}" dir="ltr">${esc(CONTACT.email)}</a>
+          <h3 class="font-display text-base font-bold text-white">${esc(footer.contact)}</h3>
+          <p class="mt-1">
+            <a class="font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-orange-200 focus-visible:ring-offset-indigo-950 ${LINK_FOCUS}" href="${helpLink}" target="_blank" rel="noopener">${esc(footer.whatsapp)} <bdi dir="ltr">${esc(CONTACT.phoneDisplay)}</bdi></a>
+          </p>
+          <p class="mt-1">
+            <a class="font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-orange-200 focus-visible:ring-offset-indigo-950 ${LINK_FOCUS}" href="mailto:${CONTACT.email}" dir="ltr">${esc(CONTACT.email)}</a>
+          </p>
         </div>
       </div>
     </footer>
-    <a class="btn float" href="${helpLink}" target="_blank" rel="noopener">${esc(float.cta)}</a>
+    <a class="${BTN_FLOAT}" href="${helpLink}" target="_blank" rel="noopener">${esc(float.cta)}</a>
   </body>
 </html>
 `;
@@ -304,7 +351,7 @@ function renderRootPage() {
     <link rel="alternate" hreflang="ar" href="${SITE_ORIGIN}/ar/" />
     <link rel="alternate" hreflang="ms" href="${SITE_ORIGIN}/ms/" />
     <link rel="alternate" hreflang="x-default" href="${SITE_ORIGIN}/en/" />
-    <link rel="stylesheet" href="/assets/styles.css" />
+    <link rel="stylesheet" href="${asset('site.css')}" />
     <script>
       (function () {
         try {
@@ -319,14 +366,14 @@ function renderRootPage() {
     </script>
     <meta http-equiv="refresh" content="0; url=/en/" />
   </head>
-  <body>
-    <main class="w" style="padding-block: 48px">
-      <h1>North Star Travel</h1>
-      <p class="lead">Choose your language:</p>
-      <ul>
-        <li><a href="/en/" lang="en" hreflang="en">English</a></li>
-        <li><a href="/ar/" lang="ar" hreflang="ar">العربية</a></li>
-        <li><a href="/ms/" lang="ms" hreflang="ms">Bahasa Melayu</a></li>
+  <body class="bg-paper font-sans text-slate-600 antialiased">
+    <main class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink">North Star Travel</h1>
+      <p class="mt-3 max-w-prose text-lg leading-relaxed text-slate-600">Choose your language:</p>
+      <ul class="mt-5 flex list-none flex-wrap gap-3 p-0">
+        <li><a class="inline-flex items-center rounded-full border border-slate-200/80 bg-white px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:border-orange-500 hover:shadow-md ${RING}" href="/en/" lang="en" hreflang="en">English</a></li>
+        <li><a class="inline-flex items-center rounded-full border border-slate-200/80 bg-white px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:border-orange-500 hover:shadow-md ${RING}" href="/ar/" lang="ar" hreflang="ar">العربية</a></li>
+        <li><a class="inline-flex items-center rounded-full border border-slate-200/80 bg-white px-5 py-2.5 text-sm font-bold text-ink shadow-sm transition hover:border-orange-500 hover:shadow-md ${RING}" href="/ms/" lang="ms" hreflang="ms">Bahasa Melayu</a></li>
       </ul>
     </main>
   </body>
@@ -334,13 +381,40 @@ function renderRootPage() {
 `;
 }
 
-function write(file, content) {
+function writeFile(file, content) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, content, 'utf8');
-  console.log('wrote', file.slice(SITE_ROOT.length + 1).replaceAll('\\', '/'));
 }
 
+// 1. Render every page first so Tailwind can scan the final HTML.
+const outputs = new Map();
 for (const locale of LOCALE_CODES) {
-  write(join(SITE_ROOT, locale, 'index.html'), renderPage(locale));
+  outputs.set(join(SITE_ROOT, locale, 'index.html'), renderPage(locale));
 }
-write(join(SITE_ROOT, 'index.html'), renderRootPage());
+outputs.set(join(SITE_ROOT, 'index.html'), renderRootPage());
+for (const [file, html] of outputs) writeFile(file, html);
+
+// 2. Compile the Tailwind stylesheet (build-time only, no runtime CSS-in-JS).
+const requireRoot = createRequire(new URL('../../../package.json', import.meta.url));
+const postcss = requireRoot('postcss');
+const tailwindcss = requireRoot('@tailwindcss/postcss');
+const tailwindInput = readFileSync(join(HERE, 'tailwind.css'), 'utf8');
+const compiled = await postcss([tailwindcss()]).process(tailwindInput, {
+  from: join(HERE, 'tailwind.css')
+});
+const css = compiled.css;
+writeFile(join(SITE_ROOT, 'assets', 'site.css'), css);
+
+// 3. Stamp every asset URL with a content hash so caches never pair stale CSS with new HTML.
+const version = createHash('sha256')
+  .update(css)
+  .update(readFileSync(join(SITE_ROOT, 'assets', 'app.js')))
+  .update(readFileSync(join(SITE_ROOT, 'assets', 'logo.png')))
+  .update(readFileSync(join(SITE_ROOT, 'assets', 'malaysia-wonders.webp')))
+  .digest('hex')
+  .slice(0, 10);
+for (const [file, html] of outputs) {
+  writeFile(file, html.replaceAll(VERSION_TOKEN, version));
+  console.log('wrote', file.slice(SITE_ROOT.length + 1).replaceAll('\\', '/'));
+}
+console.log(`wrote assets/site.css v${version} (${css.length} bytes)`);

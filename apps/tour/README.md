@@ -13,28 +13,34 @@ every language is a pre-rendered HTML page.
 
 ## Structure
 
-| Path                              | Purpose                                                                   |
-| --------------------------------- | ------------------------------------------------------------------------- |
-| `src/i18n.mjs`                    | locale config (`en`, `ar`, `ms`) and `pickLocalized()` fallback helper    |
-| `src/content.mjs`                 | packages, short trips and destinations with `_ar` / `_ms` translations    |
-| `src/dictionaries/*.json`         | UI dictionaries (en, ar, ms), bundled at build time                       |
-| `src/build.mjs`                   | generates `index.html`, `en/index.html`, `ar/index.html`, `ms/index.html` |
-| `assets/styles.css`               | shared CSS with logical properties (RTL) + Arabic webfont                 |
-| `assets/app.js`                   | language switcher (keeps path, query + hash; remembers the choice)        |
-| `assets/logo.png`                 | site logo                                                                 |
-| `en/`, `ar/`, `ms/`, `index.html` | generated static output (do not edit by hand)                             |
+| Path                              | Purpose                                                                |
+| --------------------------------- | ---------------------------------------------------------------------- |
+| `src/i18n.mjs`                    | locale config (`en`, `ar`, `ms`) and `pickLocalized()` fallback helper |
+| `src/content.mjs`                 | packages, short trips and destinations with `_ar` / `_ms` translations |
+| `src/dictionaries/*.json`         | UI dictionaries (en, ar, ms), bundled at build time                    |
+| `src/build.mjs`                   | generates all pages + compiles Tailwind CSS                            |
+| `src/tailwind.css`                | Tailwind v4 input: self-hosted fonts, theme tokens, content sources    |
+| `assets/site.css`                 | compiled Tailwind output (generated – do not edit by hand)             |
+| `assets/fonts/*.woff2`            | self-hosted Sora, Manrope and Cairo (no external font CDN)             |
+| `assets/app.js`                   | language switcher (keeps path, query + hash; remembers the choice)     |
+| `assets/logo.png`                 | site logo                                                              |
+| `en/`, `ar/`, `ms/`, `index.html` | generated static output (do not edit by hand)                          |
 
 ## Add / edit content
 
 1. Edit `src/dictionaries/{en,ar,ms}.json` for UI strings, or `src/content.mjs`
    for packages/destinations (add `_ar` / `_ms` fields; missing ones fall back to
    English through `pickLocalized()`).
-2. Rebuild and format:
+2. Rebuild (generates the static HTML + Tailwind `assets/site.css`) and format:
 
    ```powershell
    node apps/tour/src/build.mjs
    pnpm exec prettier --write "apps/tour/**/*.{html,css,js,mjs,json,md}"
    ```
+
+The markup uses build-time Tailwind utility classes only (logical `ms-*` / `me-*` /
+`start-*` / `end-*` utilities for RTL). There is no runtime CSS-in-JS. Asset URLs
+carry a content hash (`?v=…`) so deploys never pair new HTML with a stale stylesheet.
 
 ## Deploy
 
