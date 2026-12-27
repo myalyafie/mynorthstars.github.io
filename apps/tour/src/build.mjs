@@ -106,13 +106,13 @@ function renderCard(item, locale, dict, common) {
     .replaceAll('{price}', item.price);
 
   const ribbon = tag
-    ? `<div class="absolute inset-x-0 top-0 flex flex-col items-start">
-                <b class="ms-6 rounded-t-none rounded-b-xl bg-orange-500 px-3.5 py-1 text-xs font-semibold leading-4 text-indigo-950">${esc(tag)}</b>
-                <span class="h-1.5 w-full bg-orange-500" aria-hidden="true"></span>
-              </div>`
-    : `<span class="absolute inset-x-0 top-0 h-1.5 w-full bg-linear-to-r from-sky-400 to-sky-300" aria-hidden="true"></span>`;
+    ? `<div class="absolute inset-x-0 -top-6 flex items-start">
+                <b class="ms-6 rounded-t-xl bg-orange-500 px-3.5 py-1 text-xs font-semibold leading-4 text-indigo-950">${esc(tag)}</b>
+              </div>
+              <span class="absolute inset-x-0 top-0 h-1.5 w-full rounded-t-2xl bg-orange-500" aria-hidden="true"></span>`
+    : `<span class="absolute inset-x-0 top-0 h-1.5 w-full rounded-t-2xl bg-linear-to-r from-sky-400 to-sky-300" aria-hidden="true"></span>`;
 
-  return `<article class="relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-6 pb-6 pt-9 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md">
+  return `<article class="relative flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white px-6 pb-6 pt-9 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md">
               ${ribbon}
               <h3 class="font-display text-xl font-bold leading-snug tracking-tight text-ink rtl:tracking-normal">${esc(name)}</h3>
               <p class="mb-4 mt-1 text-sm text-slate-500">${esc(route)}</p>
