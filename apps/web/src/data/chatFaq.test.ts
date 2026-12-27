@@ -67,7 +67,7 @@ describe('matchFaq', () => {
     expect(turkey?.id).toBe('packages-turkey');
     expect(turkey?.answer.en).toContain('Turkey Istanbul 7 days / 6 nights — 4799 RM');
 
-    const malaysia = matchFaq('family trip to malaysia');
+    const malaysia = matchFaq('how much for a malaysia package');
     expect(malaysia?.id).toBe('packages-malaysia');
     // medical keeps priority over destination lookup
     expect(matchFaq('medical trip to malaysia')?.id).toBe('medical');
@@ -97,6 +97,7 @@ describe('matchFaq', () => {
     expect(matchFaq('lankw')).toBeNull();
     expect(matchFaq('merry christmas')).toBeNull();
     expect(matchFaq('i love this package')).toBeNull();
+    expect(matchFaq('i want a family trip to Malaysia for a week')).toBeNull();
     expect(matchFaq('')).toBeNull();
   });
 

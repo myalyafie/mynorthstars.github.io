@@ -43,7 +43,7 @@ export function timingSafeEqualHex(a, b) {
  * Send the OTP by email via Brevo's SMTP API.
  * Returns { ok: boolean, status: number, reason?: string }.
  */
-export async function sendOtpEmail(env, email, otp) {
+export async function sendOtpEmail(env, email, otp, fetchImpl = globalThis.fetch) {
   const apiKey = env.BREVO_API_KEY || '';
   const senderEmail = env.BREVO_SENDER_EMAIL || 'no-reply@auth.yourdomain.com';
   const senderName = 'Alyafie Group';
@@ -58,7 +58,7 @@ export async function sendOtpEmail(env, email, otp) {
     return { ok: false, status: 0, reason: 'email_not_configured' };
   }
   try {
-    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    const res = await fetchImpl('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
         accept: 'application/json',

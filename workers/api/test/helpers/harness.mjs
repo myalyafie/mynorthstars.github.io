@@ -9,6 +9,7 @@ import vm from 'node:vm';
 
 const WORKER_SOURCE = new URL('../../src/worker.mjs', import.meta.url);
 const SEED_SOURCE = new URL('../../src/heritageSeed.mjs', import.meta.url);
+const SCHEMA_SOURCE = new URL('../../src/schema.mjs', import.meta.url);
 
 export function createMockKV(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -39,10 +40,15 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
   // worker's import line is dropped (wrangler bundles it normally).
   const source = (await readFile(WORKER_SOURCE, 'utf8'))
     .replace(/^import \{ HERITAGE_SEED \} from '\.\/heritageSeed\.mjs';\s*$/m, '')
+    .replace(/^import \{ SCHEMA_SQL \} from '\.\/schema\.mjs';\s*$/m, '')
     .replace(/^export default/m, 'var __workerModule =');
   const seedSource = (await readFile(SEED_SOURCE, 'utf8')).replace(
     /^export const HERITAGE_SEED =/m,
     'var HERITAGE_SEED ='
+  );
+  const schemaSource = (await readFile(SCHEMA_SOURCE, 'utf8')).replace(
+    /^export const SCHEMA_SQL =/m,
+    'var SCHEMA_SQL ='
   );
 
   const sandbox = {
@@ -65,8 +71,14 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
   sandbox.globalThis = sandbox;
 
   const context = vm.createContext(sandbox);
+  vm.runInContext(schemaSource, context, { filename: 'schema.mjs' });
   vm.runInContext(seedSource, context, { filename: 'heritageSeed.mjs' });
-  vm.runInContext(source, context, { filename: 'worker.mjs' });
+  // Real filename + dynamic-import loader so lazy imports (e.g. brevo-otp.mjs)
+  // resolve from src/ just like they do in the bundled Worker.
+  vm.runInContext(source, context, {
+    filename: WORKER_SOURCE.href,
+    importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER
+  });
 
   const workerModule = context.__workerModule;
   const handlers = {};

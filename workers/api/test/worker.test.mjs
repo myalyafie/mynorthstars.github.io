@@ -3,8 +3,9 @@
 // so they protect the existing API contract before any refactoring.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, pbkdf2Sync } from 'node:crypto';
 
+import { generateOtp, hashOtp, timingSafeEqualHex } from '../src/brevo-otp.mjs';
 import { loadWorker, createMockKV, makeRequest, stripeSignature } from './helpers/harness.mjs';
 
 const WEBHOOK_SECRET = 'whsec_test_secret';
@@ -4037,4 +4038,380 @@ test('travel reviews: admin moderation updates the status', async () => {
     db.calls.find((c) => c.sql.includes('UPDATE travel_reviews'))?.sql || '',
     /status = \?/
   );
+});
+
+// ---- Customer password-reset OTP (Brevo) ----
+
+const RESET_SECRET = 'test-otp-secret';
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+const RESET_HEADERS = { 'Content-Type': 'application/json', Origin: 'https://alyafie.my' };
+
+test('brevo-otp: OTPs are 6 digits and hashes bind email + code + secret', async () => {
+  for (let i = 0; i < 200; i++) {
+    assert.match(generateOtp(), /^\d{6}$/);
+  }
+  const digest = await hashOtp('amal@example.com', '042318', RESET_SECRET);
+  assert.equal(digest, sha256(`amal@example.com:042318:${RESET_SECRET}`));
+  assert.equal(timingSafeEqualHex(digest, digest), true);
+  assert.equal(timingSafeEqualHex(digest, sha256('other')), false);
+  assert.equal(timingSafeEqualHex(digest, digest.slice(0, 10)), false);
+});
+
+test('forgot-password emails a 6-digit OTP via Brevo and stores only its hash', async () => {
+  let inserted = null;
+  const db = createMockD1((sql, args, kind) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT COUNT(*) AS c FROM password_resets')) return { c: 0 };
+    if (s.startsWith('SELECT id FROM users WHERE email')) return { id: 'cust_1' };
+    if (s.startsWith('INSERT INTO password_resets')) {
+      inserted = args;
+      return { meta: { last_rowid: 7 } };
+    }
+    if (kind === 'run') return {};
+    if (kind === 'all') return { results: [] };
+    return null;
+  });
+  const sent = [];
+  const fetchMock = async (url, init) => {
+    sent.push({ url: String(url), init });
+    return new Response(JSON.stringify({ messageId: 'm1' }), { status: 201 });
+  };
+  const { dispatch } = await setup({
+    bindings: {
+      STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+      ADMIN_DB: db,
+      BREVO_API_KEY: 'brevo-test-key',
+      OTP_SECRET: RESET_SECRET,
+      BREVO_SENDER_EMAIL: 'no-reply@auth.alyafie.my'
+    },
+    fetchMock
+  });
+  const res = await dispatch(
+    makeRequest('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: RESET_HEADERS,
+      body: jsonBody({ email: '  Amal@Example.com ' })
+    })
+  );
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), {
+    ok: true,
+    message: 'If that account exists, a reset code was sent.'
+  });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, 'https://api.brevo.com/v3/smtp/email');
+  assert.equal(sent[0].init.method, 'POST');
+  assert.equal(sent[0].init.headers.accept, 'application/json');
+  assert.equal(sent[0].init.headers['api-key'], 'brevo-test-key');
+  assert.equal(sent[0].init.headers['content-type'], 'application/json');
+  const body = JSON.parse(sent[0].init.body);
+  assert.deepEqual(body.to, [{ email: 'amal@example.com' }]);
+  assert.equal(body.sender.email, 'no-reply@auth.alyafie.my');
+  assert.ok(body.sender.name);
+  assert.ok(body.subject && body.textContent);
+  const otp = String(body.textContent).match(/\b(\d{6})\b/)?.[1];
+  assert.ok(otp, 'the email contains the 6-digit OTP');
+  assert.ok(inserted, 'a password_resets row was inserted');
+  const [email, codeHash, expiresAt, createdAt] = inserted;
+  assert.equal(email, 'amal@example.com');
+  assert.equal(codeHash, sha256(`amal@example.com:${otp}:${RESET_SECRET}`));
+  assert.equal(expiresAt - createdAt, 900);
+  assert.ok(!String(codeHash).includes(otp), 'the raw OTP is never stored');
+});
+
+test('forgot-password answers generically for unknown emails and sends nothing', async () => {
+  const db = createMockD1((sql, args, kind) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT COUNT(*) AS c FROM password_resets')) return { c: 0 };
+    if (s.startsWith('SELECT id FROM users WHERE email')) return null;
+    if (kind === 'run') return {};
+    if (kind === 'all') return { results: [] };
+    return null;
+  });
+  let fetched = 0;
+  const { dispatch } = await setup({
+    bindings: {
+      STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+      ADMIN_DB: db,
+      BREVO_API_KEY: 'brevo-test-key',
+      OTP_SECRET: RESET_SECRET
+    },
+    fetchMock: async () => {
+      fetched++;
+      return new Response('{}', { status: 201 });
+    }
+  });
+  const res = await dispatch(
+    makeRequest('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: RESET_HEADERS,
+      body: jsonBody({ email: 'missing@example.com' })
+    })
+  );
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), {
+    ok: true,
+    message: 'If that account exists, a reset code was sent.'
+  });
+  assert.equal(fetched, 0, 'no Brevo call for an unknown email');
+  assert.equal(
+    db.calls.some((c) => normalizeSql(c.sql).startsWith('INSERT INTO password_resets')),
+    false
+  );
+});
+
+test('forgot-password enforces the 120s and 24h per-email cooldowns', async () => {
+  for (const counts of [
+    { recent: 1, daily: 1 },
+    { recent: 0, daily: 3 }
+  ]) {
+    let queryIndex = 0;
+    let fetched = 0;
+    const db = createMockD1((sql, args, kind) => {
+      const s = normalizeSql(sql);
+      if (s.startsWith('SELECT COUNT(*) AS c FROM password_resets')) {
+        queryIndex++;
+        return { c: queryIndex === 1 ? counts.recent : counts.daily };
+      }
+      if (s.startsWith('SELECT id FROM users WHERE email')) return { id: 'cust_1' };
+      if (kind === 'run') return {};
+      if (kind === 'all') return { results: [] };
+      return null;
+    });
+    const { dispatch } = await setup({
+      bindings: {
+        STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+        ADMIN_DB: db,
+        BREVO_API_KEY: 'brevo-test-key',
+        OTP_SECRET: RESET_SECRET
+      },
+      fetchMock: async () => {
+        fetched++;
+        return new Response('{}', { status: 201 });
+      }
+    });
+    const res = await dispatch(
+      makeRequest('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: RESET_HEADERS,
+        body: jsonBody({ email: 'amal@example.com' })
+      })
+    );
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).message, 'If that account exists, a reset code was sent.');
+    assert.equal(fetched, 0, 'cooldown must not send another email');
+    assert.equal(
+      db.calls.some((c) => normalizeSql(c.sql).startsWith('INSERT INTO password_resets')),
+      false
+    );
+  }
+});
+
+test('forgot-password removes the reset row when Brevo returns a non-2xx response', async () => {
+  let deletedId = null;
+  const db = createMockD1((sql, args, kind) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT COUNT(*) AS c FROM password_resets')) return { c: 0 };
+    if (s.startsWith('SELECT id FROM users WHERE email')) return { id: 'cust_1' };
+    if (s.startsWith('INSERT INTO password_resets')) return { meta: { last_rowid: 55 } };
+    if (s.startsWith('DELETE FROM password_resets WHERE id')) {
+      deletedId = args[0];
+      return {};
+    }
+    if (kind === 'run') return {};
+    if (kind === 'all') return { results: [] };
+    return null;
+  });
+  const { dispatch } = await setup({
+    bindings: {
+      STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+      ADMIN_DB: db,
+      BREVO_API_KEY: 'brevo-test-key',
+      OTP_SECRET: RESET_SECRET
+    },
+    fetchMock: async () => new Response('{"message":"bad key"}', { status: 401 })
+  });
+  const res = await dispatch(
+    makeRequest('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: RESET_HEADERS,
+      body: jsonBody({ email: 'amal@example.com' })
+    })
+  );
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).message, 'If that account exists, a reset code was sent.');
+  assert.equal(deletedId, 55, 'the failed OTP row is deleted');
+});
+
+test('reset-password verifies the OTP, rotates the password, burns codes and revokes sessions', async () => {
+  const otp = '042318';
+  const email = 'amal@example.com';
+  const codeHash = sha256(`${email}:${otp}:${RESET_SECRET}`);
+  let passwordArgs = null;
+  let usedArgs = null;
+  let sessionsDeleted = 0;
+  let attemptsIncremented = 0;
+  const db = createMockD1((sql, args, kind) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT id, code_hash FROM password_resets')) {
+      return { id: 7, code_hash: codeHash };
+    }
+    if (s.startsWith('UPDATE password_resets SET attempts')) {
+      attemptsIncremented++;
+      return {};
+    }
+    if (s.startsWith('SELECT id FROM users WHERE email')) return { id: 'cust_1' };
+    if (s.startsWith('UPDATE users SET password_hash')) {
+      passwordArgs = args;
+      return {};
+    }
+    if (s.startsWith('UPDATE password_resets SET used_at')) {
+      usedArgs = args;
+      return {};
+    }
+    if (s.startsWith('DELETE FROM sessions WHERE user_id')) {
+      sessionsDeleted++;
+      return {};
+    }
+    if (kind === 'run') return {};
+    if (kind === 'all') return { results: [] };
+    return null;
+  });
+  const { dispatch } = await setup({
+    bindings: {
+      STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+      ADMIN_DB: db,
+      OTP_SECRET: RESET_SECRET
+    }
+  });
+  const res = await dispatch(
+    makeRequest('/api/auth/reset-password', {
+      method: 'POST',
+      headers: RESET_HEADERS,
+      body: jsonBody({ email, otp, newPassword: 'newpass123' })
+    })
+  );
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true });
+  assert.equal(attemptsIncremented, 1);
+  assert.equal(sessionsDeleted, 1);
+  assert.ok(passwordArgs, 'the user password hash was updated');
+  const [storedHash, , userId] = passwordArgs;
+  assert.equal(userId, 'cust_1');
+  const [salt, hash] = String(storedHash).split(':');
+  assert.equal(hash, pbkdf2Sync('newpass123', salt, 100000, 32, 'sha256').toString('hex'));
+  assert.equal(usedArgs[1], email);
+  const idxAttempts = db.calls.findIndex((c) =>
+    normalizeSql(c.sql).startsWith('UPDATE password_resets SET attempts')
+  );
+  const idxPassword = db.calls.findIndex((c) =>
+    normalizeSql(c.sql).startsWith('UPDATE users SET password_hash')
+  );
+  assert.ok(idxAttempts >= 0 && idxPassword > idxAttempts, 'attempts incremented before compare');
+});
+
+test('reset-password rejects a wrong OTP with the generic message and increments attempts', async () => {
+  const email = 'amal@example.com';
+  const codeHash = sha256(`${email}:999999:${RESET_SECRET}`);
+  let attemptsIncremented = 0;
+  let passwordUpdated = 0;
+  const db = createMockD1((sql, args, kind) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT id, code_hash FROM password_resets')) {
+      return { id: 7, code_hash: codeHash };
+    }
+    if (s.startsWith('UPDATE password_resets SET attempts')) {
+      attemptsIncremented++;
+      return {};
+    }
+    if (s.startsWith('UPDATE users SET password_hash')) {
+      passwordUpdated++;
+      return {};
+    }
+    if (kind === 'run') return {};
+    if (kind === 'all') return { results: [] };
+    return null;
+  });
+  const { dispatch } = await setup({
+    bindings: { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, ADMIN_DB: db, OTP_SECRET: RESET_SECRET }
+  });
+  const res = await dispatch(
+    makeRequest('/api/auth/reset-password', {
+      method: 'POST',
+      headers: RESET_HEADERS,
+      body: jsonBody({ email, otp: '042318', newPassword: 'newpass123' })
+    })
+  );
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), {
+    error: 'invalid_or_expired',
+    message: 'Invalid or expired reset code.'
+  });
+  assert.equal(attemptsIncremented, 1);
+  assert.equal(passwordUpdated, 0);
+});
+
+test('reset-password rejects missing/expired codes and malformed input with HTTP 400', async () => {
+  const db = createMockD1((sql, args, kind) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT id, code_hash FROM password_resets')) return null;
+    if (kind === 'run') return {};
+    if (kind === 'all') return { results: [] };
+    return null;
+  });
+  const { dispatch } = await setup({
+    bindings: { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, ADMIN_DB: db, OTP_SECRET: RESET_SECRET }
+  });
+  for (const body of [
+    { email: 'amal@example.com', otp: '042318', newPassword: 'newpass123' },
+    { email: 'amal@example.com', otp: '12345', newPassword: 'newpass123' },
+    { email: 'amal@example.com', otp: 'abcdef', newPassword: 'newpass123' },
+    { email: 'amal@example.com', otp: '042318', newPassword: 'short' },
+    { email: 'not-an-email', otp: '042318', newPassword: 'newpass123' }
+  ]) {
+    const res = await dispatch(
+      makeRequest('/api/auth/reset-password', {
+        method: 'POST',
+        headers: RESET_HEADERS,
+        body: jsonBody(body)
+      })
+    );
+    assert.equal(res.status, 400, JSON.stringify(body));
+    const data = await res.json();
+    assert.equal(data.error, 'invalid_or_expired');
+    assert.equal(data.message, 'Invalid or expired reset code.');
+  }
+});
+
+test('unexpected Worker errors are recorded in error_log with a request id', async () => {
+  let logged = null;
+  const db = createMockD1((sql, args) => {
+    if (sql.startsWith('INSERT INTO error_log')) {
+      logged = args;
+      return {};
+    }
+    return undefined;
+  });
+  const kv = createMockKV();
+  kv.list = async () => {
+    throw new Error('kv down');
+  };
+  const { dispatch } = await setup({ kv, bindings: { ADMIN_DB: db } });
+  const res = await dispatch(makeRequest('/api/stats'));
+  assert.equal(res.status, 500);
+  assert.ok(res.headers.get('X-Request-Id'));
+  assert.ok(logged, 'error_log row inserted');
+  assert.equal(logged[1], 'worker');
+  assert.match(String(logged[2]), /kv down/);
+});
+
+test('the admin errors endpoint requires audit.view', async () => {
+  const db = sessionD1({ role: 'staff' }, (sql, _args, kind) => {
+    if (sql.includes('FROM admin_sessions s')) return undefined;
+    if (kind === 'all') return { results: [] };
+    return undefined;
+  });
+  const { dispatch } = await setup({ bindings: { ADMIN_DB: db } });
+  const res = await dispatch(makeRequest('/api/admin/errors', { headers: AUTH_HEADER }));
+  assert.equal(res.status, 403);
 });

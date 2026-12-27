@@ -274,7 +274,9 @@ export function CustomerAuthModal({
                   ? t('إنشاء حساب جديد')
                   : mode === 'recover'
                     ? t('استعادة كلمة المرور')
-                    : t('تسجيل الدخول')}
+                    : mode === 'forgot'
+                      ? t('إعادة تعيين كلمة المرور')
+                      : t('تسجيل الدخول')}
           </h2>
           <button
             type="button"

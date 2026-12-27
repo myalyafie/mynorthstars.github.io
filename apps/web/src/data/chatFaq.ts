@@ -997,29 +997,12 @@ const PACKAGE_ASK_KEYS = [
   'how much',
   'package',
   'packages',
-  'trip',
-  'tour',
-  'holiday',
-  'travel',
-  'visit',
-  'go to',
-  'اسافر',
-  'سفر',
-  'ازور',
-  'best',
-  'recommend',
-  'cheap',
-  'cheapest',
   'باقة',
   'باقات',
   'سعر',
-  'كم',
   'بكم',
   'ارخص',
-  'افضل',
-  'رحلة',
-  'رحلات',
-  'برنامج'
+  'افضل'
 ];
 
 function countryPackageIntent(country: string, en: string): ChatFaqIntent | null {
