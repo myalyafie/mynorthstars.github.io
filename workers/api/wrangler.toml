@@ -28,9 +28,13 @@ binding = "AI"
 [[send_email]]
 name = "EMAIL"
 allowed_destination_addresses = [
-  # Group / automated reports
+  # Group / automated reports (default recipients + super-admin managed additions)
   "group@northstars.my",
   "contact@northstars.my",
+  "travel@northstars.my",
+  "medical@northstars.my",
+  "ecommerce@northstars.my",
+  "ventures@northstars.my",
   # Travel
   "t.info@northstars.my",
   "t.sales@northstars.my",
@@ -92,6 +96,12 @@ zone_name = "alyafie.my"
 #   - the analytics email report (GraphQL Analytics → insights → email)
 [triggers]
 crons = ["0 13 * * *"]
+
+# Tail Worker: collects uncaught exceptions / error logs from every invocation
+# into the shared D1 error_log table (see workers/tail). Deploy the tail
+# worker first:  cd workers/tail && wrangler deploy
+[[tail_consumers]]
+service = "northstar-api-tail"
 
 # Analytics report setup (one-time):
 #   wrangler secret put CF_ANALYTICS_TOKEN

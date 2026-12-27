@@ -7,13 +7,13 @@ parent inbox for shared/company mail and automated reports.
 
 ## The matrix
 
-| Business            | info                   | sales                  | contact                  |
-| ------------------- | ---------------------- | ---------------------- | ------------------------ |
-| Alyafie Group    | `group@northstars.my`  | `group@northstars.my`  | `contact@northstars.my`  |
-| NorthStar Travel    | `t.info@northstars.my` | `t.sales@northstars.my` | `t.contact@northstars.my` |
+| Business                    | info                   | sales                   | contact                   |
+| --------------------------- | ---------------------- | ----------------------- | ------------------------- |
+| Alyafie Group               | `group@northstars.my`  | `group@northstars.my`   | `contact@northstars.my`   |
+| NorthStar Travel            | `t.info@northstars.my` | `t.sales@northstars.my` | `t.contact@northstars.my` |
 | Al-Gharamah Medical Tourism | `m.info@northstars.my` | `m.sales@northstars.my` | `m.contact@northstars.my` |
-| Alyafie eCommerce | `e.info@northstars.my` | `e.sales@northstars.my` | `e.contact@northstars.my` |
-| Yusof Ventures  | `v.info@northstars.my` | `v.sales@northstars.my` | `v.contact@northstars.my` |
+| Alyafie eCommerce           | `e.info@northstars.my` | `e.sales@northstars.my` | `e.contact@northstars.my` |
+| Yusof Ventures              | `v.info@northstars.my` | `v.sales@northstars.my` | `v.contact@northstars.my` |
 
 The old generic groups (`info@`, `sales@`, `travel@`, `ecommerce@`, `venture@`)
 are retired. `group@` is the parent inbox and `contact@` is the Group contact
@@ -30,15 +30,23 @@ alias; each business uses its prefixed addresses.
 
 ## Who receives what
 
-| Mail                               | Recipient                                     | Sender                |
-| ---------------------------------- | --------------------------------------------- | --------------------- |
-| Travel quote-form lead             | `t.sales@`                                    | `t.sales@`            |
-| eCommerce stock alert              | `e.sales@`                                    | `e.sales@`            |
-| Ventures / eCommerce inquiry reply | selected business (default Travel)            | `<business>.contact@` |
-| Booking receipt re-send            | customer                                      | `t.info@`             |
-| Daily operations report            | `group@`                                      | `group@`              |
-| Analytics report                   | `group@` (`ANALYTICS_REPORT_EMAIL` overrides) | `group@`              |
-| Admin OTP                          | admin user                                    | `EMAIL_FROM`          |
+| Mail                               | Recipient                                                                       | Sender                            |
+| ---------------------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
+| Travel quote-form lead             | `t.sales@`                                                                      | `t.sales@`                        |
+| eCommerce stock alert              | `e.sales@`                                                                      | `e.sales@`                        |
+| Ventures / eCommerce inquiry reply | selected business (default Travel)                                              | `<business>.contact@`             |
+| Booking receipt re-send            | customer                                                                        | `t.info@`                         |
+| Daily operations report            | `group@`                                                                        | `group@`                          |
+| Analytics report – Alyafie Group   | `report_recipients` (group) · default `group@`                                  | `Alyafie Group <group@>`          |
+| Analytics report – business        | `report_recipients` (travel/ecommerce/ventures/medical) · default `<business>@` | `<business name> <t/m/e/v.info@>` |
+| Admin OTP                          | admin user                                                                      | `EMAIL_FROM`                      |
+
+Report recipients are managed by super admins in **Admin → Analytics → Daily
+report recipients** (`GET/PUT /api/admin/report-recipients`). Business reports
+only include that business's pages and activity; the group report keeps the
+full group-wide data. Each group's email uses the group's own display name as
+sender (Alyafie Group, NorthStar Travel, Alyafie eCommerce, Yusof Ventures,
+Al-Gharamah Medical Tourism).
 
 ## Cloudflare setup (owner action, one time)
 

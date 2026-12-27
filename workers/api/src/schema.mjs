@@ -560,4 +560,13 @@ CREATE TABLE IF NOT EXISTS error_log (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_error_log_created ON error_log(created_at);
+-- Daily analytics report recipients per business group (managed by super admins).
+CREATE TABLE IF NOT EXISTS report_recipients (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  business TEXT NOT NULL,
+  email TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (business, email)
+);
+CREATE INDEX IF NOT EXISTS idx_report_recipients_business ON report_recipients (business);
 `;

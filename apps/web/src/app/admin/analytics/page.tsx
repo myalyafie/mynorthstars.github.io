@@ -28,6 +28,7 @@ import {
   useAdminLang,
   useRequireAdmin
 } from '@/components/admin/admin-shell';
+import { ReportRecipientsPanel } from '@/components/admin/report-recipients-panel';
 
 const TR = {
   ar: {
@@ -416,6 +417,12 @@ export default function AdminAnalytics() {
             {error}
           </div>
         )}
+
+        {user?.role === 'super_admin' ? (
+          <div className="mb-6">
+            <ReportRecipientsPanel lang={lang} />
+          </div>
+        ) : null}
 
         {loading && !data ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
