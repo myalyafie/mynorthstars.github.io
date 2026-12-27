@@ -16,7 +16,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE_ROOT = join(HERE, '..');
 
 const OG_LOCALES = { en: 'en_US', ar: 'ar_AR', ms: 'ms_MY' };
-const PHONE_HTML = `<strong class="font-semibold text-ink"><bdi dir="ltr">${CONTACT.phoneDisplay}</bdi></strong>`;
+const PHONE_HTML = `<strong class="font-semibold text-ink"><bdi dir="ltr">${CONTACT.whatsappDisplay}</bdi></strong>`;
 
 // Cache-busting: asset URLs get a content hash once Tailwind has compiled.
 const VERSION_TOKEN = '__ASSET_VERSION__';
@@ -318,13 +318,18 @@ function renderPage(locale) {
           <p class="mt-1 text-indigo-200">${esc(footer.tagline)}</p>
         </div>
         <div>
-          <h3 class="font-display text-base font-bold text-white">${esc(footer.name)}</h3>
+          <h3 class="font-display text-base font-bold text-white">${esc(footer.ceoName)}</h3>
+          <p class="mt-1 text-indigo-200">${esc(footer.ceoRole)}</p>
+          <h3 class="mt-4 font-display text-base font-bold text-white">${esc(footer.name)}</h3>
           <p class="mt-1 text-indigo-200">${esc(footer.role)}</p>
         </div>
         <div>
           <h3 class="font-display text-base font-bold text-white">${esc(footer.contact)}</h3>
           <p class="mt-1">
-            <a class="font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-orange-200 focus-visible:ring-offset-indigo-950 ${LINK_FOCUS}" href="${helpLink}" target="_blank" rel="noopener">${esc(footer.whatsapp)} <bdi dir="ltr">${esc(CONTACT.phoneDisplay)}</bdi></a>
+            <a class="font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-orange-200 focus-visible:ring-offset-indigo-950 ${LINK_FOCUS}" href="tel:+${CONTACT.phone}">${esc(footer.phone)} <bdi dir="ltr">${esc(CONTACT.phoneDisplay)}</bdi></a>
+          </p>
+          <p class="mt-1">
+            <a class="font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-orange-200 focus-visible:ring-offset-indigo-950 ${LINK_FOCUS}" href="${helpLink}" target="_blank" rel="noopener">${esc(footer.whatsapp)} <bdi dir="ltr">${esc(CONTACT.whatsappDisplay)}</bdi></a>
           </p>
           <p class="mt-1">
             <a class="font-semibold text-white underline decoration-white/35 underline-offset-4 transition-colors hover:text-orange-200 focus-visible:ring-offset-indigo-950 ${LINK_FOCUS}" href="mailto:${CONTACT.email}" dir="ltr">${esc(CONTACT.email)}</a>
