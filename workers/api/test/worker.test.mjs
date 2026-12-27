@@ -2831,8 +2831,12 @@ test('the admin orders list is searchable and paginated server-side', async () =
   assert.equal(data.total, 1);
   assert.equal(data.rows.length, 1);
   assert.equal(data.rows[0].order.ref, 'NS-B');
-  // The full lists stay for older clients / exports.
-  assert.equal(data.orders.length, 2);
+  // A paginated request does not carry the bulk lists.
+  assert.equal(data.orders, undefined);
+  // Callers that omit `limit` (dashboard/customers) still get the full lists.
+  const full = await dispatch(makeRequest('/api/admin/orders', { headers: AUTH_HEADER }));
+  const fullData = await full.json();
+  assert.equal(fullData.orders.length, 2);
 });
 
 test('the admin orders list pushes the business-unit scope into D1', async () => {
@@ -2853,11 +2857,66 @@ test('the admin orders list pushes the business-unit scope into D1', async () =>
   );
   assert.ok(ordersQuery, 'orders query is scoped in SQL');
   assert.equal(ordersQuery.args[0], 'travel');
-  const itemQuery = db.calls.find((c) =>
-    normalizeSql(c.sql).startsWith('SELECT * FROM order_items WHERE order_id IN')
+  const countQuery = db.calls.find((c) =>
+    normalizeSql(c.sql).startsWith('SELECT COUNT(*) AS c FROM orders WHERE business = ?')
   );
-  assert.ok(itemQuery, 'order items follow the scoped order ids');
-  assert.equal(itemQuery.args[0], 'travel');
+  assert.ok(countQuery, 'the count query is scoped too');
+  assert.equal(countQuery.args[0], 'travel');
+});
+
+test('the admin orders list applies filters, sort and window in the D1 query', async () => {
+  const fakeOrder = {
+    id: 'ord_1',
+    ref: 'NS-1',
+    business: 'ecommerce',
+    status: 'paid',
+    payment_status: 'paid',
+    fulfillment_status: 'unfulfilled',
+    currency: 'myr',
+    total_cents: 500,
+    created_at: '2026-12-05 10:00:00',
+    updated_at: '2026-12-05 10:00:00'
+  };
+  const db = superAdminD1((sql) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT * FROM orders WHERE') && s.includes('LIMIT ?'))
+      return { results: [fakeOrder] };
+    if (s.startsWith('SELECT COUNT(*) AS c FROM orders')) return { c: 1 };
+    return undefined;
+  });
+  const { dispatch } = await setup({
+    bindings: { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, ADMIN_DB: db }
+  });
+  const response = await dispatch(
+    makeRequest(
+      '/api/admin/orders?limit=5&offset=0&q=ns&status=paid&from=2026-12-01&to=2026-12-31&sort=amount&dir=asc',
+      { headers: AUTH_HEADER }
+    )
+  );
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.total, 1);
+  assert.equal(data.rows.length, 1);
+  const pageQuery = db.calls.find(
+    (c) =>
+      normalizeSql(c.sql).startsWith('SELECT * FROM orders WHERE') &&
+      normalizeSql(c.sql).includes('LIMIT ?')
+  );
+  assert.ok(pageQuery, 'page query issued');
+  const sqlText = normalizeSql(pageQuery.sql);
+  assert.match(sqlText, /status = \?/);
+  assert.match(sqlText, /ORDER BY total_cents ASC/);
+  assert.ok(pageQuery.args.includes('paid'));
+  assert.ok(pageQuery.args.includes('%ns%'));
+  assert.ok(pageQuery.args.includes('2026-12-01 00:00:00'));
+  assert.ok(pageQuery.args.includes('2026-12-31 23:59:59'));
+  assert.equal(pageQuery.args[pageQuery.args.length - 1], 5);
+  // Child rows are fetched only for the returned page ids, not the whole table.
+  const itemQuery = db.calls.find((c) =>
+    normalizeSql(c.sql).startsWith('SELECT * FROM order_items WHERE order_id IN (?)')
+  );
+  assert.ok(itemQuery, 'items fetched for the page window only');
+  assert.equal(itemQuery.args[0], 'ord_1');
 });
 
 test('an SST rate adds a tax line to the store checkout', async () => {
@@ -4534,14 +4593,10 @@ test('report recipients: super admin lists and updates them per group', async ()
   assert.equal(listRes.status, 200);
   const list = await listRes.json();
   assert.equal(list.groups.length, 5);
-  assert.deepEqual(
-    list.groups.find((g) => g.key === 'group').recipients,
-    ['group@northstars.my']
-  );
-  assert.deepEqual(
-    list.groups.find((g) => g.key === 'travel').recipients,
-    ['travel@northstars.my']
-  );
+  assert.deepEqual(list.groups.find((g) => g.key === 'group').recipients, ['group@northstars.my']);
+  assert.deepEqual(list.groups.find((g) => g.key === 'travel').recipients, [
+    'travel@northstars.my'
+  ]);
 
   inserted.length = 0; // ignore the one-time default seed inserts
   const putRes = await dispatch(
@@ -4771,4 +4826,62 @@ test('package prices: admin can update the price map without losing other fields
     })
   );
   assert.equal(bad.status, 400);
+});
+
+test('recorded errors are forwarded to Sentry when SENTRY_DSN is configured', async () => {
+  const sentryCalls = [];
+  const fetchMock = async (url, init) => {
+    if (String(url).includes('sentry.example.com')) {
+      sentryCalls.push({ url: String(url), init });
+      return new Response('{}', { status: 200 });
+    }
+    return new Response('{}', { status: 200 });
+  };
+  const db = createMockD1((sql) => {
+    if (sql.startsWith('INSERT INTO error_log')) return {};
+    return undefined;
+  });
+  const kv = createMockKV();
+  kv.list = async () => {
+    throw new Error('kv down');
+  };
+  const { dispatch } = await setup({
+    kv,
+    bindings: { ADMIN_DB: db, SENTRY_DSN: 'https://publickey@o1.sentry.example.com/4242' },
+    fetchMock
+  });
+  const res = await dispatch(makeRequest('/api/stats'));
+  assert.equal(res.status, 500);
+  assert.equal(sentryCalls.length, 1);
+  assert.equal(sentryCalls[0].url, 'https://o1.sentry.example.com/api/4242/envelope/');
+  assert.match(sentryCalls[0].init.headers['X-Sentry-Auth'] || '', /sentry_key=publickey/);
+  assert.match(String(sentryCalls[0].init.body), /kv down/);
+});
+
+test('the admin errors endpoint returns grouped error summaries', async () => {
+  const db = superAdminD1((sql) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT id, source, message, path, detail, created_at FROM error_log'))
+      return { results: [] };
+    if (s.startsWith('SELECT source, message, path, COUNT(*) AS count'))
+      return {
+        results: [
+          {
+            source: 'worker',
+            message: 'boom',
+            path: '/api/x',
+            count: 3,
+            first_seen: '2026-12-26 10:00:00',
+            last_seen: '2026-12-27 10:00:00'
+          }
+        ]
+      };
+    return undefined;
+  });
+  const { dispatch } = await setup({ bindings: { ADMIN_DB: db } });
+  const res = await dispatch(makeRequest('/api/admin/errors', { headers: AUTH_HEADER }));
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.groups.length, 1);
+  assert.equal(data.groups[0].count, 3);
 });

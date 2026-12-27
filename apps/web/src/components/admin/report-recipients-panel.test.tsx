@@ -46,9 +46,7 @@ describe('ReportRecipientsPanel', () => {
 
     const input = screen.getByLabelText('NorthStar Travel — New email address');
     fireEvent.change(input, { target: { value: 'rahman@alyafie.my' } });
-    const addButton = within(input.parentElement as HTMLElement).getByRole('button', {
-      name: 'Add'
-    });
+    const addButton = within(input.parentElement as HTMLElement).getByRole('button', { name: 'Add' });
     fireEvent.click(addButton);
 
     await waitFor(() =>
@@ -69,9 +67,7 @@ describe('ReportRecipientsPanel', () => {
     render(<ReportRecipientsPanel lang="en" />);
     const input = await screen.findByLabelText('NorthStar Travel — New email address');
     fireEvent.change(input, { target: { value: 'not-an-email' } });
-    fireEvent.click(
-      within(input.parentElement as HTMLElement).getByRole('button', { name: 'Add' })
-    );
+    fireEvent.click(within(input.parentElement as HTMLElement).getByRole('button', { name: 'Add' }));
     expect(await screen.findByText('Please enter a valid email address.')).toBeInTheDocument();
     expect(putBody).toBeNull();
   });

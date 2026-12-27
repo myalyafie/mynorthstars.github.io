@@ -332,7 +332,9 @@ rule wins.
 
 ### Web app (Next.js)
 
-The Next.js app is the production site on `northstars.my` (Cloudflare Pages).
+The Next.js app is the production site on `alyafie.my` (Cloudflare Pages; aliases:
+`travel.northstars.my`, `medical|ventures|venture|ecommerce.alyafie.my`; `northstars.my`
+redirects to `travel.northstars.my`).
 
 ```powershell
 pnpm build

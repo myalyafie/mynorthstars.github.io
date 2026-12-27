@@ -16,10 +16,13 @@ Under Alyafie Group, four companies, each on its own path:
 
 | Sub-group | Path | What it does |
 | --- | --- | --- |
-| **NorthStar Travel** (default) | `northstars.my/` | Tourism: packages, guides, bookings, travel services |
-| **Al-Gharamah Medical Tourism** | `northstars.my/medical/` | Medical tourism: Malaysian hospitals, health screening and treatment packages, visa, stay, Arabic companion |
-| **Alyafie eCommerce** | `northstars.my/ecommerce/` | Product store (soya milk etc.), shipping via PosLaju/DHL/FedEx/UPS/EMS |
-| **Yusof Ventures** | `northstars.my/ventures/` | Business partnerships, company establishment, consulting, restaurants, and second-home scouting / MM2H (Venture & Second Home) |
+| **NorthStar Travel** (default) | `travel.northstars.my/` (also `alyafie.my/…` canonical paths) | Tourism: packages, guides, bookings, travel services |
+| **Al-Gharamah Medical Tourism** | `medical.alyafie.my/` (also `alyafie.my/medical/`) | Medical tourism: Malaysian hospitals, health screening and treatment packages, visa, stay, Arabic companion |
+| **Alyafie eCommerce** | `ecommerce.alyafie.my/` (also `alyafie.my/ecommerce/`; `alyafie.my/` root = store) | Product store (soya milk etc.), shipping via PosLaju/DHL/FedEx/UPS/EMS |
+| **Yusof Ventures** | `ventures.alyafie.my/` also `venture.alyafie.my/` (and `alyafie.my/ventures/`) | Business partnerships, company establishment, consulting, restaurants, and second-home scouting / MM2H (Venture & Second Home) |
+
+Domains: **`alyafie.my`** is the primary/canonical domain (Google treats it as the main site);
+`northstars.my` redirects to `travel.northstars.my`. Email stays `@northstars.my`.
 
 Related brand names:
 - The store operates as **Yusof Product**.

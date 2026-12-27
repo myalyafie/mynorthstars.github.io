@@ -48,6 +48,13 @@ export default [
     }
   },
   {
+    // Cloudflare Pages Functions middleware (Workers runtime).
+    files: ['functions/**/*.js'],
+    languageOptions: {
+      globals: { crypto: 'readonly', Headers: 'readonly', Response: 'readonly' }
+    }
+  },
+  {
     // tour.northstars.my static site: browser script + build-time Node generator.
     files: ['apps/tour/assets/**/*.js'],
     languageOptions: { globals: globals.browser }

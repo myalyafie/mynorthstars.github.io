@@ -12,7 +12,6 @@ import * as brevoOtpModule from '../../src/brevo-otp.mjs';
 const WORKER_SOURCE = new URL('../../src/worker.mjs', import.meta.url);
 const SEED_SOURCE = new URL('../../src/heritageSeed.mjs', import.meta.url);
 const SCHEMA_SOURCE = new URL('../../src/schema.mjs', import.meta.url);
-const ANALYTICS_SOURCE = new URL('../../src/analytics.mjs', import.meta.url);
 
 export function createMockKV(initial = {}) {
   const store = new Map(Object.entries(initial));
@@ -44,7 +43,6 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
   const source = (await readFile(WORKER_SOURCE, 'utf8'))
     .replace(/^import \{ HERITAGE_SEED \} from '\.\/heritageSeed\.mjs';\s*$/m, '')
     .replace(/^import \{ SCHEMA_SQL \} from '\.\/schema\.mjs';\s*$/m, '')
-    .replace(/^import \{ createAnalyticsReport \} from '\.\/analytics\.mjs';\s*$/m, '')
     .replace(/await import\('\.\/brevo-otp\.mjs'\)/g, '__brevoOtpModule')
     .replace(/^export default/m, 'var __workerModule =');
   const seedSource = (await readFile(SEED_SOURCE, 'utf8')).replace(
@@ -54,10 +52,6 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
   const schemaSource = (await readFile(SCHEMA_SOURCE, 'utf8')).replace(
     /^export const SCHEMA_SQL =/m,
     'var SCHEMA_SQL ='
-  );
-  const analyticsSource = (await readFile(ANALYTICS_SOURCE, 'utf8')).replace(
-    /^export function createAnalyticsReport/m,
-    'function createAnalyticsReport'
   );
 
   const sandbox = {
@@ -82,7 +76,6 @@ export async function loadWorker({ kv = createMockKV(), bindings = {}, fetchMock
 
   const context = vm.createContext(sandbox);
   vm.runInContext(schemaSource, context, { filename: 'schema.mjs' });
-  vm.runInContext(analyticsSource, context, { filename: 'analytics.mjs' });
   vm.runInContext(seedSource, context, { filename: 'heritageSeed.mjs' });
   // The lazy Brevo import is swapped for the imported module above, so the
   // harness never depends on experimental VM module loading.

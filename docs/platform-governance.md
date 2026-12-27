@@ -183,7 +183,7 @@ The permission catalog and the full gate list are in `access-control.md` and
 ### Protection mechanisms
 
 - Rate limiting on write endpoints (per IP, in D1)
-- CSRF origin check (only `https://northstars.my`)
+- CSRF origin check (allowlist: `https://alyafie.my`, `https://www.alyafie.my`, the `medical|ventures|venture|ecommerce.alyafie.my` aliases, `https://northstars.my`, `https://travel.northstars.my`)
 - Stripe webhook HMAC-SHA256 signature verification
 - Webhook amount verification against catalogue prices
 - Content-Security-Policy and security headers

@@ -9,6 +9,9 @@ It must NEVER contain secrets – only where to find them.
 >
 > **Services registry:** `USED_SERVICES.md` lists every service the project depends
 > on and where each credential is stored. Update it when a service is added or removed.
+>
+> **Architecture overview:** `architecture.md` is the single-page map of the frontend,
+> Worker, D1/KV/R2, AI assistants, pricing and deployment.
 
 ## Project
 

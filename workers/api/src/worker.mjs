@@ -98,7 +98,6 @@
 // ---------- Constants ----------
 
 import { HERITAGE_SEED } from './heritageSeed.mjs';
-import { createAnalyticsReport } from './analytics.mjs';
 import { SCHEMA_SQL } from './schema.mjs';
 
 // Lazily loaded so the Worker stays a single self-contained script for the
@@ -237,6 +236,42 @@ const DEFAULT_REPORT_RECIPIENTS = {
   medical: 'medical@northstars.my'
 };
 
+// Customer-facing path prefixes owned by each business (locale prefixes are
+// stripped before matching). `group` is never filtered – it is the full report.
+const BUSINESS_PATH_PREFIXES = {
+  travel: [
+    '/',
+    '/destinations',
+    '/offers',
+    '/hotels',
+    '/places',
+    '/blog',
+    '/travel-guide',
+    '/travel-info',
+    '/booking-confirmed',
+    '/booking-terms',
+    '/search',
+    '/customer-profile',
+    '/restaurant'
+  ],
+  ecommerce: ['/ecommerce', '/products'],
+  ventures: ['/ventures'],
+  medical: ['/medical']
+};
+
+/** True when a request path belongs to the given business's section. */
+function pathForBusiness(pathname, business) {
+  if (business === 'group') return true;
+  let p = String(pathname || '/');
+  // Locale prefixes (/en, /ms) are not part of the business section.
+  p = p.replace(/^\/(en|ms)(?=\/|$)/, '') || '/';
+  if (p.length > 1) p = p.replace(/\/+$/, '');
+  const prefixes = BUSINESS_PATH_PREFIXES[business] || [];
+  return prefixes.some((prefix) =>
+    prefix === '/' ? p === '/' : p === prefix || p.startsWith(prefix + '/')
+  );
+}
+
 /** From header for a daily analytics report – the group's own display name. */
 function reportSenderFor(business) {
   const key = reportGroupKey(business) || 'group';
@@ -253,7 +288,11 @@ async function reportRecipientsFor(env, business) {
       .bind(key)
       .all();
     const list = (res.results || [])
-      .map((row) => String(row.email || '').trim().toLowerCase())
+      .map((row) =>
+        String(row.email || '')
+          .trim()
+          .toLowerCase()
+      )
       .filter(Boolean);
     if (list.length) return list;
     // No rows: an intentionally emptied list stays empty once the seed ran.
@@ -1442,12 +1481,76 @@ async function audit(DB, actor, action, resourceType, resourceId, details, ip) {
   }
 }
 
+function parseSentryDsn(dsn) {
+  try {
+    const u = new URL(String(dsn));
+    const publicKey = u.username;
+    const projectId = u.pathname.replace(/^\//, '');
+    if (!publicKey || !projectId) return null;
+    return { publicKey, projectId, host: u.host };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Forward an error to Sentry when the optional SENTRY_DSN secret is set.
+ * Uses the plain envelope HTTP API (no SDK dependency) and never throws.
+ */
+async function sendSentry(env, { source, message, path, detail }) {
+  if (!env || !env.SENTRY_DSN) return;
+  const cfg = parseSentryDsn(env.SENTRY_DSN);
+  if (!cfg) return;
+  try {
+    const eventId = crypto.randomUUID().replace(/-/g, '');
+    const event = {
+      event_id: eventId,
+      timestamp: Math.floor(Date.now() / 1000),
+      platform: 'javascript',
+      level: 'error',
+      logger: 'northstar-worker',
+      environment: env.SENTRY_ENVIRONMENT || 'production',
+      message: { formatted: String(message || 'error').slice(0, 500) },
+      tags: { source: String(source || 'worker').slice(0, 40) },
+      extra: {
+        path: String(path || '').slice(0, 300),
+        detail: String(detail || '').slice(0, 2000)
+      }
+    };
+    const envelope =
+      JSON.stringify({ event_id: eventId, sent_at: new Date().toISOString() }) +
+      '\n' +
+      JSON.stringify({ type: 'event' }) +
+      '\n' +
+      JSON.stringify(event) +
+      '\n';
+    await fetchT(
+      'https://' + cfg.host + '/api/' + cfg.projectId + '/envelope/',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-sentry-envelope',
+          'X-Sentry-Auth':
+            'Sentry sentry_version=7, sentry_client=northstar-worker/1.0, sentry_key=' +
+            cfg.publicKey
+        },
+        body: envelope
+      },
+      5000
+    );
+  } catch {
+    /* Sentry forwarding is best effort */
+  }
+}
+
 /**
  * Persist an unexpected Worker 500 or client-side exception in D1 so the admin
- * can inspect recent errors without an external monitoring account. Best
- * effort: never let logging break the response path.
+ * can inspect recent errors without an external monitoring account, and
+ * forward it to Sentry when SENTRY_DSN is configured. Best effort: never let
+ * logging break the response path.
  */
 async function recordError(env, source, message, path, detail) {
+  await sendSentry(env, { source, message, path, detail });
   try {
     if (!env.ADMIN_DB) return;
     await env.ADMIN_DB.prepare(
@@ -3297,18 +3400,882 @@ async function runDailyReport(env, ORDERS) {
   return report;
 }
 
-// ---------- Daily analytics email report ----------
-// The report builder lives in analytics.mjs; inject the shared helpers here.
-const { buildAnalyticsReport, sendAnalyticsReportEmail, sendAnalyticsReports } =
-  createAnalyticsReport({
-    fetchT,
-    reportGroupKey,
-    reportSenderFor,
-    reportRecipientsFor,
-    REPORT_GROUPS,
-    REPORT_GROUP_KEYS,
-    listAll
+/* ---------- Daily analytics email report ---------- */
+
+// Zone id is public (not a secret); it can be overridden with CF_ZONE_ID.
+const ANALYTICS_DEFAULT_ZONE = 'c590dec8a10975f4d9741dcd6fdedeb5';
+const ANALYTICS_DEFAULT_ACCOUNT = '8b68b0bca686504f41c713b6a7f5fed0';
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );
+}
+
+function pctChange(current, previous) {
+  if (!previous) return current ? 100 : 0;
+  return Math.round(((current - previous) / previous) * 1000) / 10;
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString('en-US');
+}
+
+async function analyticsGraphql(env, query, variables) {
+  const token = env.CF_ANALYTICS_TOKEN;
+  if (!token) throw new Error('analytics_not_configured');
+  const res = await fetchT('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query, variables })
   });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || (data.errors && data.errors.length)) {
+    throw new Error('graphql_error: ' + JSON.stringify(data.errors || []).slice(0, 200));
+  }
+  return data.data;
+}
+
+function sumHttpGroups(groups) {
+  let requests = 0;
+  let pageViews = 0;
+  for (const group of groups || []) {
+    requests += (group.sum && group.sum.requests) || 0;
+    pageViews += (group.sum && group.sum.pageViews) || 0;
+  }
+  return { requests, pageViews };
+}
+
+/**
+ * Collect the raw numbers from the GraphQL Analytics API (3 small queries),
+ * compute the insights, and render the email. Never sends by itself.
+ */
+async function buildAnalyticsReport(env, business = 'group') {
+  const groupKey = reportGroupKey(business) || 'group';
+  const groupName = REPORT_GROUPS[groupKey].name;
+  const zone = env.CF_ZONE_ID || ANALYTICS_DEFAULT_ZONE;
+  const account = env.CF_ACCOUNT_ID || ANALYTICS_DEFAULT_ACCOUNT;
+  const now = Date.now();
+  const iso = (ms) => new Date(ms).toISOString();
+  const lastFrom = iso(now - 24 * 3600e3);
+  const lastTo = iso(now);
+  const prevFrom = iso(now - 48 * 3600e3);
+  const prevTo = iso(now - 24 * 3600e3);
+  const weekFromDate = new Date(now - 7 * 86400e3).toISOString().slice(0, 10);
+  const todayDate = new Date(now).toISOString().slice(0, 10);
+
+  // 1) Traffic totals for last 24h, prior 24h and the 7-day baseline.
+  //    The free plan caps 1hGroups at a 3-day range, so the baseline uses
+  //    daily groups with date filters.
+  const traffic = await analyticsGraphql(
+    env,
+    `query Traffic($zone: String!, $lastFrom: Time!, $lastTo: Time!, $prevFrom: Time!, $prevTo: Time!, $weekFromDate: Date!, $todayDate: Date!) {
+      viewer { zones(filter: { zoneTag: $zone }) {
+        last: httpRequests1hGroups(limit: 200, filter: { datetime_geq: $lastFrom, datetime_lt: $lastTo }) { sum { requests pageViews } }
+        prev: httpRequests1hGroups(limit: 200, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }) { sum { requests pageViews } }
+        week: httpRequests1dGroups(limit: 10, filter: { date_geq: $weekFromDate, date_lt: $todayDate }) { sum { requests pageViews } }
+      } }
+    }`,
+    { zone, lastFrom, lastTo, prevFrom, prevTo, weekFromDate, todayDate }
+  );
+  const zoneData = traffic.viewer.zones[0] || {};
+  const last = sumHttpGroups(zoneData.last);
+  const prev = sumHttpGroups(zoneData.prev);
+  const week = sumHttpGroups(zoneData.week);
+  const weekDailyAvg = Math.round(week.pageViews / 7);
+
+  // 2) Breakdowns for the last 24h (top pages / countries). Referrers are
+  //    plan-locked on the free plan, so they are queried separately and
+  //    simply start working if the plan ever allows them.
+  let allPages = [];
+  let allPrevPages = [];
+  let topReferrers = [];
+  let topCountries = [];
+  try {
+    const breakdowns = await analyticsGraphql(
+      env,
+      `query Breakdowns($zone: String!, $from: Time!, $to: Time!, $prevFrom: Time!, $prevTo: Time!) {
+        viewer { zones(filter: { zoneTag: $zone }) {
+          topPages: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
+          prevPages: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
+      topCountries: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientCountryName } }
+        } }
+      }`,
+      { zone, from: lastFrom, to: lastTo, prevFrom, prevTo }
+    );
+    const z = breakdowns.viewer.zones[0] || {};
+    allPages = (z.topPages || [])
+      .map((g) => ({
+        label: g.dimensions.clientRequestPath || '/',
+        count: g.count
+      }))
+      // Only customer-facing pages: hide RSC prefetch files, the rum beacon,
+      // admin/api routes, static assets and crawler files.
+      .filter((p) => {
+        const label = p.label;
+        if (
+          label.startsWith('/__next') ||
+          label.startsWith('/_next/') ||
+          label.startsWith('/cdn-cgi/')
+        ) {
+          return false;
+        }
+        if (label.startsWith('/admin/') || label.startsWith('/api/')) return false;
+        if (['/robots.txt', '/sitemap.xml', '/favicon.ico'].includes(label)) return false;
+        return !/\.(js|css|png|jpe?g|gif|svg|ico|woff2?|ttf|map|txt|xml|json)$/i.test(label);
+      });
+    allPrevPages = (z.prevPages || []).map((g) => ({
+      label: g.dimensions.clientRequestPath || '/',
+      count: g.count
+    }));
+    topCountries = (z.topCountries || []).map((g) => ({
+      label: g.dimensions.clientCountryName || '??',
+      count: g.count
+    }));
+  } catch {
+    /* breakdowns are optional – the email still goes out */
+  }
+
+  // Business scope: the group report covers the whole site; every business
+  // report only keeps the pages that belong to that business's section.
+  const scopedPages = (list) =>
+    groupKey === 'group' ? list : list.filter((p) => pathForBusiness(p.label, groupKey));
+  const scopedNow = scopedPages(allPages);
+  const scopedPrev = scopedPages(allPrevPages);
+  const topPages = scopedNow.slice(0, 10);
+  const prevPages = scopedPrev;
+  const bizRequests = scopedNow.reduce((sum, p) => sum + p.count, 0);
+  const bizPrevRequests = scopedPrev.reduce((sum, p) => sum + p.count, 0);
+  const bizPageCount = scopedNow.length;
+
+  try {
+    const referrers = await analyticsGraphql(
+      env,
+      `query Referrers($zone: String!, $from: Time!, $to: Time!) {
+        viewer { zones(filter: { zoneTag: $zone }) {
+          topReferrers: httpRequestsAdaptiveGroups(limit: 10, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientRefererHost } }
+        } }
+      }`,
+      { zone, from: lastFrom, to: lastTo }
+    );
+    topReferrers = ((referrers.viewer.zones[0] || {}).topReferrers || [])
+      .map((g) => ({ label: g.dimensions.clientRefererHost || '(direct)', count: g.count }))
+      .filter((r) => r.label !== '(direct)' || r.count > 0);
+  } catch {
+    /* referrer data is not available on every plan */
+  }
+
+  // Business activity in the last 24h (D1 + KV) – ties traffic to outcomes.
+  const activity = { messages: 0, calls: 0, leads: 0, orders: 0 };
+  const businessLeads = {};
+  try {
+    const row = await env.ADMIN_DB.prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM staff_messages WHERE created_at >= datetime('now', '-1 day')) AS messages,
+         (SELECT COUNT(*) FROM staff_calls WHERE created_at >= datetime('now', '-1 day')) AS calls`
+    ).first();
+    if (row) {
+      activity.messages = row.messages || 0;
+      activity.calls = row.calls || 0;
+    }
+  } catch {
+    /* D1 optional */
+  }
+  try {
+    const cutoff = now - 24 * 3600e3;
+    for (const [prefix, field] of [
+      ['lead:', 'leads'],
+      ['order:', 'orders']
+    ]) {
+      const entries = await listAll(env.ORDERS, prefix);
+      for (const key of entries.keys) {
+        const raw = await env.ORDERS.get(key.name);
+        if (!raw) continue;
+        try {
+          const record = JSON.parse(raw);
+          if (new Date(record.at || 0).getTime() >= cutoff) {
+            activity[field] += 1;
+            if (field === 'leads') {
+              const leadBiz = reportGroupKey(record.business || 'travel');
+              if (leadBiz) {
+                businessLeads[leadBiz] = (businessLeads[leadBiz] || 0) + 1;
+              }
+            }
+          }
+        } catch {
+          /* skip malformed record */
+        }
+      }
+    }
+  } catch {
+    /* KV optional */
+  }
+
+  // 3) Web Analytics RUM (account-scoped) – real browser sessions, not bots.
+  const rum = {
+    loads: 0,
+    visits: 0,
+    prevLoads: 0,
+    countries: [],
+    lcp: null,
+    fcp: null,
+    cls: null,
+    ttfb: null,
+    inp: null
+  };
+  try {
+    const rumData = await analyticsGraphql(
+      env,
+      `query Rum($account: String!, $from: Time!, $to: Time!, $prevFrom: Time!, $prevTo: Time!) {
+        viewer { accounts(filter: { accountTag: $account }) {
+          last: rumPageloadEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $from, datetime_lt: $to }) { count sum { visits } }
+          prev: rumPageloadEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }) { count }
+          byCountry: rumPageloadEventsAdaptiveGroups(limit: 10, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { countryName } }
+        } }
+      }`,
+      { account, from: lastFrom, to: lastTo, prevFrom, prevTo }
+    );
+    const rumAccount = rumData.viewer.accounts[0] || {};
+    rum.loads = (rumAccount.last && rumAccount.last[0] && rumAccount.last[0].count) || 0;
+    rum.visits =
+      (rumAccount.last &&
+        rumAccount.last[0] &&
+        rumAccount.last[0].sum &&
+        rumAccount.last[0].sum.visits) ||
+      0;
+    rum.prevLoads = (rumAccount.prev && rumAccount.prev[0] && rumAccount.prev[0].count) || 0;
+    rum.countries = (rumAccount.byCountry || []).map((g) => ({
+      label: g.dimensions.countryName || '??',
+      count: g.count
+    }));
+
+    // Best-effort Core Web Vitals – field names vary by API version.
+    const cwv = await analyticsGraphql(
+      env,
+      `query Vitals($account: String!, $from: Time!, $to: Time!) {
+        viewer { accounts(filter: { accountTag: $account }) {
+          rumWebVitalsEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $from, datetime_lt: $to }) {
+            count
+            quantiles { lcpP50 fcpP50 clsP50 ttfbP50 inpP50 }
+          }
+        } }
+      }`,
+      { account, from: lastFrom, to: lastTo }
+    ).catch(() => null);
+    const vitalsRows = cwv
+      ? (cwv.viewer.accounts[0] || {}).rumWebVitalsEventsAdaptiveGroups || []
+      : [];
+    const q = vitalsRows[0] && vitalsRows[0].quantiles;
+    if (q) {
+      rum.lcp = q.lcpP50;
+      rum.fcp = q.fcpP50;
+      rum.cls = q.clsP50;
+      rum.ttfb = q.ttfbP50;
+      rum.inp = q.inpP50;
+    }
+  } catch {
+    /* RUM dataset unavailable – skip */
+  }
+
+  // ---- Insights ----
+  const viewChange = pctChange(last.pageViews, prev.pageViews);
+  const reqChange = pctChange(last.requests, prev.requests);
+  const vsWeek = pctChange(last.pageViews, weekDailyAvg);
+  const rumChange = pctChange(rum.loads, rum.prevLoads);
+  const prevPageCounts = new Map(prevPages.map((p) => [p.label, p.count]));
+  const topGrowing = topPages
+    .map((p) => ({
+      label: p.label,
+      growth: p.count - (prevPageCounts.get(p.label) || 0),
+      count: p.count
+    }))
+    .sort((a, b) => b.growth - a.growth)[0];
+  const businessPages = topPages.filter((p) => /^\/(ecommerce|ventures|group)\//.test(p.label));
+  const topPageTotal = topPages.reduce((sum, p) => sum + p.count, 0) || 1;
+  const businessShare = businessPages.reduce((sum, p) => sum + p.count, 0) / topPageTotal;
+
+  const callouts = [];
+  if (rum.prevLoads) {
+    if (rumChange <= -20) {
+      callouts.push(
+        '📉 Real browser loads down ' +
+          Math.abs(rumChange) +
+          '% (' +
+          fmt(rum.loads) +
+          ' vs ' +
+          fmt(rum.prevLoads) +
+          ').'
+      );
+    } else if (rumChange >= 20) {
+      callouts.push(
+        '📈 Real browser loads up ' +
+          rumChange +
+          '% (' +
+          fmt(rum.loads) +
+          ' vs ' +
+          fmt(rum.prevLoads) +
+          ').'
+      );
+    }
+  }
+  if (topGrowing && topGrowing.growth > 0) {
+    callouts.push(
+      '⭐ Fastest-growing page: ' +
+        topGrowing.label +
+        ' (+' +
+        fmt(topGrowing.growth) +
+        ' requests).'
+    );
+  }
+  if (businessPages.length && businessShare >= 0.25) {
+    const topBusiness = [...businessPages].sort((a, b) => b.count - a.count)[0];
+    callouts.push(
+      '🎯 Suggested focus: ' +
+        topBusiness.label +
+        ' drives ' +
+        Math.round(businessShare * 100) +
+        '% of top-page traffic – review its content and offers.'
+    );
+  }
+  if (Math.abs(viewChange) >= 20) {
+    callouts.push(
+      (viewChange > 0 ? '📈 Edge traffic up ' : '📉 Edge traffic down ') +
+        Math.abs(viewChange) +
+        '% vs the previous 24h (bots/scanners included).'
+    );
+  }
+  if (rum.lcp && rum.lcp > 2500) {
+    callouts.push('🐢 Slow LCP: median ' + Math.round(rum.lcp) + 'ms (target < 2500ms).');
+  }
+  if (rum.ttfb && rum.ttfb > 800) {
+    callouts.push('🐢 Slow TTFB: median ' + Math.round(rum.ttfb) + 'ms (target < 800ms).');
+  }
+  if (!callouts.length) {
+    callouts.push('✅ No major changes – performance is in the normal range.');
+  }
+
+  const vitalsBits = [];
+  if (rum.lcp) vitalsBits.push('LCP ' + Math.round(rum.lcp) + 'ms');
+  if (rum.ttfb) vitalsBits.push('TTFB ' + Math.round(rum.ttfb) + 'ms');
+  if (rum.cls != null) vitalsBits.push('CLS ' + rum.cls);
+  const vitalsLabel = vitalsBits.length ? vitalsBits.join(' · ') : 'not available';
+  const countryList = rum.countries.length
+    ? { label: 'Top countries (RUM visitors)', items: rum.countries }
+    : { label: 'Top countries (Edge requests)', items: topCountries };
+
+  const NL = String.fromCharCode(10);
+  const subject = groupName + ' analytics report – ' + new Date(now).toISOString().slice(0, 10);
+  const text = [
+    subject,
+    'REAL VISITORS (RUM) – last 24h',
+    'Page loads: ' +
+      fmt(rum.loads) +
+      (rum.prevLoads ? ' (' + (rumChange > 0 ? '+' : '') + rumChange + '% vs previous 24h)' : ''),
+    'Visits: ' + fmt(rum.visits),
+    '',
+    'EDGE / BOT TRAFFIC (secondary)',
+    'Page views: ' +
+      fmt(last.pageViews) +
+      ' (' +
+      (viewChange > 0 ? '+' : '') +
+      viewChange +
+      '%) · 7-day daily avg: ' +
+      fmt(weekDailyAvg) +
+      ' (' +
+      (vsWeek > 0 ? '+' : '') +
+      vsWeek +
+      '%)',
+    'Requests: ' + fmt(last.requests) + ' (' + (reqChange > 0 ? '+' : '') + reqChange + '%)',
+    '',
+    'Callouts:',
+    ...callouts.map((c) => '- ' + c),
+    '',
+    'Top pages (customer-facing):',
+    ...(topPages.length
+      ? topPages.map((p) => '- ' + p.label + ': ' + fmt(p.count))
+      : ['- not available']),
+    countryList.label + ':',
+    ...(countryList.items.length
+      ? countryList.items.map((c) => '- ' + c.label + ': ' + fmt(c.count))
+      : ['- not available']),
+    'Top referrers:',
+    ...(topReferrers.length
+      ? topReferrers.slice(0, 5).map((r) => '- ' + r.label + ': ' + fmt(r.count))
+      : ['- not available']),
+    'Web vitals: ' + vitalsLabel,
+    '',
+    'Business activity (24h): ' +
+      activity.messages +
+      ' staff messages · ' +
+      activity.calls +
+      ' calls · ' +
+      activity.leads +
+      ' new inquiries · ' +
+      activity.orders +
+      ' paid orders',
+    '',
+    'Admin panel: https://alyafie.my/admin/'
+  ].join(NL);
+
+  // ---- Email building blocks (tables + inline styles for email clients) ----
+  const sectionTitle = (titleText) =>
+    '<h3 style="margin:24px 0 10px;font-size:14px;font-weight:800;color:#232f78;border-bottom:2px solid #f3ecd9;padding-bottom:5px;">' +
+    escapeHtml(titleText) +
+    '</h3>';
+
+  const kpiCard = (label, value, deltaText) => {
+    const text = String(deltaText == null ? '' : deltaText);
+    const positive = text.startsWith('+');
+    const negative = text.startsWith('-');
+    const dColor = positive ? '#12805c' : negative ? '#c0392b' : '#54646e';
+    const arrow = positive ? '▲' : negative ? '▼' : '';
+    return (
+      '<td style="padding:0 6px;vertical-align:top;" width="25%">' +
+      '<div style="background:#fff;border:1px solid #e2e8f2;border-radius:14px;padding:14px 16px;">' +
+      '<div style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#64748b;">' +
+      escapeHtml(label) +
+      '</div>' +
+      '<div style="margin-top:8px;font-size:22px;font-weight:800;color:#132420;line-height:1;" dir="ltr">' +
+      escapeHtml(value) +
+      '</div>' +
+      '<div style="margin-top:7px;font-size:10.5px;font-weight:700;color:' +
+      dColor +
+      ';">' +
+      (arrow ? arrow + ' ' : '') +
+      escapeHtml(text.replace(/^[+-]/, '')) +
+      '</div>' +
+      '</div></td>'
+    );
+  };
+
+  const calloutBox = (calloutText) => {
+    return (
+      '<div style="margin:10px 0;padding:10px 16px;border-left:4px solid #2b3990;background:#eef6ff;border-radius:8px;color:#1b2560;font-size:13px;line-height:1.7;">' +
+      escapeHtml(calloutText) +
+      '</div>'
+    );
+  };
+
+  const flagEmoji = (code) =>
+    /^[A-Z]{2}$/.test(code)
+      ? String.fromCodePoint(...[...code].map((ch) => 127397 + ch.charCodeAt(0)))
+      : '🌍';
+
+  // ---- Per-business report (NorthStar Travel, eCommerce, Ventures, Medical) ----
+  // Only that business's pages and activity are shared – no group-wide
+  // traffic, staff activity, countries, referrers or RUM numbers.
+  if (groupKey !== 'group') {
+    const dateLabel = new Date(now).toISOString().slice(0, 10);
+    const bizSubject = groupName + ' analytics report – ' + dateLabel;
+    const bizChange = pctChange(bizRequests, bizPrevRequests);
+    const bizPrevCounts = new Map(prevPages.map((p) => [p.label, p.count]));
+    const bizTopGrowing = topPages
+      .map((p) => ({
+        label: p.label,
+        growth: p.count - (bizPrevCounts.get(p.label) || 0),
+        count: p.count
+      }))
+      .sort((a, b) => b.growth - a.growth)[0];
+    let bizOrders = 0;
+    try {
+      const row = await env.ADMIN_DB.prepare(
+        "SELECT COUNT(*) AS c FROM orders WHERE business = ? AND payment_status = 'paid' AND created_at >= datetime('now', '-1 day')"
+      )
+        .bind(groupKey)
+        .first();
+      bizOrders = Number((row && row.c) || 0);
+    } catch {
+      /* orders optional */
+    }
+    const bizLeads = businessLeads[groupKey] || 0;
+    const siteRequests = allPages.reduce((sum, p) => sum + p.count, 0);
+
+    const bizCallouts = [];
+    if (bizPrevRequests > 0 && Math.abs(bizChange) >= 20) {
+      bizCallouts.push(
+        (bizChange > 0 ? '📈 Page traffic up ' : '📉 Page traffic down ') +
+          Math.abs(bizChange) +
+          '% vs the previous 24h.'
+      );
+    }
+    if (bizTopGrowing && bizTopGrowing.growth > 0) {
+      bizCallouts.push(
+        '⭐ Fastest-growing page: ' +
+          bizTopGrowing.label +
+          ' (+' +
+          fmt(bizTopGrowing.growth) +
+          ' requests).'
+      );
+    }
+    if (siteRequests > 0) {
+      bizCallouts.push(
+        '🎯 ' +
+          groupName +
+          ' pages get ' +
+          Math.round((bizRequests / siteRequests) * 100) +
+          '% of site page requests.'
+      );
+    }
+    if (!bizCallouts.length) {
+      bizCallouts.push('✅ No major changes – performance is in the normal range.');
+    }
+
+    const bizText = [
+      bizSubject,
+      groupName + ' – website activity for the last 24 hours',
+      '',
+      'Page requests (24h): ' +
+        fmt(bizRequests) +
+        ' (' +
+        (bizChange > 0 ? '+' : '') +
+        bizChange +
+        '% vs previous 24h)',
+      'Pages with traffic: ' + fmt(bizPageCount),
+      'New inquiries: ' + fmt(bizLeads),
+      'Paid orders: ' + fmt(bizOrders),
+      '',
+      'Highlights:',
+      ...bizCallouts.map((c) => '- ' + c),
+      '',
+      'Top pages:',
+      ...(topPages.length
+        ? topPages.map((p) => '- ' + p.label + ': ' + fmt(p.count))
+        : ['- not available']),
+      '',
+      'Admin panel: https://alyafie.my/admin/'
+    ].join(NL);
+
+    const bizMaxPage = Math.max(...topPages.map((p) => p.count), 1);
+    const bizPageRows = topPages.length
+      ? topPages
+          .map(
+            (p) =>
+              '<tr style="height:16px;">' +
+              '<td style="padding:3px 0;font-size:12px;color:#334155;" dir="ltr" width="55%">' +
+              escapeHtml(p.label) +
+              '</td>' +
+              '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
+              fmt(p.count) +
+              '</td>' +
+              '<td style="padding:3px 0;">' +
+              '<div style="height:7px;border-radius:4px;background:#e2e8f0;">' +
+              '<div style="height:7px;border-radius:4px;background:#2b3990;width:' +
+              Math.max(4, Math.round((p.count / bizMaxPage) * 100)) +
+              '%;"></div></div></td>' +
+              '</tr>'
+          )
+          .join('')
+      : '<tr><td style="font-size:13px;color:#54646e;">not available</td></tr>';
+
+    const bizHtml =
+      '<div dir="ltr" style="font-family:Segoe UI,Tahoma,Arial,sans-serif;max-width:640px;margin:0 auto;background:#f3f4f8;">' +
+      '<div style="max-width:640px;margin:0 auto;border-radius:16px;border:1px solid #e2e8f2;overflow:hidden;background:#ffffff;">' +
+      '<div style="background:#0f172a;padding:24px 28px;color:#ffffff;">' +
+      '<div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#ffffff;">' +
+      escapeHtml(groupName) +
+      '</div>' +
+      '<div style="margin-top:4px;font-size:12px;font-weight:700;color:#f2c14e;">' +
+      escapeHtml(bizSubject) +
+      '</div>' +
+      '<div style="margin-top:6px;font-size:11px;color:#94a3b8;">' +
+      new Date(now).toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      }) +
+      '</div></div>' +
+      '<div style="padding:24px 28px;">' +
+      '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
+      kpiCard(
+        'Page requests (24h)',
+        fmt(bizRequests),
+        (bizChange > 0 ? '+' : '') + bizChange + '% vs prior 24h'
+      ) +
+      kpiCard('Pages with traffic', fmt(bizPageCount), '') +
+      kpiCard('New inquiries', fmt(bizLeads), '') +
+      kpiCard('Paid orders', fmt(bizOrders), '') +
+      '</tr></table>' +
+      sectionTitle('Highlights') +
+      bizCallouts.map(calloutBox).join('') +
+      sectionTitle('Top pages') +
+      '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
+      bizPageRows +
+      '</table>' +
+      '<p style="margin-top:20px;font-size:12px;color:#64748b;text-align:center;">' +
+      '<a href="https://alyafie.my/admin/" style="color:#146a8e;font-weight:700;">Admin panel</a>' +
+      '</p>' +
+      '</div></div>';
+
+    return {
+      subject: bizSubject,
+      text: bizText,
+      html: bizHtml,
+      insights: {
+        business: groupKey,
+        requests: bizRequests,
+        change: bizChange,
+        topPages,
+        inquiries: bizLeads,
+        orders: bizOrders,
+        callouts: bizCallouts
+      }
+    };
+  }
+
+  const maxPage = Math.max(...topPages.map((p) => p.count), 1);
+  const pageRows = topPages.length
+    ? topPages
+        .map(
+          (p) =>
+            '<tr style="height:16px;">' +
+            '<td style="padding:3px 0;font-size:12px;color:#334155;" dir="ltr" width="55%">' +
+            escapeHtml(p.label) +
+            '</td>' +
+            '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
+            fmt(p.count) +
+            '</td>' +
+            '<td style="padding:3px 0;">' +
+            '<div style="height:7px;border-radius:4px;background:#e2e8f0;">' +
+            '<div style="height:7px;border-radius:4px;background:#2b3990;width:' +
+            Math.max(4, Math.round((p.count / maxPage) * 100)) +
+            '%;"></div></div></td>' +
+            '</tr>'
+        )
+        .join('')
+    : '<tr><td style="font-size:13px;color:#54646e;">not available</td></tr>';
+
+  // Countries: flag emoji (where supported) + code chip + bar, so the ranking
+  // is readable even on clients that don't render flag emoji (e.g. Windows).
+  const maxCountry = Math.max(...countryList.items.map((c) => c.count), 1);
+  const countryRows = countryList.items.length
+    ? countryList.items
+        .slice(0, 5)
+        .map(
+          (c) =>
+            '<tr style="height:15px;">' +
+            '<td style="padding:3px 0;font-size:12px;color:#232f78;" dir="ltr" width="55%">' +
+            flagEmoji(c.label) +
+            ' <strong style="margin-right:4px;">' +
+            escapeHtml(c.label) +
+            '</strong></td>' +
+            '<td style="width:100%;padding:3px 8px;">' +
+            '<div style="height:10px;border-radius:999px;background:#e2e8f0;">' +
+            '<div style="height:10px;border-radius:999px;background:#2b3990;width:' +
+            Math.max(4, Math.round((c.count / maxCountry) * 100)) +
+            '%;"></div></div></td>' +
+            '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
+            fmt(c.count) +
+            '</td></tr>'
+        )
+        .join('')
+    : '<tr><td style="font-size:13px;color:#54646e;">not available</td></tr>';
+
+  const activityCard = (label, value, accent) =>
+    '<td style="padding:0 6px;vertical-align:top;" width="25%">' +
+    '<div style="background:' +
+    accent.bg +
+    ';border:1px solid ' +
+    accent.border +
+    ';border-radius:12px;padding:12px 16px;text-align:center;">' +
+    '<div style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:' +
+    accent.text +
+    ';">' +
+    escapeHtml(label) +
+    '</div>' +
+    '<div style="margin-top:8px;font-size:22px;font-weight:800;color:#132420;line-height:1;" dir="ltr">' +
+    escapeHtml(value) +
+    '</div>' +
+    '</div></td>';
+
+  const emeraldAccent = { bg: '#eaf7fd', border: '#99dff5', text: '#105a78' };
+  const goldAccent = { bg: '#fff7ea', border: '#ffbf66', text: '#a85a07' };
+  const oceanAccent = { bg: '#eceefa', border: '#ccd0f0', text: '#232f78' };
+  const greenAccent = { bg: '#e9f9f1', border: '#9fe0c6', text: '#0c4d38' };
+
+  const html =
+    '<div dir="ltr" style="font-family:Segoe UI,Tahoma,Arial,sans-serif;max-width:640px;margin:0 auto;background:#f3f4f8;">' +
+    '<div style="max-width:640px;margin:0 auto;border-radius:16px;border:1px solid #e2e8f2;overflow:hidden;background:#ffffff;">' +
+    // Header
+    '<div style="background:#0f172a;padding:24px 28px;color:#ffffff;">' +
+    '<div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#ffffff;">' +
+    escapeHtml(groupName) +
+    '</div>' +
+    '<div style="margin-top:4px;font-size:12px;font-weight:700;color:#f2c14e;">' +
+    escapeHtml(subject) +
+    '</div>' +
+    '<div style="margin-top:6px;font-size:11px;color:#94a3b8;">' +
+    new Date(now).toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    }) +
+    '</div></div>' +
+    // Content
+    '<div style="padding:24px 28px;">' +
+    // KPI cards
+    '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
+    kpiCard(
+      'Real visitors',
+      fmt(rum.loads),
+      rum.prevLoads ? (rumChange > 0 ? '+' : '') + rumChange + '% vs prior 24h' : 'last 24h',
+      oceanAccent
+    ) +
+    kpiCard('Real visits', fmt(rum.visits), '') +
+    kpiCard(
+      'Edge requests (24h)',
+      fmt(last.requests),
+      (reqChange > 0 ? '+' : '') + reqChange + '%'
+    ) +
+    kpiCard(
+      'Edge page views (24h)',
+      fmt(last.pageViews),
+      (viewChange > 0 ? '+' : '') + viewChange + '%'
+    ) +
+    '</tr></table>' +
+    // Callouts
+    sectionTitle('Highlights') +
+    callouts.map(calloutBox).join('') +
+    // Top pages
+    sectionTitle('Top pages (customer-facing)') +
+    '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
+    pageRows +
+    '</table>' +
+    // Countries + referrers
+    '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
+    '<td style="padding-right:12px;width:50%;vertical-align:top;">' +
+    sectionTitle(countryList.label) +
+    countryRows +
+    '</td>' +
+    '<td style="padding-left:12px;width:50%;vertical-align:top;">' +
+    sectionTitle('Top referrers') +
+    '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
+    topReferrers
+      .slice(0, 5)
+      .map(
+        (r) =>
+          '<tr><td style="padding:3px 0;font-size:12px;color:#475569;" dir="ltr">' +
+          escapeHtml(r.label) +
+          '</td><td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
+          fmt(r.count) +
+          '</td></tr>'
+      )
+      .join('') +
+    '</table>' +
+    '</td>' +
+    '</tr></table>' +
+    // Business activity strip
+    '<div style="margin-top:24px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;">' +
+    '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
+    activityCard('Staff messages', activity.messages, oceanAccent) +
+    activityCard('Calls', activity.calls, goldAccent) +
+    activityCard('New inquiries', activity.leads, emeraldAccent) +
+    activityCard('Paid orders', activity.orders, greenAccent) +
+    '</tr></table>' +
+    '</div>' +
+    '<p style="margin-top:20px;font-size:12px;color:#64748b;text-align:center;">' +
+    '<a href="https://alyafie.my/admin/" style="color:#146a8e;font-weight:700;">Admin panel</a>' +
+    '</p>' +
+    '</div></div>';
+
+  return {
+    subject,
+    text,
+    html,
+    insights: {
+      business: groupKey,
+      rum,
+      rumChange,
+      viewChange,
+      reqChange,
+      vsWeek,
+      callouts,
+      topPages,
+      topReferrers,
+      topCountries,
+      activity
+    }
+  };
+}
+
+/**
+ * Send one group's analytics report (used by the cron and the manual endpoint).
+ * The sender display name is always the group's own brand (e.g. "Alyafie Group"
+ * or "NorthStar Travel") and recipients come from the super-admin managed
+ * report_recipients table (legacy ANALYTICS_REPORT_EMAIL fallback for group).
+ */
+async function sendAnalyticsReportEmail(env, business = 'group') {
+  if (!env.CF_ANALYTICS_TOKEN) return { sent: false, reason: 'analytics_not_configured' };
+  const key = reportGroupKey(business) || 'group';
+  const report = await buildAnalyticsReport(env, key);
+  const to = await reportRecipientsFor(env, key);
+  const from = reportSenderFor(key);
+  if (!to.length) {
+    return {
+      sent: false,
+      reason: 'no_recipients',
+      business: key,
+      subject: report.subject,
+      recipients: []
+    };
+  }
+  let result = { sent: false, reason: 'email_not_configured' };
+  if (env.EMAIL && typeof env.EMAIL.send === 'function') {
+    try {
+      await env.EMAIL.send({
+        to,
+        from,
+        subject: report.subject,
+        text: report.text,
+        html: report.html
+      });
+      result = { sent: true, reason: '' };
+    } catch {
+      /* fall back to Resend below */
+    }
+  }
+  if (!result.sent && env.RESEND_KEY) {
+    try {
+      const res = await fetchT('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + env.RESEND_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from,
+          to,
+          subject: report.subject,
+          text: report.text,
+          html: report.html
+        })
+      });
+      result = { sent: res.ok, reason: res.ok ? '' : 'resend_failed' };
+    } catch (err) {
+      result = { sent: false, reason: String(err).slice(0, 200) };
+    }
+  }
+  return {
+    sent: result.sent,
+    reason: result.reason,
+    business: key,
+    subject: report.subject,
+    recipients: to
+  };
+}
+
+/** Send the daily report to every group (Alyafie Group + four businesses). */
+async function sendAnalyticsReports(env) {
+  const results = [];
+  for (const business of REPORT_GROUP_KEYS) {
+    try {
+      results.push(await sendAnalyticsReportEmail(env, business));
+    } catch (err) {
+      results.push({ sent: false, business, reason: String(err).slice(0, 200) });
+    }
+  }
+  return results;
+}
 
 // ---------- Main request handler ----------
 
@@ -8388,103 +9355,235 @@ async function handleRequest(request, env, _ctx) {
     // ----- Orders endpoint -----
     // D1 store orders merged with legacy KV records and travel quote leads,
     // scoped to the caller's business unit (leaders and group see all).
+    // D1 filtering/sorting/windowing happens in SQL; the small legacy KV
+    // order/lead sets are filtered in memory and merged for the page.
     if (path === '/api/admin/orders' && method === 'GET') {
       if (!can(sessionUser, 'orders.view')) return json({ error: 'forbidden' }, 403, corsHeaders);
       const isLeader = sessionUser.role === 'super_admin';
       const scope = sessionUser.business || 'group';
       const seesAll = isLeader || scope === 'group';
 
-      // Business-unit staff only ever receive their own unit's orders, so the
-      // scope filter is pushed into D1 (and the child tables follow it via a
-      // subquery) instead of loading every unit's rows and discarding them.
-      const scopeWhere = seesAll ? '' : ' WHERE business = ?';
-      const scopeBinds = seesAll ? [] : [scope];
-      const d1Rows = await env.ADMIN_DB.prepare(
-        // Ceiling for one request; the list is paginated server-side below.
-        'SELECT * FROM orders' + scopeWhere + ' ORDER BY created_at DESC LIMIT 2000'
+      const q = String(url.searchParams.get('q') || '')
+        .trim()
+        .toLowerCase()
+        .slice(0, 80);
+      const typeFilter = ['order', 'lead'].includes(url.searchParams.get('type') || '')
+        ? url.searchParams.get('type')
+        : '';
+      const statusFilter = String(url.searchParams.get('status') || '')
+        .trim()
+        .slice(0, 20);
+      const from = String(url.searchParams.get('from') || '')
+        .trim()
+        .slice(0, 10);
+      const to = String(url.searchParams.get('to') || '')
+        .trim()
+        .slice(0, 10);
+      const sortKey = ['date', 'amount', 'status', 'type'].includes(
+        url.searchParams.get('sort') || ''
       )
-        .bind(...scopeBinds)
-        .all();
-      const allD1 = d1Rows.results || [];
-      const d1Refs = new Set(allD1.map((o) => o.ref));
-      const orderIdSubquery = 'SELECT id FROM orders' + scopeWhere;
-      const itemRows = await env.ADMIN_DB.prepare(
-        'SELECT * FROM order_items WHERE order_id IN (' + orderIdSubquery + ') ORDER BY rowid'
-      )
-        .bind(...scopeBinds)
-        .all();
-      const shipmentRows = await env.ADMIN_DB.prepare(
-        'SELECT * FROM shipments WHERE order_id IN (' +
-          orderIdSubquery +
-          ') ORDER BY created_at DESC'
-      )
-        .bind(...scopeBinds)
-        .all();
-      const eventRows = await env.ADMIN_DB.prepare(
-        'SELECT * FROM order_events WHERE order_id IN (' +
-          orderIdSubquery +
-          ') ORDER BY created_at DESC LIMIT 500'
-      )
-        .bind(...scopeBinds)
-        .all();
-      const itemsByOrder = {};
-      for (const item of itemRows.results || []) {
-        if (!itemsByOrder[item.order_id]) itemsByOrder[item.order_id] = [];
-        itemsByOrder[item.order_id].push(item);
-      }
-      const shipmentsByOrder = {};
-      for (const shipment of shipmentRows.results || []) {
-        if (!shipmentsByOrder[shipment.order_id]) shipmentsByOrder[shipment.order_id] = [];
-        shipmentsByOrder[shipment.order_id].push(shipment);
-      }
-      const eventsByOrder = {};
-      for (const ev of eventRows.results || []) {
-        if (!eventsByOrder[ev.order_id]) eventsByOrder[ev.order_id] = [];
-        eventsByOrder[ev.order_id].push(ev);
-      }
-      // Unit costs for the internal margin (never part of the buyer API).
-      const stockCosts = await env.ADMIN_DB.prepare('SELECT id, unit_cost FROM stock_items').all();
-      const costByStock = {};
-      for (const stockRow of stockCosts.results || []) {
-        if (stockRow.unit_cost != null) costByStock[stockRow.id] = Number(stockRow.unit_cost);
-      }
+        ? url.searchParams.get('sort')
+        : 'date';
+      const sortDir = url.searchParams.get('dir') === 'asc' ? 'asc' : 'desc';
+      const limit = Math.min(
+        Math.max(parseInt(url.searchParams.get('limit') || '20', 10) || 20, 1),
+        100
+      );
+      const offset = Math.max(parseInt(url.searchParams.get('offset') || '0', 10) || 0, 0);
+      // Dashboard/customers read the full `orders`/`leads` lists when they call
+      // the endpoint without `limit`; the paginated orders page always sends
+      // `limit`, so it does not pay for those bulk arrays.
+      const wantsFull = !url.searchParams.has('limit') || url.searchParams.get('full') === '1';
 
-      const orders = [];
-      for (const o of allD1) {
-        if (!seesAll && o.business !== scope) continue;
-        const payload = orderPayload(
-          o,
-          itemsByOrder[o.id],
-          eventsByOrder[o.id],
-          shipmentsByOrder[o.id]
+      const timeOf = (value) => {
+        const parsed = new Date(String(value || '').replace(' ', 'T'));
+        return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
+      };
+      const rowMatches = (row) => {
+        if (typeFilter && row.type !== typeFilter) return false;
+        if (statusFilter) {
+          if (row.type !== 'order') return false;
+          if ((row.order.status || 'paid') !== statusFilter) return false;
+        }
+        const at = timeOf(row.at);
+        if (from && at < new Date(from + 'T00:00:00').getTime()) return false;
+        if (to && at > new Date(to + 'T23:59:59').getTime()) return false;
+        if (!q) return true;
+        const haystack = [
+          row.order?.ref,
+          row.order?.email,
+          row.order?.phone,
+          row.order?.customerName,
+          row.order?.packageId,
+          row.lead?.email,
+          row.lead?.phone,
+          row.lead?.name
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      };
+      const sortValue = (row) =>
+        sortKey === 'amount'
+          ? (row.order?.amount ?? 0)
+          : sortKey === 'status'
+            ? row.order?.status || (row.type === 'lead' ? 'new' : 'paid')
+            : sortKey === 'type'
+              ? row.type
+              : timeOf(row.at);
+      const compareRows = (a, b) => {
+        const av = sortValue(a);
+        const bv = sortValue(b);
+        const cmp =
+          typeof av === 'number' && typeof bv === 'number'
+            ? av - bv
+            : String(av).localeCompare(String(bv));
+        return sortDir === 'asc' ? cmp : -cmp;
+      };
+
+      // Hydrate a bounded set of D1 order rows with their line items,
+      // shipments, events and unit costs.
+      const hydrateD1Orders = async (rows) => {
+        const ids = rows.map((o) => o.id);
+        const itemsByOrder = {};
+        const shipmentsByOrder = {};
+        const eventsByOrder = {};
+        if (ids.length) {
+          const placeholders = ids.map(() => '?').join(',');
+          const itemRows = await env.ADMIN_DB.prepare(
+            'SELECT * FROM order_items WHERE order_id IN (' + placeholders + ') ORDER BY rowid'
+          )
+            .bind(...ids)
+            .all();
+          for (const item of itemRows.results || []) {
+            if (!itemsByOrder[item.order_id]) itemsByOrder[item.order_id] = [];
+            itemsByOrder[item.order_id].push(item);
+          }
+          const shipmentRows = await env.ADMIN_DB.prepare(
+            'SELECT * FROM shipments WHERE order_id IN (' +
+              placeholders +
+              ') ORDER BY created_at DESC'
+          )
+            .bind(...ids)
+            .all();
+          for (const shipment of shipmentRows.results || []) {
+            if (!shipmentsByOrder[shipment.order_id]) shipmentsByOrder[shipment.order_id] = [];
+            shipmentsByOrder[shipment.order_id].push(shipment);
+          }
+          const eventRows = await env.ADMIN_DB.prepare(
+            'SELECT * FROM order_events WHERE order_id IN (' +
+              placeholders +
+              ') ORDER BY created_at DESC LIMIT 500'
+          )
+            .bind(...ids)
+            .all();
+          for (const ev of eventRows.results || []) {
+            if (!eventsByOrder[ev.order_id]) eventsByOrder[ev.order_id] = [];
+            eventsByOrder[ev.order_id].push(ev);
+          }
+        }
+        // Unit costs for the internal margin (never part of the buyer API).
+        const stockCosts = await env.ADMIN_DB.prepare(
+          'SELECT id, unit_cost FROM stock_items'
+        ).all();
+        const costByStock = {};
+        for (const stockRow of stockCosts.results || []) {
+          if (stockRow.unit_cost != null) costByStock[stockRow.id] = Number(stockRow.unit_cost);
+        }
+        return rows.map((o) => {
+          const payload = orderPayload(
+            o,
+            itemsByOrder[o.id],
+            eventsByOrder[o.id],
+            shipmentsByOrder[o.id]
+          );
+          const rawItems = itemsByOrder[o.id] || [];
+          payload.items = payload.items.map((item, index) => {
+            const raw = rawItems[index];
+            const unitCost = raw && raw.stock_item_id ? costByStock[raw.stock_item_id] : undefined;
+            return unitCost == null
+              ? item
+              : { ...item, costCents: Math.round(unitCost * 100) * item.quantity };
+          });
+          const costCents = payload.items.reduce((sum, item) => sum + (item.costCents || 0), 0);
+          return {
+            ...payload,
+            type: 'order',
+            source: 'store',
+            amount: o.total_cents,
+            total: o.total_cents / 100,
+            at: o.created_at,
+            packageId: (itemsByOrder[o.id] || []).map((i) => i.name_snapshot).join(' · '),
+            shippingCost: o.shipping_cents,
+            costCents,
+            refund_id: o.refund_id,
+            refund_amount: o.refund_amount_cents,
+            updated_at: o.updated_at
+          };
+        });
+      };
+
+      // ---- D1 orders: SQL filters + sort + window ----
+      const d1Conds = [];
+      const d1Binds = [];
+      if (!seesAll) {
+        d1Conds.push('business = ?');
+        d1Binds.push(scope);
+      }
+      if (typeFilter === 'lead') d1Conds.push('1 = 0');
+      if (statusFilter) {
+        d1Conds.push('status = ?');
+        d1Binds.push(statusFilter);
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(from)) {
+        d1Conds.push('created_at >= ?');
+        d1Binds.push(from + ' 00:00:00');
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+        d1Conds.push('created_at <= ?');
+        d1Binds.push(to + ' 23:59:59');
+      }
+      if (q) {
+        const like = '%' + q.replace(/[%_]/g, '') + '%';
+        d1Conds.push(
+          "(lower(ref) LIKE ? OR lower(coalesce(customer_email,'')) LIKE ?" +
+            " OR lower(coalesce(customer_phone,'')) LIKE ?" +
+            " OR lower(coalesce(customer_name,'')) LIKE ?" +
+            ' OR EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = orders.id' +
+            ' AND lower(oi.name_snapshot) LIKE ?))'
         );
-        const rawItems = itemsByOrder[o.id] || [];
-        payload.items = payload.items.map((item, index) => {
-          const raw = rawItems[index];
-          const unitCost = raw && raw.stock_item_id ? costByStock[raw.stock_item_id] : undefined;
-          return unitCost == null
-            ? item
-            : { ...item, costCents: Math.round(unitCost * 100) * item.quantity };
-        });
-        const costCents = payload.items.reduce((sum, item) => sum + (item.costCents || 0), 0);
-        orders.push({
-          ...payload,
-          type: 'order',
-          source: 'store',
-          amount: o.total_cents,
-          total: o.total_cents / 100,
-          at: o.created_at,
-          packageId: (itemsByOrder[o.id] || []).map((i) => i.name_snapshot).join(' · '),
-          shippingCost: o.shipping_cents,
-          costCents,
-          refund_id: o.refund_id,
-          refund_amount: o.refund_amount_cents,
-          updated_at: o.updated_at
-        });
+        d1Binds.push(like, like, like, like, like);
       }
+      const d1Where = d1Conds.length ? ' WHERE ' + d1Conds.join(' AND ') : '';
+      const sqlSortColumn =
+        sortKey === 'amount' ? 'total_cents' : sortKey === 'status' ? 'status' : 'created_at';
+      const dirSql = sortDir === 'asc' ? 'ASC' : 'DESC';
+      const windowSize = Math.min(offset + limit, 5000);
+      const d1Page = await env.ADMIN_DB.prepare(
+        'SELECT * FROM orders' +
+          d1Where +
+          ' ORDER BY ' +
+          sqlSortColumn +
+          ' ' +
+          dirSql +
+          ', created_at ' +
+          dirSql +
+          ', id DESC LIMIT ?'
+      )
+        .bind(...d1Binds, windowSize)
+        .all();
+      const d1CountRow = await env.ADMIN_DB.prepare('SELECT COUNT(*) AS c FROM orders' + d1Where)
+        .bind(...d1Binds)
+        .first();
+      const d1Orders = await hydrateD1Orders(d1Page.results || []);
 
+      // ---- Legacy KV orders + leads (small frozen sets) ----
+      const d1RefRows = await env.ADMIN_DB.prepare('SELECT ref FROM orders').all();
+      const d1Refs = new Set((d1RefRows.results || []).map((r) => r.ref));
       const variants = await env.ADMIN_DB.prepare('SELECT id FROM product_variants').all();
       const variantIds = new Set((variants.results || []).map((v) => v.id));
+      const legacyOrders = [];
       const orderList = await listAll(env.ORDERS, 'order:');
       for (const key of orderList.keys) {
         const raw = await env.ORDERS.get(key.name);
@@ -8494,7 +9593,7 @@ async function handleRequest(request, env, _ctx) {
         const baseId = String(r.packageId || '').split(':')[0];
         const business = r.business || (variantIds.has(baseId) ? 'ecommerce' : 'travel');
         if (!seesAll && business !== scope) continue;
-        orders.push({
+        legacyOrders.push({
           ref: r.ref,
           sessionId: r.sessionId,
           amount: r.amount,
@@ -8543,88 +9642,40 @@ async function handleRequest(request, env, _ctx) {
           });
         }
       }
-      orders.sort((a, b) => new Date(b.at) - new Date(a.at));
-      leads.sort((a, b) => new Date(b.at) - new Date(a.at));
 
-      // ---- Server-side search / filter / sort / pagination ----
-      const q = String(url.searchParams.get('q') || '')
-        .trim()
-        .toLowerCase()
-        .slice(0, 80);
-      const typeFilter = ['order', 'lead'].includes(url.searchParams.get('type') || '')
-        ? url.searchParams.get('type')
-        : '';
-      const statusFilter = String(url.searchParams.get('status') || '')
-        .trim()
-        .slice(0, 20);
-      const from = String(url.searchParams.get('from') || '')
-        .trim()
-        .slice(0, 10);
-      const to = String(url.searchParams.get('to') || '')
-        .trim()
-        .slice(0, 10);
-      const sortKey = ['date', 'amount', 'status', 'type'].includes(
-        url.searchParams.get('sort') || ''
-      )
-        ? url.searchParams.get('sort')
-        : 'date';
-      const sortDir = url.searchParams.get('dir') === 'asc' ? 'asc' : 'desc';
-      const limit = Math.min(
-        Math.max(parseInt(url.searchParams.get('limit') || '20', 10) || 20, 1),
-        100
-      );
-      const offset = Math.max(parseInt(url.searchParams.get('offset') || '0', 10) || 0, 0);
-
+      // Merge the D1 window with the filtered legacy rows, sort globally and
+      // take the requested page.
       const rows = [];
-      for (const order of orders) rows.push({ type: 'order', at: order.at, order });
-      for (const lead of leads) rows.push({ type: 'lead', at: lead.at, lead });
-      const timeOf = (value) => {
-        const parsed = new Date(String(value || '').replace(' ', 'T'));
-        return Number.isNaN(parsed.getTime()) ? 0 : parsed.getTime();
-      };
-      const filteredRows = rows.filter((row) => {
-        if (typeFilter && row.type !== typeFilter) return false;
-        if (statusFilter) {
-          if (row.type !== 'order') return false;
-          if ((row.order.status || 'paid') !== statusFilter) return false;
-        }
-        const at = timeOf(row.at);
-        if (from && at < new Date(from + 'T00:00:00').getTime()) return false;
-        if (to && at > new Date(to + 'T23:59:59').getTime()) return false;
-        if (!q) return true;
-        const haystack = [
-          row.order?.ref,
-          row.order?.email,
-          row.order?.phone,
-          row.order?.customerName,
-          row.order?.packageId,
-          row.lead?.email,
-          row.lead?.phone,
-          row.lead?.name
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        return haystack.includes(q);
-      });
-      const sortValue = (row) =>
-        sortKey === 'amount'
-          ? (row.order?.amount ?? 0)
-          : sortKey === 'status'
-            ? row.order?.status || (row.type === 'lead' ? 'new' : 'paid')
-            : sortKey === 'type'
-              ? row.type
-              : timeOf(row.at);
-      filteredRows.sort((a, b) => {
-        const av = sortValue(a);
-        const bv = sortValue(b);
-        const cmp =
-          typeof av === 'number' && typeof bv === 'number'
-            ? av - bv
-            : String(av).localeCompare(String(bv));
-        return sortDir === 'asc' ? cmp : -cmp;
-      });
+      for (const order of d1Orders) rows.push({ type: 'order', at: order.at, order });
+      for (const order of legacyOrders) {
+        const row = { type: 'order', at: order.at, order };
+        if (rowMatches(row)) rows.push(row);
+      }
+      for (const lead of leads) {
+        const row = { type: 'lead', at: lead.at, lead };
+        if (rowMatches(row)) rows.push(row);
+      }
+      rows.sort(compareRows);
+      const pageRows = rows.slice(offset, offset + limit);
+      const total = Number(d1CountRow && d1CountRow.c) + (rows.length - d1Orders.length);
 
+      // Optional bulk arrays for the dashboard/customers pages (old clients).
+      let fullOrders = [];
+      if (wantsFull) {
+        const fullRows = await env.ADMIN_DB.prepare(
+          'SELECT * FROM orders' +
+            (seesAll ? '' : ' WHERE business = ?') +
+            ' ORDER BY created_at DESC LIMIT 2000'
+        )
+          .bind(...(seesAll ? [] : [scope]))
+          .all();
+        fullOrders = (await hydrateD1Orders(fullRows.results || [])).concat(legacyOrders);
+      }
+      const d1TotalRow = await env.ADMIN_DB.prepare(
+        'SELECT COUNT(*) AS c FROM orders' + (seesAll ? '' : ' WHERE business = ?')
+      )
+        .bind(...(seesAll ? [] : [scope]))
+        .first();
       await audit(
         env.ADMIN_DB,
         sessionUser,
@@ -8637,14 +9688,16 @@ async function handleRequest(request, env, _ctx) {
       return json(
         {
           // Paginated unified list (orders + leads) for the admin table.
-          rows: filteredRows.slice(offset, offset + limit),
-          total: filteredRows.length,
+          rows: pageRows,
+          total,
           limit,
           offset,
-          // Full lists stay for the existing exports / older clients.
-          orders,
-          leads,
-          counts: { orders: orders.length, leads: leads.length }
+          // Full lists for the dashboard/customers callers only.
+          ...(wantsFull ? { orders: fullOrders, leads } : {}),
+          counts: {
+            orders: Number(d1TotalRow && d1TotalRow.c) + legacyOrders.length,
+            leads: leads.length
+          }
         },
         200,
         corsHeaders
@@ -9124,7 +10177,17 @@ async function handleRequest(request, env, _ctx) {
       )
         .bind(limit)
         .all();
-      return json({ errors: rows.results || [] }, 200, corsHeaders);
+      // Aggregated groups: the same failure repeated many times appears once
+      // with a count and first/last seen timestamps.
+      const groups = await env.ADMIN_DB.prepare(
+        `SELECT source, message, path, COUNT(*) AS count,
+                MIN(created_at) AS first_seen, MAX(created_at) AS last_seen
+           FROM error_log
+          GROUP BY source, message, path
+          ORDER BY count DESC, last_seen DESC
+          LIMIT 30`
+      ).all();
+      return json({ errors: rows.results || [], groups: groups.results || [] }, 200, corsHeaders);
     }
 
     // ----- Daily reports (session-authenticated) -----
@@ -9195,8 +10258,7 @@ async function handleRequest(request, env, _ctx) {
     // Each group (Alyafie Group + the four businesses) has its own list of
     // receiving addresses for the daily analytics email. Add/remove freely.
     if (path === '/api/admin/report-recipients' && method === 'GET') {
-      if (sessionUser.role !== 'super_admin')
-        return json({ error: 'forbidden' }, 403, corsHeaders);
+      if (sessionUser.role !== 'super_admin') return json({ error: 'forbidden' }, 403, corsHeaders);
       const res = await env.ADMIN_DB.prepare(
         'SELECT business, email FROM report_recipients ORDER BY id'
       ).all();
@@ -9214,8 +10276,7 @@ async function handleRequest(request, env, _ctx) {
     }
 
     if (path === '/api/admin/report-recipients' && method === 'PUT') {
-      if (sessionUser.role !== 'super_admin')
-        return json({ error: 'forbidden' }, 403, corsHeaders);
+      if (sessionUser.role !== 'super_admin') return json({ error: 'forbidden' }, 403, corsHeaders);
       const body = await readBody(request);
       const business = reportGroupKey(body.business);
       if (!business) {
@@ -9227,7 +10288,11 @@ async function handleRequest(request, env, _ctx) {
       const emails = [
         ...new Set(
           body.recipients
-            .map((email) => String(email || '').trim().toLowerCase())
+            .map((email) =>
+              String(email || '')
+                .trim()
+                .toLowerCase()
+            )
             .filter(Boolean)
         )
       ];

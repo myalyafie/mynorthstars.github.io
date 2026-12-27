@@ -76,10 +76,13 @@ gate unless noted.
 These are larger architectural changes or owner decisions; recorded so they
 are not lost.
 
-1. **CSP `script-src 'unsafe-inline'`** — the static export inlines ~1,700
-   unique Next.js bootstrap scripts, so hash-based CSP is not practical
-   without a nonce-capable edge layer. Needs an edge transform / nonce
-   infrastructure.
+1. **CSP nonces (done)** — `functions/_middleware.js` (Cloudflare Pages
+   Functions) stamps every `<script>` tag with a per-request nonce and rewrites
+   `script-src` to `'nonce-…'` + the existing allowlist without
+   `'unsafe-inline'`. HTML is served `Cache-Control: private, no-store`.
+   `'strict-dynamic'` is intentionally omitted (it breaks Next's bootstrap).
+   Cloudflare Email Address Obfuscation was turned off on `alyafie.my` (its
+   injected script had no nonce and caused hydration mismatches).
 2. **Observability** — request ids, structured Worker error logs and the
    throttled client-error alert cover the basics; add Sentry (or a Tail
    Worker + Logpush consumer) for aggregation and tracing.

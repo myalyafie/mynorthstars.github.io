@@ -126,7 +126,10 @@ export function ReportRecipientsPanel({ lang }: { lang: AdminLang }) {
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group) => (
-            <div key={group.key} className="rounded-xl border border-line-soft bg-sand-50/40 p-4">
+            <div
+              key={group.key}
+              className="rounded-xl border border-line-soft bg-sand-50/40 p-4"
+            >
               <p className="mb-2 text-sm font-bold text-ocean-800">{group.name}</p>
               {group.recipients.length ? (
                 <ul className="mb-3 flex flex-wrap gap-1.5">

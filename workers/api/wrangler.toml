@@ -97,12 +97,6 @@ zone_name = "alyafie.my"
 [triggers]
 crons = ["0 13 * * *"]
 
-# Tail Worker: collects uncaught exceptions / error logs from every invocation
-# into the shared D1 error_log table (see workers/tail). Deploy the tail
-# worker first:  cd workers/tail && wrangler deploy
-[[tail_consumers]]
-service = "northstar-api-tail"
-
 # Analytics report setup (one-time):
 #   wrangler secret put CF_ANALYTICS_TOKEN
 #     -> create a scoped API token with:

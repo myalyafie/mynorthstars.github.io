@@ -633,7 +633,7 @@ Nothing below is required for the store to run – each activates when the owner
 | GA4 | Store admin → Site settings (accepts the full snippet or `G-…`) | `MarketingTags` injects gtag on every page from `/api/site-config` |
 | Meta pixel | same (accepts the snippet or the numeric id) | the pixel + PageView is injected the same way |
 | Store deploy hook | same (Cloudflare Pages → Settings → Builds & deployments → Deploy hook) | product / variant / image edits trigger a rebuild (max once per minute) so new detail pages appear |
-| Media base URL | same | public base of uploaded photo URLs (default `https://northstars.my/api/media`) |
+| Media base URL | same | public base of uploaded photo URLs (default `https://alyafie.my/api/media`) |
 | R2 bucket | Enable R2 once in the Cloudflare dashboard, then `wrangler r2 bucket create northstar-media` and uncomment the binding in `workers/api/wrangler.toml` | enables photo upload in the Products page (browser-compressed to ≤ 1600 px WebP/JPEG, ≤ 2 MB; the Worker validates the real image bytes). Usage is tracked on the Store dashboard against the 10 GB free tier, uploads are refused at the cap, max 8 photos per product |
 
 Notes:

@@ -4,7 +4,7 @@
 > **Never write secrets here** – only *where* they are stored.
 > For AI assistants: this file + `agent.md` + `PENDING.md` are the project memory.
 
-Last updated: 2026-12-23
+Last updated: 2026-12-27
 
 ---
 
@@ -13,8 +13,8 @@ Last updated: 2026-12-23
 | Service | What it does | Credentials stored in | Status | Cost |
 | --- | --- | --- | --- | --- |
 | **GitHub** (`mynorthstars/mynorthstars.github.io`) | Code repository | Windows Credential Manager `git:https://github.com` | ✅ Active | Free |
-| **Cloudflare** (account `northstars.my`) | DNS for northstars.my, proxy/CDN, security headers, **Pages** (`northstars-my` – hosts the Next.js site at northstars.my; `northstars-tour` – static reference page at tour.northstars.my), **Workers** (`northstar-api`: orders, leads, tracking, reports, admin, staff chat/calls), **Workers KV** (`northstar-orders`), **D1** (`northstar-admin`), **Cron Trigger** (`0 13 * * *` = 21:00 MYT daily report), **Realtime TURN** (staff calls), workers.dev subdomain `northstars-my` | Windows Credential Manager `git:https://api.cloudflare.com` (email + Global API Key) | ✅ Active | Free tier |
-| **Namecheap** | Domain registrar for northstars.my | Owner's account | ✅ Active | Yearly domain fee |
+| **Cloudflare** (account `northstars.my`) | DNS for **northstars.my** and **alyafie.my** (canonical site `alyafie.my`; aliases `travel.northstars.my` + `medical|ventures|venture|ecommerce.alyafie.my`; `northstars.my` 301 → `travel.northstars.my`), proxy/CDN, security headers, URL rewrites, **Pages** (`northstars-my` – Next.js site on `alyafie.my`; `northstars-tour` – static reference page at tour.northstars.my), **Workers** (`northstar-api`: orders, leads, tracking, reports, admin, staff chat/calls), **Workers KV** (`northstar-orders`), **D1** (`northstar-admin`), **Cron Trigger** (`0 13 * * *` = 21:00 MYT daily report), **Realtime TURN** (staff calls), workers.dev subdomain `northstars-my` | Windows Credential Manager `git:https://api.cloudflare.com` (email + Global API Key) | ✅ Active | Free tier |
+| **Namecheap** | Domain registrar for northstars.my and alyafie.my | Owner's account | ✅ Active | Yearly domain fee |
 | **Zoho Mail** | Email hosting/receiving for @northstars.my (MX, SPF, DKIM; DMARC `p=reject` in Cloudflare DNS) – per-business mailboxes documented in `docs/email-architecture.md` | Owner's account | ✅ Active | Free plan |
 
 ## Payments

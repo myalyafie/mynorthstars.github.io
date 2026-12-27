@@ -10,6 +10,9 @@ Website for **Alyafie Group** (NorthStar Travel, Al-Gharamah Medical Tourism, Al
 
 ## Architecture
 
+See **[architecture.md](./architecture.md)** for the full current system overview
+(frontend, Worker, data stores, AI assistants, pricing, deployment).
+
 Monorepo with three layers:
 
 | Layer | Location | Technology |
@@ -207,12 +210,19 @@ To add a new shared package, create it under `packages/` with a `package.json`, 
 
 ## Hosting and DNS
 
-- **DNS:** Cloudflare (domain registered at Namecheap).
-- **Website:** Cloudflare Pages project `northstars-my`, custom domain `northstars.my`.
-- **API:** Worker `northstar-api` on route `northstars.my/api/*`.
-- **Email (inbound):** Zoho Mail – MX, SPF, DKIM and DMARC records in Cloudflare DNS. Per-business mailboxes are documented in `docs/email-architecture.md`.
+- **DNS:** Cloudflare (both domains registered at Namecheap): zones `alyafie.my` and `northstars.my`.
+- **Website:** Cloudflare Pages project `northstars-my` (Next.js static export).
+  - `alyafie.my` — **primary/canonical** domain; its root is URL-rewritten to `/ecommerce/` at the edge.
+  - `medical.alyafie.my`, `ventures.alyafie.my`, `venture.alyafie.my`, `ecommerce.alyafie.my` — business aliases (root rewritten to the matching section).
+  - `travel.northstars.my` — NorthStar Travel partner URL (serves the Travel home).
+  - `northstars.my` — 301 → `travel.northstars.my` for HTML; `/api/*` stays on the Worker (the Stripe webhook lives on `northstars.my`).
+- **API:** Worker `northstar-api` on the `/api/*` routes for `alyafie.my`, the `*.alyafie.my` aliases, `northstars.my` and `travel.northstars.my` (`workers/api/wrangler.toml`).
+- **SEO canonical:** `https://alyafie.my` (canonical/OG/JSON-LD, sitemap, robots).
+- **Tour reference site:** separate Pages project `northstars-tour` at `tour.northstars.my` (`apps/tour/`).
+- **Email (inbound):** Zoho Mail – MX, SPF, DKIM and DMARC records in Cloudflare DNS; mailboxes remain `@northstars.my`. Per-business mailboxes are documented in `docs/email-architecture.md`.
+- **Stripe:** webhook endpoint `https://northstars.my/api/stripe-webhook`; checkout return URLs are on `northstars.my` (each business will get its own Stripe account later).
 - **SSL/TLS:** Full (strict), Always Use HTTPS, HSTS.
-- **Security headers:** Cloudflare Transform Rule, kept in sync with `apps/web/public/_headers`.
+- **Security headers:** Cloudflare Transform Rule, kept in sync with `apps/web/public/_headers`, plus the Pages nonce-CSP middleware (`functions/_middleware.js`).
 
 ---
 
@@ -254,7 +264,7 @@ Stripe Malaysia (FPX + cards) is wired through the Worker:
 Today all revenue goes to one Stripe account (NORTH STAR SERVICES). The owner has said eCommerce has another bank account and Ventures may follow, so per-thread Stripe accounts may come later. No code change is needed to split:
 
 1. Store the new account's secret key in KV: `config:stripe_key_ecommerce` (or `config:stripe_key_ventures`).
-2. In the new Stripe account, create a webhook endpoint `https://alyafie.my/api/stripe-webhook` and store its signing secret as `config:stripe_webhook_secret_ecommerce`.
+2. In the new Stripe account, create a webhook endpoint `https://northstars.my/api/stripe-webhook` and store its signing secret as `config:stripe_webhook_secret_ecommerce`.
 3. Recreate the fixed Payment Links under the new account and update `PAYMENT_LINKS`.
 
 ---
@@ -264,9 +274,10 @@ Today all revenue goes to one Stripe account (NORTH STAR SERVICES). The owner ha
 | Service | Value |
 |---------|-------|
 | Cloudflare zone `northstars.my` | `c590dec8a10975f4d9741dcd6fdedeb5` |
+| Cloudflare zone `alyafie.my` | `d29dc981fd860a88e22c669c769accf1` |
 | Cloudflare account | `8b68b0bca686504f41c713b6a7f5fed0` |
 | Workers KV namespace `northstar-orders` | `99b19ad8234842c2a142a0f3a4e07624` |
-| Worker name | `northstar-api` (route `northstars.my/api/*`) |
+| Worker name | `northstar-api` (routes: `northstars.my/api/*`, `travel.northstars.my/api/*`, `alyafie.my/api/*`, `medical\|ventures\|venture\|ecommerce.alyafie.my/api/*`) |
 | Stripe account | NORTH STAR SERVICES (Malaysia, MYR) |
 | Stripe shipping rates | `shr_1UotoeRGnsR6KcrLDz89Qbew` (KLIA → Kuala Lumpur hotel), `shr_1UotoeRGnsR6KcrL6dYw4MOE` (international shipping) |
 

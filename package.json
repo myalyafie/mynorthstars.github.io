@@ -14,8 +14,9 @@
     "test:all": "pnpm test && pnpm test:worker",
     "test:e2e": "playwright test",
     "test:stripe-sandbox": "playwright test e2e/stripe-sandbox.spec.ts --project=desktop",
+    "test:stripe-api": "node scripts/stripe-sandbox-contract.mjs",
     "lint": "eslint .",
-    "format": "prettier --write apps packages workers/api/test e2e scripts vitest.config.mts vitest.setup.ts eslint.config.mjs playwright.config.ts",
+    "format": "prettier --write apps packages workers/api/test e2e scripts functions vitest.config.mts vitest.setup.ts eslint.config.mjs playwright.config.ts",
     "format:check": "prettier --check apps packages workers/api/test e2e scripts vitest.config.mts vitest.setup.ts eslint.config.mjs playwright.config.ts"
   },
   "prettier": "@northstars/config/prettier",
