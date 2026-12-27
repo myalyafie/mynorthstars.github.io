@@ -65,6 +65,7 @@ key `0x4AAAAAAG7THiOqhcrktS76` (public).
 | Turnstile site key (public) | `0x4AAAAAAG7THiOqhcrktS76` | Widget `northstars-admin`, domain `northstars.my` |
 | Web Analytics token (public) | `d54ec6736714411b9373ca7acb947823` | RUM site `northstars.my` |
 | Pages project | `northstars-my` (`northstars-my.pages.dev`) | Custom domain `northstars.my` |
+| Static reference page | `northstars-tour` (`northstars-tour.pages.dev`) | Custom domain `tour.northstars.my` (source: `apps/tour/`) |
 | D1 database | `northstar-admin` (`84cba5ae-b107-43fa-96fb-13e6416e86d6`) | Worker binding `ADMIN_DB` |
 | Worker | `northstar-api` | Route `northstars.my/api/*` |
 | Zero Trust team domain | `autumn-moon-7948.cloudflareaccess.com` | Not used for `/admin/` (no Access application) |
