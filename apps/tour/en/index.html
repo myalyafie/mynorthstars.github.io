@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Nunito:wght@400;600;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/assets/styles.css" />
@@ -33,7 +33,11 @@
   <body>
     <header>
       <nav class="w">
-        <a class="brand" href="#top">North Star</a>
+        <a class="brand" href="#top"
+          ><span class="brand-mark" aria-hidden="true"
+            ><img src="/assets/logo.png" width="40" height="36" alt="" /></span
+          >North Star</a
+        >
         <a href="#packages">Packages</a>
         <a href="#booking">How to book</a>
         <a href="#contact">Contact</a>
@@ -63,13 +67,34 @@
     </header>
     <main id="top">
       <div class="w hero">
-        <div>
+        <div class="hero-copy">
+          <p class="eyebrow">Malaysia holiday packages</p>
           <h1>Your path, our guide</h1>
           <p class="lead">
             Holidays across Malaysia with hotels, private drivers and tours arranged for you. Tell
             us your dates on WhatsApp and we take it from there.
           </p>
-          <p><a class="btn" href="#packages">See packages and prices</a></p>
+          <p class="hero-actions">
+            <a class="btn" href="#packages"
+              >See packages and prices<svg
+                class="icon flip-rtl"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+          </p>
+          <ul class="hero-highlights">
+            <li>Domestic flights</li>
+            <li>Hotels</li>
+            <li>Private driver &amp; tours</li>
+            <li>Airport meet &amp; greet</li>
+          </ul>
         </div>
         <div class="logo">
           <img
@@ -82,11 +107,14 @@
       </div>
       <section class="showcase">
         <div class="w">
-          <h2>The beauty of Malaysia</h2>
-          <p class="lead">
-            From the Petronas Towers to Langkawi&#39;s Sky Bridge and the Genting Highlands cable
-            car — a glimpse of what awaits you.
-          </p>
+          <div class="section-head">
+            <p class="eyebrow">Postcards from Malaysia</p>
+            <h2>The beauty of Malaysia</h2>
+            <p class="lead">
+              From the Petronas Towers to Langkawi&#39;s Sky Bridge and the Genting Highlands cable
+              car — a glimpse of what awaits you.
+            </p>
+          </div>
           <figure class="showcase-figure">
             <img
               src="/assets/malaysia-wonders.webp"
@@ -101,8 +129,11 @@
       </section>
       <section id="packages" class="alt">
         <div class="w">
-          <h2>All-inclusive Malaysia packages</h2>
-          <p class="lead">Domestic flights, stays, transfers and tours. Arrive and enjoy.</p>
+          <div class="section-head">
+            <p class="eyebrow">Curated holidays</p>
+            <h2>All-inclusive Malaysia packages</h2>
+            <p class="lead">Domestic flights, stays, transfers and tours. Arrive and enjoy.</p>
+          </div>
           <div class="grid">
             <article>
               <h3>7 days, 6 nights</h3>
@@ -181,7 +212,10 @@
       </section>
       <section>
         <div class="w">
-          <h2>Short trips and transfers</h2>
+          <div class="section-head">
+            <p class="eyebrow">Quick escapes</p>
+            <h2>Short trips and transfers</h2>
+          </div>
           <div class="grid">
             <article class="featured">
               <div class="ribbon">
@@ -255,8 +289,11 @@
       </section>
       <section class="alt">
         <div class="w">
-          <h2>Going somewhere else?</h2>
-          <p class="lead">Choose a destination to ask us about it.</p>
+          <div class="section-head">
+            <p class="eyebrow">More destinations</p>
+            <h2>Going somewhere else?</h2>
+            <p class="lead">Choose a destination to ask us about it.</p>
+          </div>
           <div class="chips">
             <a
               href="https://wa.me/601157829925?text=Hello%20North%20Star%2C%20I%20would%20like%20a%20trip%20to%20Malaysia."
@@ -335,7 +372,10 @@
       </section>
       <section id="booking">
         <div class="w">
-          <h2>How to book</h2>
+          <div class="section-head">
+            <p class="eyebrow">Simple steps</p>
+            <h2>How to book</h2>
+          </div>
           <ol>
             <li>
               <h3>Message us</h3>

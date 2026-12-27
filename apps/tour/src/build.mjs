@@ -141,6 +141,11 @@ function renderPage(locale) {
     .map((step) => `<li><h3>${esc(step.title)}</h3>${esc(step.body)}</li>`)
     .join('\n            ');
   const warning = esc(booking.warning).replaceAll('{phone}', PHONE_HTML);
+  const heroHighlights = (hero.highlights || [])
+    .map((item) => `<li>${esc(item)}</li>`)
+    .join('\n            ');
+  const arrowIcon =
+    '<svg class="icon flip-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>';
 
   return `<!doctype html>
 <html lang="${locale}" dir="${dir}">
@@ -159,7 +164,7 @@ function renderPage(locale) {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Nunito:wght@400;600;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/assets/styles.css" />
@@ -168,7 +173,11 @@ function renderPage(locale) {
   <body>
     <header>
       <nav class="w">
-        <a class="brand" href="#top">${esc(nav.brand)}</a>
+        <a class="brand" href="#top"
+          ><span class="brand-mark" aria-hidden="true"
+            ><img src="/assets/logo.png" width="40" height="36" alt="" /></span
+          >${esc(nav.brand)}</a
+        >
         <a href="#packages">${esc(nav.packages)}</a>
         <a href="#booking">${esc(nav.howToBook)}</a>
         <a href="#contact">${esc(nav.contact)}</a>
@@ -178,10 +187,16 @@ function renderPage(locale) {
     </header>
     <main id="top">
       <div class="w hero">
-        <div>
+        <div class="hero-copy">
+          <p class="eyebrow">${esc(hero.eyebrow)}</p>
           <h1>${esc(hero.title)}</h1>
           <p class="lead">${esc(hero.lead)}</p>
-          <p><a class="btn" href="#packages">${esc(hero.cta)}</a></p>
+          <p class="hero-actions">
+            <a class="btn" href="#packages">${esc(hero.cta)}${arrowIcon}</a>
+          </p>
+          <ul class="hero-highlights">
+            ${heroHighlights}
+          </ul>
         </div>
         <div class="logo">
           <img src="/assets/logo.png" width="560" height="502" alt="${esc(hero.logoAlt)}" />
@@ -189,8 +204,11 @@ function renderPage(locale) {
       </div>
       <section class="showcase">
         <div class="w">
-          <h2>${esc(showcase.title)}</h2>
-          <p class="lead">${esc(showcase.lead)}</p>
+          <div class="section-head">
+            <p class="eyebrow">${esc(showcase.eyebrow)}</p>
+            <h2>${esc(showcase.title)}</h2>
+            <p class="lead">${esc(showcase.lead)}</p>
+          </div>
           <figure class="showcase-figure">
             <img
               src="/assets/malaysia-wonders.webp"
@@ -205,8 +223,11 @@ function renderPage(locale) {
       </section>
       <section id="packages" class="alt">
         <div class="w">
-          <h2>${esc(packages.title)}</h2>
-          <p class="lead">${esc(packages.lead)}</p>
+          <div class="section-head">
+            <p class="eyebrow">${esc(packages.eyebrow)}</p>
+            <h2>${esc(packages.title)}</h2>
+            <p class="lead">${esc(packages.lead)}</p>
+          </div>
           <div class="grid">
             ${packageCards}
           </div>
@@ -214,7 +235,10 @@ function renderPage(locale) {
       </section>
       <section>
         <div class="w">
-          <h2>${esc(shortTrips.title)}</h2>
+          <div class="section-head">
+            <p class="eyebrow">${esc(shortTrips.eyebrow)}</p>
+            <h2>${esc(shortTrips.title)}</h2>
+          </div>
           <div class="grid">
             ${shortTripCards}
           </div>
@@ -222,8 +246,11 @@ function renderPage(locale) {
       </section>
       <section class="alt">
         <div class="w">
-          <h2>${esc(destinations.title)}</h2>
-          <p class="lead">${esc(destinations.lead)}</p>
+          <div class="section-head">
+            <p class="eyebrow">${esc(destinations.eyebrow)}</p>
+            <h2>${esc(destinations.title)}</h2>
+            <p class="lead">${esc(destinations.lead)}</p>
+          </div>
           <div class="chips">
               ${destinationChips}
           </div>
@@ -231,7 +258,10 @@ function renderPage(locale) {
       </section>
       <section id="booking">
         <div class="w">
-          <h2>${esc(booking.title)}</h2>
+          <div class="section-head">
+            <p class="eyebrow">${esc(booking.eyebrow)}</p>
+            <h2>${esc(booking.title)}</h2>
+          </div>
           <ol>
             ${steps}
           </ol>

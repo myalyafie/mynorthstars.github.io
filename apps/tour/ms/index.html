@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Nunito:wght@400;600;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/assets/styles.css" />
@@ -33,7 +33,11 @@
   <body>
     <header>
       <nav class="w">
-        <a class="brand" href="#top">North Star</a>
+        <a class="brand" href="#top"
+          ><span class="brand-mark" aria-hidden="true"
+            ><img src="/assets/logo.png" width="40" height="36" alt="" /></span
+          >North Star</a
+        >
         <a href="#packages">Pakej</a>
         <a href="#booking">Cara tempah</a>
         <a href="#contact">Hubungi</a>
@@ -63,13 +67,34 @@
     </header>
     <main id="top">
       <div class="w hero">
-        <div>
+        <div class="hero-copy">
+          <p class="eyebrow">Pakej percutian Malaysia</p>
           <h1>Laluan anda, panduan kami</h1>
           <p class="lead">
             Percutian di seluruh Malaysia dengan hotel, pemandu peribadi dan lawatan yang diuruskan
             untuk anda. Beritahu kami tarikh anda di WhatsApp dan kami uruskan selebihnya.
           </p>
-          <p><a class="btn" href="#packages">Lihat pakej dan harga</a></p>
+          <p class="hero-actions">
+            <a class="btn" href="#packages"
+              >Lihat pakej dan harga<svg
+                class="icon flip-rtl"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+          </p>
+          <ul class="hero-highlights">
+            <li>Penerbangan domestik</li>
+            <li>Hotel</li>
+            <li>Pemandu &amp; lawatan peribadi</li>
+            <li>Sambutan di lapangan terbang</li>
+          </ul>
         </div>
         <div class="logo">
           <img
@@ -82,11 +107,14 @@
       </div>
       <section class="showcase">
         <div class="w">
-          <h2>Keindahan Malaysia</h2>
-          <p class="lead">
-            Dari Menara Petronas ke Jambatan Langit Langkawi dan kereta kabel Genting Highlands —
-            sekilas tentang apa yang menanti anda.
-          </p>
+          <div class="section-head">
+            <p class="eyebrow">Poskad dari Malaysia</p>
+            <h2>Keindahan Malaysia</h2>
+            <p class="lead">
+              Dari Menara Petronas ke Jambatan Langit Langkawi dan kereta kabel Genting Highlands —
+              sekilas tentang apa yang menanti anda.
+            </p>
+          </div>
           <figure class="showcase-figure">
             <img
               src="/assets/malaysia-wonders.webp"
@@ -101,10 +129,13 @@
       </section>
       <section id="packages" class="alt">
         <div class="w">
-          <h2>Pakej Malaysia serba lengkap</h2>
-          <p class="lead">
-            Penerbangan domestik, penginapan, pemindahan dan lawatan. Sampai dan nikmati.
-          </p>
+          <div class="section-head">
+            <p class="eyebrow">Percutian terpilih</p>
+            <h2>Pakej Malaysia serba lengkap</h2>
+            <p class="lead">
+              Penerbangan domestik, penginapan, pemindahan dan lawatan. Sampai dan nikmati.
+            </p>
+          </div>
           <div class="grid">
             <article>
               <h3>7 hari, 6 malam</h3>
@@ -183,7 +214,10 @@
       </section>
       <section>
         <div class="w">
-          <h2>Perjalanan singkat dan pemindahan</h2>
+          <div class="section-head">
+            <p class="eyebrow">Pelarian singkat</p>
+            <h2>Perjalanan singkat dan pemindahan</h2>
+          </div>
           <div class="grid">
             <article class="featured">
               <div class="ribbon">
@@ -257,8 +291,11 @@
       </section>
       <section class="alt">
         <div class="w">
-          <h2>Nak ke tempat lain?</h2>
-          <p class="lead">Pilih destinasi untuk bertanya kepada kami.</p>
+          <div class="section-head">
+            <p class="eyebrow">Destinasi lain</p>
+            <h2>Nak ke tempat lain?</h2>
+            <p class="lead">Pilih destinasi untuk bertanya kepada kami.</p>
+          </div>
           <div class="chips">
             <a
               href="https://wa.me/601157829925?text=Helo%20North%20Star%2C%20saya%20ingin%20melancong%20ke%20Malaysia."
@@ -337,7 +374,10 @@
       </section>
       <section id="booking">
         <div class="w">
-          <h2>Cara tempah</h2>
+          <div class="section-head">
+            <p class="eyebrow">Langkah mudah</p>
+            <h2>Cara tempah</h2>
+          </div>
           <ol>
             <li>
               <h3>Mesej kami</h3>

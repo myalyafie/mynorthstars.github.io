@@ -14,29 +14,36 @@
     "whatsapp": "WhatsApp us"
   },
   "hero": {
+    "eyebrow": "Malaysia holiday packages",
     "title": "Your path, our guide",
     "lead": "Holidays across Malaysia with hotels, private drivers and tours arranged for you. Tell us your dates on WhatsApp and we take it from there.",
     "cta": "See packages and prices",
-    "logoAlt": "North Star logo: palm tree, aeroplane and sea"
+    "logoAlt": "North Star logo: palm tree, aeroplane and sea",
+    "highlights": ["Domestic flights", "Hotels", "Private driver & tours", "Airport meet & greet"]
   },
   "showcase": {
+    "eyebrow": "Postcards from Malaysia",
     "title": "The beauty of Malaysia",
     "lead": "From the Petronas Towers to Langkawi's Sky Bridge and the Genting Highlands cable car — a glimpse of what awaits you.",
     "alt": "A four-photo collage of Malaysian landmarks: Petronas Towers at sunset, Langkawi Sky Bridge, the Langkawi eagle statue and the Genting Highlands cable car."
   },
   "packages": {
+    "eyebrow": "Curated holidays",
     "title": "All-inclusive Malaysia packages",
     "lead": "Domestic flights, stays, transfers and tours. Arrive and enjoy."
   },
   "shortTrips": {
+    "eyebrow": "Quick escapes",
     "title": "Short trips and transfers"
   },
   "destinations": {
+    "eyebrow": "More destinations",
     "title": "Going somewhere else?",
     "lead": "Choose a destination to ask us about it.",
     "message": "Hello North Star, I would like a trip to {destination}."
   },
   "booking": {
+    "eyebrow": "Simple steps",
     "title": "How to book",
     "steps": [
       {
