@@ -26,7 +26,7 @@ Monorepo with three layers:
 ### Project structure
 
 ```
-NorthStars_Website/
+Alyafie_Web_App/
 ├── apps/
 │   └── web/                 # Next.js site (public pages + /admin)
 │       └── src/
@@ -84,7 +84,7 @@ NorthStars_Website/
 ```powershell
 # Clone the repo
 git clone https://github.com/myalyafie/nextjs-web-app.github.io.git
-cd NorthStars_Website
+cd Alyafie_Web_App
 
 # Install dependencies
 pnpm install

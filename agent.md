@@ -15,12 +15,14 @@ It must NEVER contain secrets – only where to find them.
 
 > **Two separate projects — do not mix them:**
 > 1. **Alyafie Group (this repository):** GitHub `myalyafie/nextjs-web-app.github.io`,
->    deployed on **Cloudflare** at `alyafie.my` (+ `*.alyafie.my`). The Next.js site,
->    admin, Worker/API, D1, KV and R2 all belong here. **Cloudflare manages `alyafie.my` only.**
-> 2. **NorthStar Travel (separate project):** GitHub `northstar20251/travel` — a standalone
->    static site served via **GitHub Pages + Namecheap DNS** at `northstars.my`
->    (`tour.northstars.my` alias). It is **NOT in Cloudflare**, not part of Alyafie, and
->    must never receive Alyafie branding. It is no longer inside this repository.
+>    local path `C:\Users\fucha\Desktop\Maryam\Alyafie_Web_App`, deployed on **Cloudflare**
+>    at `alyafie.my` (+ `*.alyafie.my`). The Next.js site, admin, Worker/API, D1, KV and
+>    R2 all belong here. **Cloudflare manages `alyafie.my` only.**
+> 2. **NorthStar Travel (separate project):** GitHub `northstar20251/travel`, local path
+>    `C:\Users\fucha\Desktop\Maryam\NorthStars_Website` — a standalone static site served
+>    via **GitHub Pages + Namecheap DNS** at `northstars.my` (`tour.northstars.my` alias).
+>    It is **NOT in Cloudflare**, not part of Alyafie, and must never receive Alyafie
+>    branding. It is no longer inside this repository.
 >
 > Both may be maintained from the same PC, but always in their own repositories. Do not
 > copy Alyafie changes into `northstar20251/travel`, and do not add NorthStar/Cloudflare

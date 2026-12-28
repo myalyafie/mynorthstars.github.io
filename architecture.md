@@ -7,13 +7,15 @@
 > `docs/knowledge/website.md` (generated chatbot knowledge snapshot).
 
 > **Scope:** This document describes the **Alyafie Group** platform — GitHub repo
-> `myalyafie/nextjs-web-app.github.io`, hosted on **Cloudflare** at `alyafie.my`
-> (+ `*.alyafie.my`). Cloudflare manages `alyafie.my` only.
+> `myalyafie/nextjs-web-app.github.io` (local folder
+> `C:\Users\fucha\Desktop\Maryam\Alyafie_Web_App`), hosted on **Cloudflare** at
+> `alyafie.my` (+ `*.alyafie.my`). Cloudflare manages `alyafie.my` only.
 >
-> **Separate project — NorthStar Travel:** GitHub `northstar20251/travel`, a standalone
-> static site served via **GitHub Pages + Namecheap DNS** at `northstars.my`
-> (`tour.northstars.my` alias). It is not in Cloudflare, is not part of Alyafie, and
-> must never receive Alyafie branding. It is maintained separately from this repository.
+> **Separate project — NorthStar Travel:** GitHub `northstar20251/travel` (local folder
+> `C:\Users\fucha\Desktop\Maryam\NorthStars_Website`), a standalone static site served
+> via **GitHub Pages + Namecheap DNS** at `northstars.my` (`tour.northstars.my` alias).
+> It is not in Cloudflare, is not part of Alyafie, and must never receive Alyafie
+> branding. It is maintained separately from this repository.
 >
 > **Current identity settings (pending migration):** Alyafie email mailboxes are still
 > on `@northstars.my` and payments use the shared **NORTH STAR SERVICES** Stripe account.

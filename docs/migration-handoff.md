@@ -5,7 +5,7 @@
 > `agent.md` and `docs/access-control.md`.
 
 Last updated: end of the long migration session · Repository: `myalyafie/nextjs-web-app.github.io`
-Working folder: `C:\Users\fucha\Desktop\Maryam\NorthStars_Website`
+Working folder: `C:\Users\fucha\Desktop\Maryam\Alyafie_Web_App`
 
 ## Where we are
 

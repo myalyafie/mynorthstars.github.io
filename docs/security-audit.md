@@ -51,7 +51,7 @@ The system is functionally complete and well-tested for the core travel-booking 
 
 ### C3. Admin token stored in plaintext on local disk
 
-**Finding:** `admin-token.local.txt` contains the admin token in plaintext. It is gitignored but present on the operator's machine at `C:\Users\fucha\Desktop\Maryam\NorthStars_Website\admin-token.local.txt`. If the machine is compromised, the admin dashboard is fully exposed.
+**Finding:** `admin-token.local.txt` contains the admin token in plaintext. It is gitignored but present on the operator's machine at `C:\Users\fucha\Desktop\Maryam\Alyafie_Web_App\admin-token.local.txt`. If the machine is compromised, the admin dashboard is fully exposed.
 
 **Impact:** Full access to all orders, leads, and reports if the token file is stolen.
 
