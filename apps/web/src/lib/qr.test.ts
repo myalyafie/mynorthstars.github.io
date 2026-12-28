@@ -6,8 +6,8 @@ describe('QR encoder', () => {
   it('picks the smallest version that fits', () => {
     // Version 1-M holds 14 bytes, version 2-M holds 26.
     expect(encodeQr('short')?.version).toBe(1);
-    expect(encodeQr('https://northstars.my/')?.version).toBe(2);
-    const long = 'https://northstars.my/products/soya-milk/?utm_source=qr';
+    expect(encodeQr('https://alyafie.my/')?.version).toBe(2);
+    const long = 'https://alyafie.my/products/soya-milk/?utm_source=qr';
     expect(encodeQr(long)?.version).toBeGreaterThan(2);
   });
 
@@ -31,7 +31,7 @@ describe('QR encoder', () => {
   });
 
   it('draws the finder patterns, timing pattern and dark module', () => {
-    const qr = encodeQr('https://northstars.my/');
+    const qr = encodeQr('https://alyafie.my/');
     expect(qr).not.toBeNull();
     if (!qr) return;
     const { modules, size } = qr;
@@ -50,9 +50,9 @@ describe('QR encoder', () => {
   });
 
   it('is deterministic and input-dependent', () => {
-    const a = encodeQr('https://northstars.my/');
-    const b = encodeQr('https://northstars.my/');
-    const c = encodeQr('https://northstars.my/ventures/');
+    const a = encodeQr('https://alyafie.my/');
+    const b = encodeQr('https://alyafie.my/');
+    const c = encodeQr('https://alyafie.my/ventures/');
     expect(a?.modules).toEqual(b?.modules);
     expect(a?.modules).not.toEqual(c?.modules);
   });
@@ -64,7 +64,7 @@ describe('QR encoder', () => {
   });
 
   it('renders a standalone SVG', () => {
-    const svg = qrSvg('https://northstars.my/');
+    const svg = qrSvg('https://alyafie.my/');
     expect(svg).toContain('<svg');
     expect(svg).toContain('<path');
     expect(qrSvg('x'.repeat(300))).toBeNull();

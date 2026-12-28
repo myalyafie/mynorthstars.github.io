@@ -270,18 +270,6 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))
 
-  apps/tour:
-    devDependencies:
-      '@tailwindcss/postcss':
-        specifier: ^4.3.5
-        version: 4.3.5
-      postcss:
-        specifier: ^8.5.6
-        version: 8.5.35
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
-
   apps/web:
     dependencies:
       '@huggingface/transformers':

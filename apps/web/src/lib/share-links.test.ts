@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SHARE_PLATFORMS, shareLinks } from './share-links';
 
 describe('share links', () => {
-  const url = 'https://northstars.my/products/soya-milk/';
+  const url = 'https://alyafie.my/products/soya-milk/';
   const caption = 'حليب الصويا – Alyafie eCommerce';
 
   it('builds an intent URL for every platform', () => {

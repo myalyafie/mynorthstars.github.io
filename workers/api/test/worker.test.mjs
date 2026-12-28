@@ -1006,7 +1006,7 @@ test('product payload keeps image ids so inline and admin delete work', async ()
           {
             id: 'img-1',
             product_id: 'soya',
-            url: 'https://northstars.my/api/media/products/soya.jpg',
+            url: 'https://alyafie.my/api/media/products/soya.jpg',
             alt_ar: '',
             alt_en: '',
             sort_order: 0

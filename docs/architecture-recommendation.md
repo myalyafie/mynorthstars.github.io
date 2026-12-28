@@ -229,7 +229,7 @@ dynamic behaviour already lives in the Worker.
 Details: `next build` → `out/`; Pages project connected to the GitHub repo
 (production branch `main` after cutover); headers and redirects via `_headers` /
 `_redirects` (versioned files, replacing the Transform Rule as the source of truth);
-the existing Worker route `northstars.my/api/*` stays untouched and keeps serving
+the existing Worker route `alyafie.my/api/*` stays untouched and keeps serving
 the API from the same zone. The Worker is **retained**, moved into the monorepo and
 deployed with Wrangler via GitHub Actions.
 

@@ -103,11 +103,11 @@ The system is functionally complete and well-tested for the core travel-booking 
 
 ### H5. Dynamic checkout `success_url` hardcodes legacy URL
 
-**Finding:** `workers/api/src/worker.mjs` line 267 hardcodes `https://northstars.my/booking-confirmed.html?session_id={CHECKOUT_SESSION_ID}`. After cutover, this legacy URL 301-redirects to `/booking-confirmed/`, which works, but it is an unnecessary hop and ties the Worker to the old URL structure.
+**Finding:** `workers/api/src/worker.mjs` line 267 hardcodes `https://alyafie.my/booking-confirmed.html?session_id={CHECKOUT_SESSION_ID}`. After cutover, this legacy URL 301-redirects to `/booking-confirmed/`, which works, but it is an unnecessary hop and ties the Worker to the old URL structure.
 
 **Impact:** Minor; works due to the redirect, but fragile if the redirect is ever removed.
 
-**Fix:** Update `success_url` to `https://northstars.my/booking-confirmed/?session_id={CHECKOUT_SESSION_ID}`.
+**Fix:** Update `success_url` to `https://alyafie.my/booking-confirmed/?session_id={CHECKOUT_SESSION_ID}`.
 
 ### H6. No CSP beyond basic headers
 

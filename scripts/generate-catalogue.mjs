@@ -18,7 +18,7 @@
 //                                     "link": "https://buy.stripe.com/…" } ] } ] }
 //
 // Fetch it (admin session token required):
-//   curl -H "Authorization: Bearer <token>" https://northstars.my/api/admin/products > catalogue.json
+//   curl -H "Authorization: Bearer <token>" https://alyafie.my/api/admin/products > catalogue.json
 //
 // Only active products/variants are written. Ids must match the Stripe metadata
 // ids and the stock item ids – the script refuses duplicates.
