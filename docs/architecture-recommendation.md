@@ -93,7 +93,7 @@ Endpoints: `POST /api/stripe-webhook` (HMAC-verified), `GET /api/order/session/:
 
 Bindings/config: KV `ORDERS`, `STRIPE_WEBHOOK_SECRET`, `ADMIN_TOKEN` (or KV
 `config:admin_token`), optional WhatsApp/Meta, CallMeBot, Resend, Stripe key and
-price map from KV. CORS/CSRF use the `ALLOWED_ORIGIN` allowlist (default: alyafie.my + www + medical/ventures/venture/ecommerce.alyafie.my + travel.northstars.my).
+price map from KV. CORS/CSRF use the `ALLOWED_ORIGIN` allowlist (default: alyafie.my + www + medical/ventures/venture/ecommerce.alyafie.my).
 
 ### 1.5 External dependencies at runtime
 

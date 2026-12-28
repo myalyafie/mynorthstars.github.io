@@ -93,7 +93,7 @@
 //   ADMIN_SEED_EMAIL       email of the first super_admin (auto-created on init)
 //   WHATSAPP_TOKEN, PHONE_NUMBER_ID, ADMIN_PHONE, WHATSAPP_TEMPLATE
 //   CALLMEBOT_KEY          optional CallMeBot API key
-//   ALLOWED_ORIGIN         CORS origins, comma-separated (default alyafie.my + travel.northstars.my)
+//   ALLOWED_ORIGIN         CORS origins, comma-separated (default alyafie.my + *.alyafie.my)
 //   EMAIL_DOMAIN           business mailbox domain, default northstars.my (switch to alyafie.my)
 
 // ---------- Constants ----------
