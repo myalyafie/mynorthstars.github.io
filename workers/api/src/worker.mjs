@@ -3096,7 +3096,7 @@ async function handleRequest(request, env, _ctx) {
   const path = url.pathname;
   const method = request.method;
 
-  // Allowed browser origins (northstars.my + alyafie.my).
+  // Allowed browser origins (alyafie.my + *.alyafie.my).
   const origins = allowedOrigins(env);
   const allowedOrigin = corsOriginFor(request, origins);
   const corsHeaders = cors(allowedOrigin);
