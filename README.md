@@ -2,7 +2,11 @@
 
 Website for **Alyafie Group** (Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures), based in Kuala Lumpur, Malaysia.
 
-> **Two separate projects:** this repo is **Alyafie Group** (`myalyafie/nextjs-web-app.github.io` → Cloudflare → `alyafie.my`). **NorthStar Travel** is a separate static site in `northstar20251/travel`, hosted on GitHub Pages + Namecheap DNS at `northstars.my` — never in Cloudflare and never Alyafie-branded. Email stays `@northstars.my` and Stripe stays on NORTH STAR SERVICES until the planned migration in `docs/alyafie-migration.md`.
+> **Two separate projects — do not mix them:**
+> - **Alyafie Group (this repo):** local path `C:\Users\fucha\Desktop\Maryam\Alyafie_Web_App` → GitHub `myalyafie/nextjs-web-app.github.io` → **Cloudflare** → `alyafie.my`. Use this repo when the user says **`alyafie.my`**.
+> - **NorthStar Travel:** separate local path `C:\Users\fucha\Desktop\Maryam\NorthStars_Website` → GitHub `northstar20251/travel` → **GitHub Pages + Namecheap DNS** → `northstars.my`. Never in Cloudflare and never Alyafie-branded.
+>
+> Email stays `@northstars.my` and Stripe stays on NORTH STAR SERVICES until the planned migration in `docs/alyafie-migration.md`. See also root `AGENTS.md` and `agent.md`.
 
 **Live site:** https://alyafie.my
 **Admin panel:** https://alyafie.my/admin/ (OTP-protected, RBAC: super_admin / admin / staff)

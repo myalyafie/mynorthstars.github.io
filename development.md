@@ -1,5 +1,9 @@
 # Development Guide
 
+> **Project scope:** this guide is for **Alyafie Group** (`Alyafie_Web_App` → Cloudflare → `alyafie.my`).
+> `northstars.my` is a separate NorthStar project in `C:\Users\fucha\Desktop\Maryam\NorthStars_Website`
+> (`northstar20251/travel`, GitHub Pages + Namecheap DNS) — not part of this repo or Cloudflare.
+
 Alyafie Group website monorepo: a Next.js site (`apps/web`), a Cloudflare Worker API
 (`workers/api`) and shared TypeScript packages (`packages`).
 

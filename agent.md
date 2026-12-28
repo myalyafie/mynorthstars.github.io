@@ -12,6 +12,8 @@ It must NEVER contain secrets – only where to find them.
 >
 > **Architecture overview:** `architecture.md` is the single-page map of the frontend,
 > Worker, D1/KV/R2, AI assistants, pricing and deployment.
+>
+> **Quick routing:** root `AGENTS.md` gives the Alyafie ↔ NorthStar folder/repo map for new sessions.
 
 > **Two separate projects — do not mix them:**
 > 1. **Alyafie Group (this repository):** GitHub `myalyafie/nextjs-web-app.github.io`,
