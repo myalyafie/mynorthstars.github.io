@@ -1,7 +1,7 @@
 # Security policy
 
-Alyafie Group runs the website and API behind `https://alyafie.my` and
-`https://northstars.my`. We welcome responsible disclosure of security issues.
+Alyafie Group runs the website and API behind `https://alyafie.my` and its
+`*.alyafie.my` subdomains. We welcome responsible disclosure of security issues.
 
 ## Reporting a vulnerability
 

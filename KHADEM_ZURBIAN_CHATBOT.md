@@ -8,7 +8,7 @@ how to maintain it.
 
 - **Name:** خادم زربيان (Khadem Zurbian)
 - **Role:** travel package assistant and direct-payment facilitator for
-  NorthStar Travel, Kuala Lumpur, Malaysia.
+  Alyafie Travel, Kuala Lumpur, Malaysia.
 - **Where:** floating chat panel on the public website
   (`apps/web/src/components/chin-chao/chin-chao-chat.tsx`).
 - **Server:** `POST /api/chin-chao` on the Cloudflare Worker
