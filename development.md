@@ -32,7 +32,7 @@ Live site: **https://alyafie.my** (Cloudflare Pages, Next.js static export)
 ## Project Structure
 
 ```
-NorthStars_Website/
+Alyafie_Web_App/
 ├── apps/
 │   └── web/                # Next.js site (public pages + /admin)
 │       ├── src/
@@ -101,7 +101,7 @@ NorthStars_Website/
 ```powershell
 # Clone the repo
 git clone https://github.com/myalyafie/nextjs-web-app.github.io.git
-cd NorthStars_Website
+cd Alyafie_Web_App
 
 # Install dependencies
 pnpm install
@@ -333,8 +333,9 @@ rule wins.
 ### Web app (Next.js)
 
 The Next.js app is the production site on `alyafie.my` (Cloudflare Pages; aliases:
-`travel.northstars.my`, `medical|ventures|venture|ecommerce.alyafie.my`).
-`northstars.my` serves the static tour site only (`northstars-tour` / `apps/tour/`).
+`medical|ventures|venture|ecommerce.alyafie.my`). `northstars.my` is a separate
+NorthStar static project in `northstar20251/travel` (GitHub Pages + Namecheap DNS),
+not part of this Cloudflare/Alyafie repo.
 
 ```powershell
 pnpm build
