@@ -19,7 +19,7 @@ const CHANNELS = [
   {
     icon: MessageCircle,
     label: 'واتساب',
-    detail: 'عبدالرحمن العذربي – مسؤول خدمة العملاء',
+    detail: 'محمود اليافعي – مسؤول خدمة العملاء',
     href: 'https://wa.me/601157829925'
   },
   { icon: Phone, label: 'اتصال هاتفي', detail: '+60 18-251 8164', href: 'tel:+60182518164' },

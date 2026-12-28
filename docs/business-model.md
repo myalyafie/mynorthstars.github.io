@@ -1,4 +1,4 @@
-# Northstar Travel – Business Model
+# Alyafie Travel – Business Model
 
 A working model of who we serve, what we sell, how they pay, and how we measure it.
 Keep this file updated as the business evolves; the website reads its configuration from

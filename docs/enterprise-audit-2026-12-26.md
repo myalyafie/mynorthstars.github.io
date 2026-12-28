@@ -83,17 +83,20 @@ are not lost.
    `'strict-dynamic'` is intentionally omitted (it breaks Next's bootstrap).
    Cloudflare Email Address Obfuscation was turned off on `alyafie.my` (its
    injected script had no nonce and caused hydration mismatches).
-2. **Observability** — request ids, structured Worker error logs and the
-   throttled client-error alert cover the basics; add Sentry (or a Tail
-   Worker + Logpush consumer) for aggregation and tracing.
+2. **Observability (done)** — request ids, structured error logs, `error_log`
+   D1 rows, `GET /api/admin/errors` (recent rows + aggregated `groups`), optional
+   Sentry envelope forwarding when `SENTRY_DSN` is set, and the throttled
+   client-error alert.
 3. **Rate limiting inside D1** — works and is tested, but each write hits D1
    twice. At scale move to Cloudflare Rate Limiting rules for the hot paths.
-4. **Orders list query** — business scope and child rows are now filtered in
-   D1; the merged KV/D1 search + pagination is still in memory (fine at
-   current volume).
-5. **Stripe TEST-mode key** — the sandbox Payment Link purchase is verified
-   (opt-in e2e); API-level sandbox contract tests still need a test API key.
-6. **Worker module size** — `worker.mjs` is ~12k lines; split into
-   `src/routes/*.mjs` + `src/lib/*.mjs` to reduce change risk.
-7. **`AUTH_PEPPER` secret** — optional owner action; set it so D1 exports
-   cannot be brute-forced into OTP/backup codes.
+4. **Orders list query (done)** — D1 filtering/sorting/windowing is SQL-side
+   (`LIKE` search incl. line items, status, dates, `ORDER BY`, `COUNT`), child
+   rows hydrate only the page window, legacy KV rows merge per page. The bulk
+   `orders`/`leads` arrays remain only for callers that omit `limit`.
+5. **Stripe sandbox (done, key pending)** — hosted checkout verified by e2e;
+   API-level contract suite (`pnpm test:stripe-api`) runs when a test-mode key
+   is provided (`STRIPE_TEST_KEY` / `stripe-test.key`), otherwise SKIPs.
+6. **Worker module split (partly done)** — `http.mjs`, `shared.mjs`,
+   `schema.mjs`, `analytics-report.mjs`, `heritageSeed.mjs`, `brevo-otp.mjs`
+   extracted (worker.mjs 12.7k → 11.1k lines); route-level splitting remains.
+7. **`AUTH_PEPPER` secret (done)** — set on the Worker 2026-12-26.

@@ -4,7 +4,7 @@
 > static site has since been retired. For current state read `README.md`,
 > `agent.md` and `docs/access-control.md`.
 
-Last updated: end of the long migration session · Repository: `mynorthstars/mynorthstars.github.io`
+Last updated: end of the long migration session · Repository: `myalyafie/nextjs-web-app.github.io`
 Working folder: `C:\Users\fucha\Desktop\Maryam\NorthStars_Website`
 
 ## Where we are
@@ -32,8 +32,8 @@ e2e/                      Playwright: new app, legacy baseline, parity suites
 docs/                     Architecture, inventory, specs, cutover plan (see below)
 ```
 
-Corporate hierarchy: **Alyafie Group** (parent) → NorthStar Travel,
-Al-Gharamah Medical Tourism, Alyafie eCommerce, Yusof Ventures (siblings).
+Corporate hierarchy: **Alyafie Group** (parent) → Alyafie Travel,
+Al-Gharamah Medical Tourism, Alyafie eCommerce, Alyafie Ventures (siblings).
 Travel is the default business.
 
 ## Immediate outstanding work (in priority order)

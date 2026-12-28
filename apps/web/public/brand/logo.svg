@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Northstar Travel logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Alyafie Travel logo">
   <defs>
     <clipPath id="disc">
       <circle cx="256" cy="256" r="238"/>
@@ -65,7 +65,7 @@
     <rect x="238" y="342" width="36" height="5" fill="#f7941d"/>
   </g>
 
-  <!-- North Star -->
+  <!-- Alyafie Travel -->
   <path fill="#f7941d"
         d="M130,82 L134.85,108.29 L156.87,93.13 L141.71,115.15 L168,120 L141.71,124.85 L156.87,146.87 L134.85,131.71 L130,158 L125.15,131.71 L103.13,146.87 L118.29,124.85 L92,120 L118.29,115.15 L103.13,93.13 L125.15,108.29 Z"/>
 

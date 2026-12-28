@@ -1,4 +1,4 @@
-# Northstar Travel – Revenue Analysis & Growth Plan
+# Alyafie Travel – Revenue Analysis & Growth Plan
 
 Date: 2026-12-20 · Based on: full site review (live site + code), `docs/business-model.md`,
 live funnel counters (`/api/stats`), git history.

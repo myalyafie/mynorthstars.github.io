@@ -1,4 +1,4 @@
-# Competitor gap analysis — m-arabi.com vs. Alyafie / NorthStar Travel
+# Competitor gap analysis — m-arabi.com vs. Alyafie / Alyafie Travel
 
 Date: 2026-12-26
 Scope: full crawl of https://www.m-arabi.com/ (Almohit Travel & Tours, Malaysia) vs.

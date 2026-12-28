@@ -313,7 +313,7 @@ export function buildMessage(
   const payment = paymentContext(state, product);
 
   const lines = [
-    t('مرحبًا Northstar Travel 👋'),
+    t('مرحبًا Alyafie Travel 👋'),
     t('أرغب بتأكيد طلب حجز:'),
     '• ' + t('رقم الطلب') + ': ' + reference,
     '• ' + t('الباقة') + ': ' + productLabel(product, t),

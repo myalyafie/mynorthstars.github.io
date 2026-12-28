@@ -10,14 +10,14 @@
 
 **AR**
 
-مجموعة اليافعي هي الشركة الأم لأربع شركات: NorthStar Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Yusof Ventures. المقر: كوالالمبور، ماليزيا.
+مجموعة اليافعي هي الشركة الأم لأربع شركات: Alyafie Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Alyafie Ventures. المقر: كوالالمبور، ماليزيا.
 المؤسس والرئيس التنفيذي (CEO): Yusof Nasir Al-Gharamah – البريد: yusof@northstars.my.
 القادة الأعلى (Super Admins): Maryam Nasir و Yusof Nasir.
 الموقع الرسمي: https://alyafie.my
 
 **EN**
 
-Alyafie Group is the parent company of NorthStar Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Yusof Ventures, headquartered in Kuala Lumpur, Malaysia.
+Alyafie Group is the parent company of Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures, headquartered in Kuala Lumpur, Malaysia.
 Founder & CEO: Yusof Nasir Al-Gharamah – yusof@northstars.my.
 Supreme Leaders (super admins): Maryam Nasir and Yusof Nasir.
 Official website: https://alyafie.my
@@ -51,18 +51,18 @@ Medical Tourism: m.info@northstars.my · m.sales@northstars.my · m.contact@nort
 eCommerce: e.info@northstars.my · e.sales@northstars.my · e.contact@northstars.my
 Ventures: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my
 
-## NorthStar Travel
+## Alyafie Travel
 
 - id: `business-travel`
 - tags: travel, tourism, booking, سفر, سياحة, حجز, باقات
 
 **AR**
 
-NorthStar Travel (نورث ستار للسياحة والسفر) – وكالة سفر في كوالالمبور: باقات سياحية، جولات، حجوزات، استقبال مطار. البريد: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my. الصفحة: /
+Alyafie Travel (اليافعي للسياحة والسفر) – وكالة سفر في كوالالمبور: باقات سياحية، جولات، حجوزات، استقبال مطار. البريد: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my. الصفحة: /
 
 **EN**
 
-NorthStar Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings, airport transfer. Email: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my. Page: /
+Alyafie Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings, airport transfer. Email: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my. Page: /
 
 ## Al-Gharamah Medical Tourism
 
@@ -90,18 +90,18 @@ Alyafie eCommerce (Yusof Product) – ثلاثة أنشطة تحت مظلته: �
 
 Alyafie eCommerce (Yusof Product) – three businesses under one umbrella: Alyafie Online Store (halal products and soy milk, shipping across Malaysia, Stripe payments), Al-Gharamah Arab Restaurant (/restaurant/) and Al-Gharamah Arab Food & Grocery, a real storeroom in Kuala Lumpur. All on /ecommerce/. Email: e.info@northstars.my · e.sales@northstars.my · e.contact@northstars.my.
 
-## Yusof Ventures & Second Home
+## Alyafie Ventures & Second Home
 
 - id: `business-ventures`
 - tags: ventures, second home, business, partnership, consulting, company setup, mm2h, residency, retirement, استثمار, سكن ثاني, شراكات, تأسيس شركة, استشارات
 
 **AR**
 
-Yusof Ventures & Second Home (Yusof Business Partnership) – شراكات أعمال، تأسيس شركات أجنبية في ماليزيا، ضمان محلي، استشارات وإدارة عمليات، وجولات استكشاف مخصصة للسكن الثاني قبل التعهد، مع "باقة استكشاف السكن الثاني" (3 باقات حصرية لمستكشفي السكن الثاني) في /ventures/#second-home-packages. البريد: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my. الصفحة: /ventures/
+Alyafie Ventures & Second Home (Yusof Business Partnership) – شراكات أعمال، تأسيس شركات أجنبية في ماليزيا، ضمان محلي، استشارات وإدارة عمليات، وجولات استكشاف مخصصة للسكن الثاني قبل التعهد، مع "باقة استكشاف السكن الثاني" (3 باقات حصرية لمستكشفي السكن الثاني) في /ventures/#second-home-packages. البريد: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my. الصفحة: /ventures/
 
 **EN**
 
-Yusof Ventures & Second Home (Yusof Business Partnership) – business partnerships, foreign company setup in Malaysia, local guarantor, consulting and operations, plus tailored second-home scouting tours before you commit, with the "Get to Know Your Second Home First: Explorer Package" (3 exclusive second-home explorer packages) at /ventures/#second-home-packages. Email: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my. Page: /ventures/
+Alyafie Ventures & Second Home (Yusof Business Partnership) – business partnerships, foreign company setup in Malaysia, local guarantor, consulting and operations, plus tailored second-home scouting tours before you commit, with the "Get to Know Your Second Home First: Explorer Package" (3 exclusive second-home explorer packages) at /ventures/#second-home-packages. Email: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my. Page: /ventures/
 
 ## Business deals and partnerships
 
@@ -110,11 +110,11 @@ Yusof Ventures & Second Home (Yusof Business Partnership) – business partnersh
 
 **AR**
 
-للتعاون التجاري والشراكات والاستثمار والتوريد: Yusof Ventures – v.sales@northstars.my أو v.contact@northstars.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@northstars.my أو group@northstars.my. الصفحة: /ventures/
+للتعاون التجاري والشراكات والاستثمار والتوريد: Alyafie Ventures – v.sales@northstars.my أو v.contact@northstars.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@northstars.my أو group@northstars.my. الصفحة: /ventures/
 
 **EN**
 
-For business deals, partnerships, investment or wholesale: Yusof Ventures – v.sales@northstars.my or v.contact@northstars.my. You can also reach the CEO: yusof@northstars.my or group@northstars.my. Page: /ventures/
+For business deals, partnerships, investment or wholesale: Alyafie Ventures – v.sales@northstars.my or v.contact@northstars.my. You can also reach the CEO: yusof@northstars.my or group@northstars.my. Page: /ventures/
 
 ## Help and conversation
 
@@ -184,7 +184,7 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - packages: الباقات الشاملة (/#packages)
 - services: الخدمات (/#services)
 - extra-services: خدمات إضافية (/#extra-services)
-- why-us: لماذا نورث ستار (/#why-us)
+- why-us: لماذا اليافعي (/#why-us)
 - booking: احجز الآن (/#book)
 - medical: السياحة العلاجية (/medical/)
 - medical-packages: باقات العلاج (/medical/#packages)
@@ -242,7 +242,7 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - packages: Travel packages (/#packages)
 - services: Services (/#services)
 - extra-services: Extra services (/#extra-services)
-- why-us: Why Northstar (/#why-us)
+- why-us: Why Alyafie (/#why-us)
 - booking: Book now (/#book)
 - medical: Medical tourism (/medical/)
 - medical-packages: Treatment packages (/medical/#packages)
@@ -1877,11 +1877,11 @@ Privacy policy: /privacy/ — Terms & conditions: /terms/. The site sets no firs
 
 **AR**
 
-تواصل معنا عبر واتساب +60 11-5782 9925 أو البريد group@northstars.my — للسياحة: t.info@northstars.my، للسياحة العلاجية: m.info@northstars.my، للمتجر: e.info@northstars.my، وليوسف فينتشرز: v.info@northstars.my.
+تواصل معنا عبر واتساب +60 11-5782 9925 أو البريد group@northstars.my — للسياحة: t.info@northstars.my، للسياحة العلاجية: m.info@northstars.my، للمتجر: e.info@northstars.my، ولاليافعي فينتشرز: v.info@northstars.my.
 
 **EN**
 
-Reach us on WhatsApp +60 11-5782 9925 or email group@northstars.my — travel: t.info@northstars.my, medical tourism: m.info@northstars.my, store: e.info@northstars.my, Yusof Ventures: v.info@northstars.my.
+Reach us on WhatsApp +60 11-5782 9925 or email group@northstars.my — travel: t.info@northstars.my, medical tourism: m.info@northstars.my, store: e.info@northstars.my, Alyafie Ventures: v.info@northstars.my.
 
 ## FAQ · Office location
 
@@ -2039,18 +2039,18 @@ Al-Gharamah Arab Restaurant in Kuala Lumpur serves halal Arab food (11:00 – 23
 
 Al-Gharamah Arab Food & Grocery in Kuala Lumpur: imported Arab products and instant city delivery (10:00 – 22:00). See /ecommerce/ — order via WhatsApp +60 11-5782 9925.
 
-## FAQ · Yusof Ventures — business setup and partnerships
+## FAQ · Alyafie Ventures — business setup and partnerships
 
 - id: `faq-ventures-business`
 - tags: company setup, set up a company, business setup, foreign company, partnership, business partner, invest in malaysia, investment, business deal, wholesale, supplier, تأسيس شركة, شراكة, شراكات, استثمار, تعاون تجاري, مورد, جملة
 
 **AR**
 
-يوسف فينتشرز (Yusof Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: v.sales@northstars.my — الصفحة /ventures/.
+اليافعي فينتشرز (Alyafie Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: v.sales@northstars.my — الصفحة /ventures/.
 
 **EN**
 
-Yusof Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: v.sales@northstars.my — see /ventures/.
+Alyafie Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: v.sales@northstars.my — see /ventures/.
 
 ## FAQ · Second home and MM2H
 
@@ -2059,11 +2059,11 @@ Yusof Ventures helps with foreign company setup in Malaysia, partnerships and a 
 
 **AR**
 
-يوسف فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: v.info@northstars.my.
+اليافعي فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: v.info@northstars.my.
 
 **EN**
 
-Yusof Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: v.info@northstars.my.
+Alyafie Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: v.info@northstars.my.
 
 ## FAQ · About the company
 
@@ -2072,11 +2072,11 @@ Yusof Ventures offers second-home consulting, the MM2H programme and second-home
 
 **AR**
 
-Alyafie Group هي الشركة الأم لأربع شركات: NorthStar Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Yusof Ventures — في كوالالمبور، ماليزيا.
+Alyafie Group هي الشركة الأم لأربع شركات: Alyafie Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Alyafie Ventures — في كوالالمبور، ماليزيا.
 
 **EN**
 
-Alyafie Group is the parent company of NorthStar Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Yusof Ventures — based in Kuala Lumpur, Malaysia.
+Alyafie Group is the parent company of Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures — based in Kuala Lumpur, Malaysia.
 
 ## FAQ · Thanks
 

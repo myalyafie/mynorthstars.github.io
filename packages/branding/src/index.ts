@@ -2,10 +2,10 @@
 //
 // The corporate hierarchy lives here, once:
 //   Alyafie Group (parent)
-//   ├── NorthStar Travel
+//   ├── Alyafie Travel
 //   ├── Al-Gharamah Medical Tourism
 //   ├── Alyafie eCommerce
-//   └── Yusof Ventures
+//   └── Alyafie Ventures
 //
 // Colours come from the brand palette; `accent` is the per-business highlight colour.
 
@@ -47,10 +47,10 @@ export const GROUP: Brand = {
 // business they belong to. The parent (group) keeps the shared inbox:
 //
 //   Alyafie Group   group@
-//   NorthStar Travel   t.info@  t.sales@  t.contact@
+//   Alyafie Travel   t.info@  t.sales@  t.contact@
 //   Al-Gharamah Medical Tourism   m.info@  m.sales@  m.contact@
 //   Alyafie eCommerce e.info@ e.sales@  e.contact@
-//   Yusof Ventures v.info@  v.sales@  v.contact@
+//   Alyafie Ventures v.info@  v.sales@  v.contact@
 //
 // The old generic addresses (info@, sales@, contact@, travel@, ecommerce@,
 // venture@) are retired.
@@ -63,36 +63,47 @@ export interface BrandEmails {
   readonly contact: string;
 }
 
-export const EMAIL_DOMAIN = 'northstars.my';
+// Email domain is read at build time from NEXT_PUBLIC_EMAIL_DOMAIN so the
+// whole site can switch to @alyafie.my with a rebuild, without editing code.
+export const EMAIL_DOMAIN =
+  (typeof process !== 'undefined' &&
+    process.env &&
+    process.env.NEXT_PUBLIC_EMAIL_DOMAIN &&
+    process.env.NEXT_PUBLIC_EMAIL_DOMAIN.trim()) ||
+  'northstars.my';
+
+function mailbox(local: string): string {
+  return local + '@' + EMAIL_DOMAIN;
+}
 
 /** Shared inbox for group-level mail and automated reports. */
-export const GROUP_EMAIL = 'group@northstars.my';
+export const GROUP_EMAIL = mailbox('group');
 
 export const EMAILS: Record<BrandKey, BrandEmails> = {
   group: {
     info: GROUP_EMAIL,
     sales: GROUP_EMAIL,
-    contact: 'contact@northstars.my'
+    contact: mailbox('contact')
   },
   travel: {
-    info: 't.info@northstars.my',
-    sales: 't.sales@northstars.my',
-    contact: 't.contact@northstars.my'
+    info: mailbox('t.info'),
+    sales: mailbox('t.sales'),
+    contact: mailbox('t.contact')
   },
   medical: {
-    info: 'm.info@northstars.my',
-    sales: 'm.sales@northstars.my',
-    contact: 'm.contact@northstars.my'
+    info: mailbox('m.info'),
+    sales: mailbox('m.sales'),
+    contact: mailbox('m.contact')
   },
   ecommerce: {
-    info: 'e.info@northstars.my',
-    sales: 'e.sales@northstars.my',
-    contact: 'e.contact@northstars.my'
+    info: mailbox('e.info'),
+    sales: mailbox('e.sales'),
+    contact: mailbox('e.contact')
   },
   ventures: {
-    info: 'v.info@northstars.my',
-    sales: 'v.sales@northstars.my',
-    contact: 'v.contact@northstars.my'
+    info: mailbox('v.info'),
+    sales: mailbox('v.sales'),
+    contact: mailbox('v.contact')
   }
 };
 
@@ -104,7 +115,7 @@ export function emailFor(key: BrandKey, kind: EmailKind): string {
 export const BUSINESSES: Record<BusinessKey, Brand> = {
   travel: {
     key: 'travel',
-    name: 'NorthStar Travel',
+    name: 'Alyafie Travel',
     descriptor: 'السياحة والسفر',
     tagline: 'رحلات فاخرة حول العالم',
     href: '/',
@@ -134,7 +145,7 @@ export const BUSINESSES: Record<BusinessKey, Brand> = {
   },
   ventures: {
     key: 'ventures',
-    name: 'Yusof Ventures',
+    name: 'Alyafie Ventures',
     descriptor: 'الاستثمار والأعمال',
     tagline: 'Yusof Business Partnership',
     href: '/ventures/',
@@ -145,7 +156,7 @@ export const BUSINESSES: Record<BusinessKey, Brand> = {
   }
 };
 
-/** Sibling order – NorthStar Travel is the default business. */
+/** Sibling order – Alyafie Travel is the default business. */
 export const BUSINESS_ORDER: readonly BusinessKey[] = [
   'travel',
   'medical',

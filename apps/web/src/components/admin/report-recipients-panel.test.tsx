@@ -5,9 +5,9 @@ import { ReportRecipientsPanel } from './report-recipients-panel';
 
 const GROUPS = [
   { key: 'group', name: 'Alyafie Group', recipients: ['group@northstars.my'] },
-  { key: 'travel', name: 'NorthStar Travel', recipients: ['travel@northstars.my'] },
+  { key: 'travel', name: 'Alyafie Travel', recipients: ['travel@northstars.my'] },
   { key: 'ecommerce', name: 'Alyafie eCommerce', recipients: ['ecommerce@northstars.my'] },
-  { key: 'ventures', name: 'Yusof Ventures', recipients: ['ventures@northstars.my'] },
+  { key: 'ventures', name: 'Alyafie Ventures', recipients: ['ventures@northstars.my'] },
   { key: 'medical', name: 'Al-Gharamah Medical Tourism', recipients: ['medical@northstars.my'] }
 ];
 
@@ -44,7 +44,7 @@ describe('ReportRecipientsPanel', () => {
     expect(await screen.findByText('Alyafie Group')).toBeInTheDocument();
     expect(screen.getByText('group@northstars.my')).toBeInTheDocument();
 
-    const input = screen.getByLabelText('NorthStar Travel — New email address');
+    const input = screen.getByLabelText('Alyafie Travel — New email address');
     fireEvent.change(input, { target: { value: 'rahman@alyafie.my' } });
     const addButton = within(input.parentElement as HTMLElement).getByRole('button', { name: 'Add' });
     fireEvent.click(addButton);
@@ -65,7 +65,7 @@ describe('ReportRecipientsPanel', () => {
 
   it('rejects an invalid email address', async () => {
     render(<ReportRecipientsPanel lang="en" />);
-    const input = await screen.findByLabelText('NorthStar Travel — New email address');
+    const input = await screen.findByLabelText('Alyafie Travel — New email address');
     fireEvent.change(input, { target: { value: 'not-an-email' } });
     fireEvent.click(within(input.parentElement as HTMLElement).getByRole('button', { name: 'Add' }));
     expect(await screen.findByText('Please enter a valid email address.')).toBeInTheDocument();

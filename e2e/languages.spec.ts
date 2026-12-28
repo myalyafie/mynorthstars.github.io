@@ -5,7 +5,7 @@ test('language switching navigates to the locale routes and persists', async ({ 
 
   await page.locator('header select').selectOption('en');
   await expect(page).toHaveURL(/\/en\/$/);
-  await expect(page.getByRole('link', { name: /NorthStar Travel/ }).first()).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
     'href',
     '/en/'
   );
@@ -13,14 +13,14 @@ test('language switching navigates to the locale routes and persists', async ({ 
 
   await page.locator('header select').selectOption('ms');
   await expect(page).toHaveURL(/\/ms\/$/);
-  await expect(page.getByRole('link', { name: /NorthStar Travel/ }).first()).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
     'href',
     '/ms/'
   );
 
   await page.locator('header select').selectOption('ar');
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('link', { name: /NorthStar Travel/ }).first()).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
     'href',
     '/'
   );

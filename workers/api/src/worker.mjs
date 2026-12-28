@@ -1,4 +1,4 @@
-// Northstar Travel API – Cloudflare Worker (ES module format)
+// Alyafie Travel API – Cloudflare Worker (ES module format)
 // D1-compatible for admin database bindings.
 //
 // Routes:
@@ -93,11 +93,42 @@
 //   ADMIN_SEED_EMAIL       email of the first super_admin (auto-created on init)
 //   WHATSAPP_TOKEN, PHONE_NUMBER_ID, ADMIN_PHONE, WHATSAPP_TEMPLATE
 //   CALLMEBOT_KEY          optional CallMeBot API key
-//   ALLOWED_ORIGIN         CORS origins, comma-separated (default northstars.my + alyafie.my)
+//   ALLOWED_ORIGIN         CORS origins, comma-separated (default alyafie.my + travel.northstars.my)
+//   EMAIL_DOMAIN           business mailbox domain, default northstars.my (switch to alyafie.my)
 
 // ---------- Constants ----------
 
 import { HERITAGE_SEED } from './heritageSeed.mjs';
+import {
+  businessEmailFor,
+  defaultReportRecipient,
+  groupEmailFor,
+  senderFor,
+  REPORT_GROUPS,
+  REPORT_GROUP_KEYS,
+  reportGroupKey,
+  listAll
+} from './shared.mjs';
+import {
+  buildAnalyticsReport,
+  sendAnalyticsReportEmail,
+  sendAnalyticsReports
+} from './analytics-report.mjs';
+import {
+  json,
+  clientIP,
+  validPhotoUrl,
+  ipv4ToInt,
+  ipAllowed,
+  cors,
+  adminTokenFromRequest,
+  adminSessionCookie,
+  allowedOrigins,
+  corsOriginFor,
+  MAX_REQUEST_BYTES,
+  fetchT,
+  readBody
+} from './http.mjs';
 import { SCHEMA_SQL } from './schema.mjs';
 
 // Lazily loaded so the Worker stays a single self-contained script for the
@@ -166,151 +197,6 @@ async function allowedSocialPlatforms(env) {
     .map((item) => item.trim().toLowerCase())
     .filter((item) => SOCIAL_PLATFORMS.includes(item));
   return configured.length ? configured : SOCIAL_PLATFORMS;
-}
-
-// ---------- Email architecture ----------
-// Each business owns its own info/sales/contact mailbox so staff only see mail
-// for the business they belong to. group@ is the parent inbox for shared mail
-// and automated reports. Mirrors @northstars/branding on the website side.
-const EMAIL_DOMAIN = 'northstars.my';
-const BUSINESS_EMAILS = {
-  group: { info: 'group', sales: 'group', contact: 'contact' },
-  travel: { info: 't.info', sales: 't.sales', contact: 't.contact' },
-  medical: { info: 'm.info', sales: 'm.sales', contact: 'm.contact' },
-  ecommerce: { info: 'e.info', sales: 'e.sales', contact: 'e.contact' },
-  ventures: { info: 'v.info', sales: 'v.sales', contact: 'v.contact' }
-};
-const GROUP_EMAIL = BUSINESS_EMAILS.group.info + '@' + EMAIL_DOMAIN;
-
-function businessEmail(business, kind = 'info') {
-  const mailboxes = BUSINESS_EMAILS[business] || BUSINESS_EMAILS.group;
-  return (mailboxes[kind] || mailboxes.info) + '@' + EMAIL_DOMAIN;
-}
-
-const SENDER_NAMES = {
-  group: 'Alyafie Group',
-  travel: 'NorthStar Travel',
-  medical: 'Al-Gharamah Medical Tourism',
-  ecommerce: 'Alyafie eCommerce',
-  ventures: 'Yusof Ventures'
-};
-
-/** From header for a business mailbox, e.g. "NorthStar Travel <t.info@northstars.my>". */
-async function senderFor(env, ORDERS, business = 'group', kind = 'info') {
-  const envOverride = env['EMAIL_FROM_' + business.toUpperCase()];
-  if (envOverride) return envOverride;
-  const kvOverride = await ORDERS.get('config:email_from_' + business);
-  if (kvOverride) return kvOverride;
-  if (business === 'group' && env.EMAIL_FROM) return env.EMAIL_FROM;
-  return SENDER_NAMES[business] + ' <' + businessEmail(business, kind) + '>';
-}
-
-// ---------- Daily analytics report groups ----------
-// Each group receives its own daily report. `group` (Alyafie Group) gets the
-// full group-wide report; every business gets a filtered report that only
-// contains pages and activity that belong to it.
-const REPORT_GROUPS = {
-  group: { name: 'Alyafie Group' },
-  travel: { name: 'NorthStar Travel' },
-  ecommerce: { name: 'Alyafie eCommerce' },
-  ventures: { name: 'Yusof Ventures' },
-  medical: { name: 'Al-Gharamah Medical Tourism' }
-};
-const REPORT_GROUP_KEYS = ['group', 'travel', 'ecommerce', 'ventures', 'medical'];
-
-/** Normalise and validate a report group key (empty string when unknown). */
-function reportGroupKey(value) {
-  const key = String(value || '')
-    .trim()
-    .toLowerCase();
-  return Object.hasOwn(REPORT_GROUPS, key) ? key : '';
-}
-
-// Default recipients, seeded once into report_recipients. Super admins manage
-// the live lists from the admin panel; removing every address stops delivery.
-const DEFAULT_REPORT_RECIPIENTS = {
-  group: 'group@northstars.my',
-  travel: 'travel@northstars.my',
-  ecommerce: 'ecommerce@northstars.my',
-  ventures: 'ventures@northstars.my',
-  medical: 'medical@northstars.my'
-};
-
-// Customer-facing path prefixes owned by each business (locale prefixes are
-// stripped before matching). `group` is never filtered – it is the full report.
-const BUSINESS_PATH_PREFIXES = {
-  travel: [
-    '/',
-    '/destinations',
-    '/offers',
-    '/hotels',
-    '/places',
-    '/blog',
-    '/travel-guide',
-    '/travel-info',
-    '/booking-confirmed',
-    '/booking-terms',
-    '/search',
-    '/customer-profile',
-    '/restaurant'
-  ],
-  ecommerce: ['/ecommerce', '/products'],
-  ventures: ['/ventures'],
-  medical: ['/medical']
-};
-
-/** True when a request path belongs to the given business's section. */
-function pathForBusiness(pathname, business) {
-  if (business === 'group') return true;
-  let p = String(pathname || '/');
-  // Locale prefixes (/en, /ms) are not part of the business section.
-  p = p.replace(/^\/(en|ms)(?=\/|$)/, '') || '/';
-  if (p.length > 1) p = p.replace(/\/+$/, '');
-  const prefixes = BUSINESS_PATH_PREFIXES[business] || [];
-  return prefixes.some((prefix) =>
-    prefix === '/' ? p === '/' : p === prefix || p.startsWith(prefix + '/')
-  );
-}
-
-/** From header for a daily analytics report – the group's own display name. */
-function reportSenderFor(business) {
-  const key = reportGroupKey(business) || 'group';
-  return REPORT_GROUPS[key].name + ' <' + businessEmail(key, 'info') + '>';
-}
-
-/** Recipient list for a daily report group (managed by super admins in D1). */
-async function reportRecipientsFor(env, business) {
-  const key = reportGroupKey(business) || 'group';
-  try {
-    const res = await env.ADMIN_DB.prepare(
-      'SELECT email FROM report_recipients WHERE business = ? ORDER BY id'
-    )
-      .bind(key)
-      .all();
-    const list = (res.results || [])
-      .map((row) =>
-        String(row.email || '')
-          .trim()
-          .toLowerCase()
-      )
-      .filter(Boolean);
-    if (list.length) return list;
-    // No rows: an intentionally emptied list stays empty once the seed ran.
-    const seeded = await env.ADMIN_DB.prepare(
-      "SELECT value FROM admin_kv WHERE key = 'migration:report_recipients_seeded'"
-    ).first();
-    if (seeded) return [];
-  } catch {
-    /* table not migrated yet – fall back to defaults */
-  }
-  // Legacy override: ANALYTICS_REPORT_EMAIL (comma separated) for the group report.
-  if (key === 'group' && env.ANALYTICS_REPORT_EMAIL) {
-    return String(env.ANALYTICS_REPORT_EMAIL)
-      .split(',')
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean);
-  }
-  return [DEFAULT_REPORT_RECIPIENTS[key]];
 }
 
 function roleLevel(role) {
@@ -520,188 +406,6 @@ async function syncStaffChannels(DB, userId, business = 'group', role = 'staff')
 
 const ADMIN_PATH_PREFIX = '/api/admin/';
 
-// ---------- Helpers ----------
-
-// Baseline headers for every JSON response. Sensitive endpoints opt into
-// caching explicitly (public catalogue) with a matching Cache-Control header.
-const JSON_BASE_HEADERS = {
-  'Content-Type': 'application/json',
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
-  'Cache-Control': 'no-store'
-};
-
-function json(data, status, headers) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: Object.assign({}, JSON_BASE_HEADERS, headers)
-  });
-}
-
-function clientIP(request) {
-  const cf = request.headers.get('cf-connecting-ip');
-  if (cf) return cf.trim();
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    // The last hop is the one appended by the closest proxy; earlier entries
-    // are client-controlled and must not be trusted for rate limiting.
-    const parts = forwarded
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean);
-    if (parts.length) return parts[parts.length - 1];
-  }
-  return 'unknown';
-}
-
-/** Profile photo URLs must be plain https links (never javascript:/data:). */
-function validPhotoUrl(value) {
-  try {
-    return new URL(String(value)).protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
-
-// ---------- Admin IP allowlist (opt-in) ----------
-// Entries: exact IPv4/IPv6, or IPv4 CIDR (e.g. 203.0.113.0/24). Empty = allow all.
-
-function ipv4ToInt(ip) {
-  const parts = String(ip).split('.');
-  if (parts.length !== 4) return null;
-  const nums = parts.map((p) => parseInt(p, 10));
-  if (nums.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
-  return ((nums[0] << 24) >>> 0) + (nums[1] << 16) + (nums[2] << 8) + nums[3];
-}
-
-function ipMatchesEntry(ip, entry) {
-  const e = String(entry).trim();
-  if (!e) return false;
-  if (e === ip) return true;
-  if (!e.includes('/')) return false;
-  const [range, bitsRaw] = e.split('/');
-  const bits = parseInt(bitsRaw, 10);
-  if (!range || !Number.isInteger(bits) || bits < 0 || bits > 32) return false;
-  const ipInt = ipv4ToInt(ip);
-  const rangeInt = ipv4ToInt(range);
-  if (ipInt === null || rangeInt === null) return false;
-  const mask = bits === 0 ? 0 : (~0 << (32 - bits)) >>> 0;
-  return (ipInt & mask) === (rangeInt & mask);
-}
-
-function ipAllowed(ip, listRaw) {
-  const entries = String(listRaw || '')
-    .split(/[\s,]+/)
-    .filter(Boolean);
-  if (!entries.length) return true;
-  return entries.some((e) => ipMatchesEntry(ip, e));
-}
-
-function cors(allowedOrigin) {
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, DELETE, PUT',
-    'Access-Control-Allow-Headers': 'Content-Type, Stripe-Signature, Authorization',
-    // Admin/customer sessions ride on HttpOnly cookies, so the allowlisted
-    // origin must be allowed to send credentials.
-    'Access-Control-Allow-Credentials': 'true',
-    // The allowed origin is echoed from the request, so shared caches must
-    // key on Origin to avoid serving one origin's CORS headers to another.
-    Vary: 'Origin'
-  };
-}
-
-// ---------- Admin session cookie ----------
-
-const ADMIN_SESSION_COOKIE = 'ns_admin_session';
-
-function readCookie(request, name) {
-  const header = request.headers.get('cookie') || '';
-  for (const part of String(header).split(';')) {
-    const eq = part.indexOf('=');
-    if (eq > 0 && part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
-  }
-  return '';
-}
-
-/**
- * Admin session token: the HttpOnly cookie is the primary transport (never
- * readable by page scripts). A Bearer header is still accepted for API
- * clients and tests.
- */
-function adminTokenFromRequest(request) {
-  const auth = request.headers.get('authorization') || '';
-  const bearer = auth.replace(/^Bearer\s/i, '').trim();
-  if (bearer) return bearer;
-  return readCookie(request, ADMIN_SESSION_COOKIE);
-}
-
-function adminSessionCookie(token, maxAgeSeconds) {
-  return (
-    ADMIN_SESSION_COOKIE +
-    '=' +
-    token +
-    '; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=' +
-    maxAgeSeconds
-  );
-}
-
-/** Browser origins allowed to call the API (comma-separated env, with defaults). */
-function allowedOrigins(env) {
-  const raw =
-    typeof env.ALLOWED_ORIGIN !== 'undefined' && env.ALLOWED_ORIGIN
-      ? env.ALLOWED_ORIGIN
-      : 'https://alyafie.my,https://www.alyafie.my,https://medical.alyafie.my,https://ventures.alyafie.my,https://venture.alyafie.my,https://ecommerce.alyafie.my,https://northstars.my,https://travel.northstars.my';
-  return String(raw)
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-}
-
-/** Echo the request Origin when it is allowlisted; otherwise the primary origin. */
-function corsOriginFor(request, origins) {
-  const origin = request.headers.get('origin') || '';
-  return origins.includes(origin) ? origin : origins[0] || 'https://alyafie.my';
-}
-
-// Hard cap for JSON/form request bodies (1 MiB). Multipart uploads use their
-// own per-route size limits.
-const MAX_REQUEST_BYTES = 1024 * 1024;
-
-/**
- * fetch() with a hard timeout so a hung upstream (Stripe, Resend, Turnstile,
- * GraphQL…) cannot pin a Worker invocation until the platform kills it.
- */
-function fetchT(url, init = {}, timeoutMs = 10000) {
-  const signal =
-    typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
-      ? AbortSignal.timeout(timeoutMs)
-      : undefined;
-  return fetch(url, signal ? Object.assign({}, init, { signal }) : init);
-}
-
-async function readBody(request) {
-  const ct = request.headers.get('content-type') || '';
-  try {
-    if (ct.includes('application/json')) {
-      const raw = await request.text();
-      if (raw.length > MAX_REQUEST_BYTES) return {};
-      return raw ? JSON.parse(raw) : {};
-    }
-    if (ct.includes('form-urlencoded')) {
-      const raw = await request.text();
-      if (raw.length > MAX_REQUEST_BYTES) return {};
-      const form = new URLSearchParams(raw);
-      const obj = {};
-      for (const [k, v] of form) obj[k] = v;
-      return obj;
-    }
-  } catch {
-    /* malformed or empty body – treat as empty so routes answer 400, not 500 */
-  }
-  return {};
-}
-
 // ---------- Rate limiting (per IP, per endpoint) ----------
 
 const RATE_LIMITS = {
@@ -855,7 +559,7 @@ async function ensureSchema(env) {
     if (!seeded) {
       for (const business of REPORT_GROUP_KEYS) {
         await DB.prepare('INSERT OR IGNORE INTO report_recipients (business, email) VALUES (?, ?)')
-          .bind(business, DEFAULT_REPORT_RECIPIENTS[business])
+          .bind(business, defaultReportRecipient(env, business))
           .run();
       }
       await DB.prepare(
@@ -1620,7 +1324,7 @@ function otpEmailHtml(otp) {
 
 async function sendOtpEmail(env, email, otp, purpose = 'login') {
   const apiKey = env.RESEND_KEY || '';
-  const from = env.EMAIL_FROM || 'Alyafie Group <' + GROUP_EMAIL + '>';
+  const from = env.EMAIL_FROM || 'Alyafie Group <' + groupEmailFor(env) + '>';
   if (!apiKey) return { sent: false, reason: 'email_not_configured' };
   const subject =
     purpose === 'login'
@@ -2263,22 +1967,6 @@ async function buildAnalyticsOverview(env, days) {
   };
 }
 
-/**
- * KV list() returns at most 1000 keys per call – page through the cursor so
- * admin lists never silently truncate as data grows.
- */
-async function listAll(kv, prefix) {
-  const keys = [];
-  let cursor;
-  for (;;) {
-    const page = await kv.list(cursor ? { prefix, cursor } : { prefix });
-    keys.push(...page.keys);
-    if (page.list_complete || !page.cursor) break;
-    cursor = page.cursor;
-  }
-  return { keys };
-}
-
 function publicOrder(raw, corsHeaders) {
   const r = JSON.parse(raw);
   const status = r.status || 'paid';
@@ -2667,7 +2355,7 @@ async function sendStoreOrderConfirmation(env, ORDERS, order, items) {
       business: 'ecommerce',
       kind: 'sales',
       channel: 'resend',
-      replyTo: businessEmail('ecommerce', 'sales')
+      replyTo: businessEmailFor(env, 'ecommerce', 'sales')
     }
   );
 }
@@ -2702,7 +2390,7 @@ async function sendShipmentEmail(env, ORDERS, order, shipment) {
       business: 'ecommerce',
       kind: 'sales',
       channel: 'resend',
-      replyTo: businessEmail('ecommerce', 'sales')
+      replyTo: businessEmailFor(env, 'ecommerce', 'sales')
     }
   );
 }
@@ -2733,7 +2421,7 @@ async function sendDeliveredEmail(env, ORDERS, order) {
       business: 'ecommerce',
       kind: 'sales',
       channel: 'resend',
-      replyTo: businessEmail('ecommerce', 'sales')
+      replyTo: businessEmailFor(env, 'ecommerce', 'sales')
     }
   );
 }
@@ -2776,7 +2464,7 @@ async function findValidDiscount(DB, code, subtotalCents) {
 /** Operational alert to the responsible sales inbox (never throws). */
 async function opsAlert(env, ORDERS, subject, text, business = 'ecommerce') {
   try {
-    await sendEmail(env, ORDERS, '⚠ ' + subject, text, [businessEmail(business, 'sales')], {
+    await sendEmail(env, ORDERS, '⚠ ' + subject, text, [businessEmailFor(env, business, 'sales')], {
       business,
       kind: 'sales'
     });
@@ -3093,6 +2781,9 @@ async function stripeKeyForBusiness(env, ORDERS, business = 'travel') {
   const thread = business === 'ecommerce' ? 'ecommerce' : 'travel';
   const specific = await ORDERS.get('config:stripe_key_' + thread);
   if (specific) return specific;
+  // A dedicated Alyafie Group account can serve every business at once.
+  const groupKey = await ORDERS.get('config:stripe_key_group');
+  if (groupKey) return groupKey;
   return await configValue(env, ORDERS, 'STRIPE_KEY', 'config:stripe_key');
 }
 
@@ -3110,7 +2801,7 @@ async function sendEmail(env, ORDERS, subject, text, recipients, options = {}) {
   const safeSubject = String(subject == null ? '' : subject)
     .replace(/[\r\n]+/g, ' ')
     .slice(0, 250);
-  const toRaw = recipients || GROUP_EMAIL;
+  const toRaw = recipients || groupEmailFor(env);
   const to = (Array.isArray(toRaw) ? toRaw : [toRaw])
     .flatMap((s) => String(s).split(','))
     .map((s) => s.trim())
@@ -3168,7 +2859,7 @@ async function sendLeadAcknowledgement(env, ORDERS, record, business = 'travel')
   }
   const key = 'ack:' + email + ':' + malaysiaDate();
   if (await ORDERS.get(key)) return { sent: false, reason: 'already_sent' };
-  const replyTo = businessEmail(business, 'sales');
+  const replyTo = businessEmailFor(env, business, 'sales');
   const name = String(record.name || '').trim();
   const text = [
     'مرحبًا ' + (name || 'بكم') + '،',
@@ -3388,7 +3079,7 @@ async function runDailyReport(env, ORDERS) {
   results.push(Object.assign({ channel: 'meta' }, await sendWhatsApp(env, ORDERS, text)));
   results.push(await sendCallMeBot(env, ORDERS, text));
   results.push(
-    await sendEmail(env, ORDERS, 'تقرير مجموعة اليافعي اليومي – ' + day, text, GROUP_EMAIL)
+    await sendEmail(env, ORDERS, 'تقرير مجموعة اليافعي اليومي – ' + day, text, groupEmailFor(env))
   );
   report.channels = results;
   report.sent = results.some((r) => r.sent);
@@ -3399,885 +3090,6 @@ async function runDailyReport(env, ORDERS) {
   await ORDERS.put('report:' + day, JSON.stringify(report));
   return report;
 }
-
-/* ---------- Daily analytics email report ---------- */
-
-// Zone id is public (not a secret); it can be overridden with CF_ZONE_ID.
-const ANALYTICS_DEFAULT_ZONE = 'c590dec8a10975f4d9741dcd6fdedeb5';
-const ANALYTICS_DEFAULT_ACCOUNT = '8b68b0bca686504f41c713b6a7f5fed0';
-
-function escapeHtml(value) {
-  return String(value == null ? '' : value).replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
-  );
-}
-
-function pctChange(current, previous) {
-  if (!previous) return current ? 100 : 0;
-  return Math.round(((current - previous) / previous) * 1000) / 10;
-}
-
-function fmt(n) {
-  return Number(n || 0).toLocaleString('en-US');
-}
-
-async function analyticsGraphql(env, query, variables) {
-  const token = env.CF_ANALYTICS_TOKEN;
-  if (!token) throw new Error('analytics_not_configured');
-  const res = await fetchT('https://api.cloudflare.com/client/v4/graphql', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query, variables })
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || (data.errors && data.errors.length)) {
-    throw new Error('graphql_error: ' + JSON.stringify(data.errors || []).slice(0, 200));
-  }
-  return data.data;
-}
-
-function sumHttpGroups(groups) {
-  let requests = 0;
-  let pageViews = 0;
-  for (const group of groups || []) {
-    requests += (group.sum && group.sum.requests) || 0;
-    pageViews += (group.sum && group.sum.pageViews) || 0;
-  }
-  return { requests, pageViews };
-}
-
-/**
- * Collect the raw numbers from the GraphQL Analytics API (3 small queries),
- * compute the insights, and render the email. Never sends by itself.
- */
-async function buildAnalyticsReport(env, business = 'group') {
-  const groupKey = reportGroupKey(business) || 'group';
-  const groupName = REPORT_GROUPS[groupKey].name;
-  const zone = env.CF_ZONE_ID || ANALYTICS_DEFAULT_ZONE;
-  const account = env.CF_ACCOUNT_ID || ANALYTICS_DEFAULT_ACCOUNT;
-  const now = Date.now();
-  const iso = (ms) => new Date(ms).toISOString();
-  const lastFrom = iso(now - 24 * 3600e3);
-  const lastTo = iso(now);
-  const prevFrom = iso(now - 48 * 3600e3);
-  const prevTo = iso(now - 24 * 3600e3);
-  const weekFromDate = new Date(now - 7 * 86400e3).toISOString().slice(0, 10);
-  const todayDate = new Date(now).toISOString().slice(0, 10);
-
-  // 1) Traffic totals for last 24h, prior 24h and the 7-day baseline.
-  //    The free plan caps 1hGroups at a 3-day range, so the baseline uses
-  //    daily groups with date filters.
-  const traffic = await analyticsGraphql(
-    env,
-    `query Traffic($zone: String!, $lastFrom: Time!, $lastTo: Time!, $prevFrom: Time!, $prevTo: Time!, $weekFromDate: Date!, $todayDate: Date!) {
-      viewer { zones(filter: { zoneTag: $zone }) {
-        last: httpRequests1hGroups(limit: 200, filter: { datetime_geq: $lastFrom, datetime_lt: $lastTo }) { sum { requests pageViews } }
-        prev: httpRequests1hGroups(limit: 200, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }) { sum { requests pageViews } }
-        week: httpRequests1dGroups(limit: 10, filter: { date_geq: $weekFromDate, date_lt: $todayDate }) { sum { requests pageViews } }
-      } }
-    }`,
-    { zone, lastFrom, lastTo, prevFrom, prevTo, weekFromDate, todayDate }
-  );
-  const zoneData = traffic.viewer.zones[0] || {};
-  const last = sumHttpGroups(zoneData.last);
-  const prev = sumHttpGroups(zoneData.prev);
-  const week = sumHttpGroups(zoneData.week);
-  const weekDailyAvg = Math.round(week.pageViews / 7);
-
-  // 2) Breakdowns for the last 24h (top pages / countries). Referrers are
-  //    plan-locked on the free plan, so they are queried separately and
-  //    simply start working if the plan ever allows them.
-  let allPages = [];
-  let allPrevPages = [];
-  let topReferrers = [];
-  let topCountries = [];
-  try {
-    const breakdowns = await analyticsGraphql(
-      env,
-      `query Breakdowns($zone: String!, $from: Time!, $to: Time!, $prevFrom: Time!, $prevTo: Time!) {
-        viewer { zones(filter: { zoneTag: $zone }) {
-          topPages: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
-          prevPages: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }, orderBy: [count_DESC]) { count dimensions { clientRequestPath } }
-      topCountries: httpRequestsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientCountryName } }
-        } }
-      }`,
-      { zone, from: lastFrom, to: lastTo, prevFrom, prevTo }
-    );
-    const z = breakdowns.viewer.zones[0] || {};
-    allPages = (z.topPages || [])
-      .map((g) => ({
-        label: g.dimensions.clientRequestPath || '/',
-        count: g.count
-      }))
-      // Only customer-facing pages: hide RSC prefetch files, the rum beacon,
-      // admin/api routes, static assets and crawler files.
-      .filter((p) => {
-        const label = p.label;
-        if (
-          label.startsWith('/__next') ||
-          label.startsWith('/_next/') ||
-          label.startsWith('/cdn-cgi/')
-        ) {
-          return false;
-        }
-        if (label.startsWith('/admin/') || label.startsWith('/api/')) return false;
-        if (['/robots.txt', '/sitemap.xml', '/favicon.ico'].includes(label)) return false;
-        return !/\.(js|css|png|jpe?g|gif|svg|ico|woff2?|ttf|map|txt|xml|json)$/i.test(label);
-      });
-    allPrevPages = (z.prevPages || []).map((g) => ({
-      label: g.dimensions.clientRequestPath || '/',
-      count: g.count
-    }));
-    topCountries = (z.topCountries || []).map((g) => ({
-      label: g.dimensions.clientCountryName || '??',
-      count: g.count
-    }));
-  } catch {
-    /* breakdowns are optional – the email still goes out */
-  }
-
-  // Business scope: the group report covers the whole site; every business
-  // report only keeps the pages that belong to that business's section.
-  const scopedPages = (list) =>
-    groupKey === 'group' ? list : list.filter((p) => pathForBusiness(p.label, groupKey));
-  const scopedNow = scopedPages(allPages);
-  const scopedPrev = scopedPages(allPrevPages);
-  const topPages = scopedNow.slice(0, 10);
-  const prevPages = scopedPrev;
-  const bizRequests = scopedNow.reduce((sum, p) => sum + p.count, 0);
-  const bizPrevRequests = scopedPrev.reduce((sum, p) => sum + p.count, 0);
-  const bizPageCount = scopedNow.length;
-
-  try {
-    const referrers = await analyticsGraphql(
-      env,
-      `query Referrers($zone: String!, $from: Time!, $to: Time!) {
-        viewer { zones(filter: { zoneTag: $zone }) {
-          topReferrers: httpRequestsAdaptiveGroups(limit: 10, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { clientRefererHost } }
-        } }
-      }`,
-      { zone, from: lastFrom, to: lastTo }
-    );
-    topReferrers = ((referrers.viewer.zones[0] || {}).topReferrers || [])
-      .map((g) => ({ label: g.dimensions.clientRefererHost || '(direct)', count: g.count }))
-      .filter((r) => r.label !== '(direct)' || r.count > 0);
-  } catch {
-    /* referrer data is not available on every plan */
-  }
-
-  // Business activity in the last 24h (D1 + KV) – ties traffic to outcomes.
-  const activity = { messages: 0, calls: 0, leads: 0, orders: 0 };
-  const businessLeads = {};
-  try {
-    const row = await env.ADMIN_DB.prepare(
-      `SELECT
-         (SELECT COUNT(*) FROM staff_messages WHERE created_at >= datetime('now', '-1 day')) AS messages,
-         (SELECT COUNT(*) FROM staff_calls WHERE created_at >= datetime('now', '-1 day')) AS calls`
-    ).first();
-    if (row) {
-      activity.messages = row.messages || 0;
-      activity.calls = row.calls || 0;
-    }
-  } catch {
-    /* D1 optional */
-  }
-  try {
-    const cutoff = now - 24 * 3600e3;
-    for (const [prefix, field] of [
-      ['lead:', 'leads'],
-      ['order:', 'orders']
-    ]) {
-      const entries = await listAll(env.ORDERS, prefix);
-      for (const key of entries.keys) {
-        const raw = await env.ORDERS.get(key.name);
-        if (!raw) continue;
-        try {
-          const record = JSON.parse(raw);
-          if (new Date(record.at || 0).getTime() >= cutoff) {
-            activity[field] += 1;
-            if (field === 'leads') {
-              const leadBiz = reportGroupKey(record.business || 'travel');
-              if (leadBiz) {
-                businessLeads[leadBiz] = (businessLeads[leadBiz] || 0) + 1;
-              }
-            }
-          }
-        } catch {
-          /* skip malformed record */
-        }
-      }
-    }
-  } catch {
-    /* KV optional */
-  }
-
-  // 3) Web Analytics RUM (account-scoped) – real browser sessions, not bots.
-  const rum = {
-    loads: 0,
-    visits: 0,
-    prevLoads: 0,
-    countries: [],
-    lcp: null,
-    fcp: null,
-    cls: null,
-    ttfb: null,
-    inp: null
-  };
-  try {
-    const rumData = await analyticsGraphql(
-      env,
-      `query Rum($account: String!, $from: Time!, $to: Time!, $prevFrom: Time!, $prevTo: Time!) {
-        viewer { accounts(filter: { accountTag: $account }) {
-          last: rumPageloadEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $from, datetime_lt: $to }) { count sum { visits } }
-          prev: rumPageloadEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $prevFrom, datetime_lt: $prevTo }) { count }
-          byCountry: rumPageloadEventsAdaptiveGroups(limit: 10, filter: { datetime_geq: $from, datetime_lt: $to }, orderBy: [count_DESC]) { count dimensions { countryName } }
-        } }
-      }`,
-      { account, from: lastFrom, to: lastTo, prevFrom, prevTo }
-    );
-    const rumAccount = rumData.viewer.accounts[0] || {};
-    rum.loads = (rumAccount.last && rumAccount.last[0] && rumAccount.last[0].count) || 0;
-    rum.visits =
-      (rumAccount.last &&
-        rumAccount.last[0] &&
-        rumAccount.last[0].sum &&
-        rumAccount.last[0].sum.visits) ||
-      0;
-    rum.prevLoads = (rumAccount.prev && rumAccount.prev[0] && rumAccount.prev[0].count) || 0;
-    rum.countries = (rumAccount.byCountry || []).map((g) => ({
-      label: g.dimensions.countryName || '??',
-      count: g.count
-    }));
-
-    // Best-effort Core Web Vitals – field names vary by API version.
-    const cwv = await analyticsGraphql(
-      env,
-      `query Vitals($account: String!, $from: Time!, $to: Time!) {
-        viewer { accounts(filter: { accountTag: $account }) {
-          rumWebVitalsEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $from, datetime_lt: $to }) {
-            count
-            quantiles { lcpP50 fcpP50 clsP50 ttfbP50 inpP50 }
-          }
-        } }
-      }`,
-      { account, from: lastFrom, to: lastTo }
-    ).catch(() => null);
-    const vitalsRows = cwv
-      ? (cwv.viewer.accounts[0] || {}).rumWebVitalsEventsAdaptiveGroups || []
-      : [];
-    const q = vitalsRows[0] && vitalsRows[0].quantiles;
-    if (q) {
-      rum.lcp = q.lcpP50;
-      rum.fcp = q.fcpP50;
-      rum.cls = q.clsP50;
-      rum.ttfb = q.ttfbP50;
-      rum.inp = q.inpP50;
-    }
-  } catch {
-    /* RUM dataset unavailable – skip */
-  }
-
-  // ---- Insights ----
-  const viewChange = pctChange(last.pageViews, prev.pageViews);
-  const reqChange = pctChange(last.requests, prev.requests);
-  const vsWeek = pctChange(last.pageViews, weekDailyAvg);
-  const rumChange = pctChange(rum.loads, rum.prevLoads);
-  const prevPageCounts = new Map(prevPages.map((p) => [p.label, p.count]));
-  const topGrowing = topPages
-    .map((p) => ({
-      label: p.label,
-      growth: p.count - (prevPageCounts.get(p.label) || 0),
-      count: p.count
-    }))
-    .sort((a, b) => b.growth - a.growth)[0];
-  const businessPages = topPages.filter((p) => /^\/(ecommerce|ventures|group)\//.test(p.label));
-  const topPageTotal = topPages.reduce((sum, p) => sum + p.count, 0) || 1;
-  const businessShare = businessPages.reduce((sum, p) => sum + p.count, 0) / topPageTotal;
-
-  const callouts = [];
-  if (rum.prevLoads) {
-    if (rumChange <= -20) {
-      callouts.push(
-        '📉 Real browser loads down ' +
-          Math.abs(rumChange) +
-          '% (' +
-          fmt(rum.loads) +
-          ' vs ' +
-          fmt(rum.prevLoads) +
-          ').'
-      );
-    } else if (rumChange >= 20) {
-      callouts.push(
-        '📈 Real browser loads up ' +
-          rumChange +
-          '% (' +
-          fmt(rum.loads) +
-          ' vs ' +
-          fmt(rum.prevLoads) +
-          ').'
-      );
-    }
-  }
-  if (topGrowing && topGrowing.growth > 0) {
-    callouts.push(
-      '⭐ Fastest-growing page: ' +
-        topGrowing.label +
-        ' (+' +
-        fmt(topGrowing.growth) +
-        ' requests).'
-    );
-  }
-  if (businessPages.length && businessShare >= 0.25) {
-    const topBusiness = [...businessPages].sort((a, b) => b.count - a.count)[0];
-    callouts.push(
-      '🎯 Suggested focus: ' +
-        topBusiness.label +
-        ' drives ' +
-        Math.round(businessShare * 100) +
-        '% of top-page traffic – review its content and offers.'
-    );
-  }
-  if (Math.abs(viewChange) >= 20) {
-    callouts.push(
-      (viewChange > 0 ? '📈 Edge traffic up ' : '📉 Edge traffic down ') +
-        Math.abs(viewChange) +
-        '% vs the previous 24h (bots/scanners included).'
-    );
-  }
-  if (rum.lcp && rum.lcp > 2500) {
-    callouts.push('🐢 Slow LCP: median ' + Math.round(rum.lcp) + 'ms (target < 2500ms).');
-  }
-  if (rum.ttfb && rum.ttfb > 800) {
-    callouts.push('🐢 Slow TTFB: median ' + Math.round(rum.ttfb) + 'ms (target < 800ms).');
-  }
-  if (!callouts.length) {
-    callouts.push('✅ No major changes – performance is in the normal range.');
-  }
-
-  const vitalsBits = [];
-  if (rum.lcp) vitalsBits.push('LCP ' + Math.round(rum.lcp) + 'ms');
-  if (rum.ttfb) vitalsBits.push('TTFB ' + Math.round(rum.ttfb) + 'ms');
-  if (rum.cls != null) vitalsBits.push('CLS ' + rum.cls);
-  const vitalsLabel = vitalsBits.length ? vitalsBits.join(' · ') : 'not available';
-  const countryList = rum.countries.length
-    ? { label: 'Top countries (RUM visitors)', items: rum.countries }
-    : { label: 'Top countries (Edge requests)', items: topCountries };
-
-  const NL = String.fromCharCode(10);
-  const subject = groupName + ' analytics report – ' + new Date(now).toISOString().slice(0, 10);
-  const text = [
-    subject,
-    'REAL VISITORS (RUM) – last 24h',
-    'Page loads: ' +
-      fmt(rum.loads) +
-      (rum.prevLoads ? ' (' + (rumChange > 0 ? '+' : '') + rumChange + '% vs previous 24h)' : ''),
-    'Visits: ' + fmt(rum.visits),
-    '',
-    'EDGE / BOT TRAFFIC (secondary)',
-    'Page views: ' +
-      fmt(last.pageViews) +
-      ' (' +
-      (viewChange > 0 ? '+' : '') +
-      viewChange +
-      '%) · 7-day daily avg: ' +
-      fmt(weekDailyAvg) +
-      ' (' +
-      (vsWeek > 0 ? '+' : '') +
-      vsWeek +
-      '%)',
-    'Requests: ' + fmt(last.requests) + ' (' + (reqChange > 0 ? '+' : '') + reqChange + '%)',
-    '',
-    'Callouts:',
-    ...callouts.map((c) => '- ' + c),
-    '',
-    'Top pages (customer-facing):',
-    ...(topPages.length
-      ? topPages.map((p) => '- ' + p.label + ': ' + fmt(p.count))
-      : ['- not available']),
-    countryList.label + ':',
-    ...(countryList.items.length
-      ? countryList.items.map((c) => '- ' + c.label + ': ' + fmt(c.count))
-      : ['- not available']),
-    'Top referrers:',
-    ...(topReferrers.length
-      ? topReferrers.slice(0, 5).map((r) => '- ' + r.label + ': ' + fmt(r.count))
-      : ['- not available']),
-    'Web vitals: ' + vitalsLabel,
-    '',
-    'Business activity (24h): ' +
-      activity.messages +
-      ' staff messages · ' +
-      activity.calls +
-      ' calls · ' +
-      activity.leads +
-      ' new inquiries · ' +
-      activity.orders +
-      ' paid orders',
-    '',
-    'Admin panel: https://alyafie.my/admin/'
-  ].join(NL);
-
-  // ---- Email building blocks (tables + inline styles for email clients) ----
-  const sectionTitle = (titleText) =>
-    '<h3 style="margin:24px 0 10px;font-size:14px;font-weight:800;color:#232f78;border-bottom:2px solid #f3ecd9;padding-bottom:5px;">' +
-    escapeHtml(titleText) +
-    '</h3>';
-
-  const kpiCard = (label, value, deltaText) => {
-    const text = String(deltaText == null ? '' : deltaText);
-    const positive = text.startsWith('+');
-    const negative = text.startsWith('-');
-    const dColor = positive ? '#12805c' : negative ? '#c0392b' : '#54646e';
-    const arrow = positive ? '▲' : negative ? '▼' : '';
-    return (
-      '<td style="padding:0 6px;vertical-align:top;" width="25%">' +
-      '<div style="background:#fff;border:1px solid #e2e8f2;border-radius:14px;padding:14px 16px;">' +
-      '<div style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#64748b;">' +
-      escapeHtml(label) +
-      '</div>' +
-      '<div style="margin-top:8px;font-size:22px;font-weight:800;color:#132420;line-height:1;" dir="ltr">' +
-      escapeHtml(value) +
-      '</div>' +
-      '<div style="margin-top:7px;font-size:10.5px;font-weight:700;color:' +
-      dColor +
-      ';">' +
-      (arrow ? arrow + ' ' : '') +
-      escapeHtml(text.replace(/^[+-]/, '')) +
-      '</div>' +
-      '</div></td>'
-    );
-  };
-
-  const calloutBox = (calloutText) => {
-    return (
-      '<div style="margin:10px 0;padding:10px 16px;border-left:4px solid #2b3990;background:#eef6ff;border-radius:8px;color:#1b2560;font-size:13px;line-height:1.7;">' +
-      escapeHtml(calloutText) +
-      '</div>'
-    );
-  };
-
-  const flagEmoji = (code) =>
-    /^[A-Z]{2}$/.test(code)
-      ? String.fromCodePoint(...[...code].map((ch) => 127397 + ch.charCodeAt(0)))
-      : '🌍';
-
-  // ---- Per-business report (NorthStar Travel, eCommerce, Ventures, Medical) ----
-  // Only that business's pages and activity are shared – no group-wide
-  // traffic, staff activity, countries, referrers or RUM numbers.
-  if (groupKey !== 'group') {
-    const dateLabel = new Date(now).toISOString().slice(0, 10);
-    const bizSubject = groupName + ' analytics report – ' + dateLabel;
-    const bizChange = pctChange(bizRequests, bizPrevRequests);
-    const bizPrevCounts = new Map(prevPages.map((p) => [p.label, p.count]));
-    const bizTopGrowing = topPages
-      .map((p) => ({
-        label: p.label,
-        growth: p.count - (bizPrevCounts.get(p.label) || 0),
-        count: p.count
-      }))
-      .sort((a, b) => b.growth - a.growth)[0];
-    let bizOrders = 0;
-    try {
-      const row = await env.ADMIN_DB.prepare(
-        "SELECT COUNT(*) AS c FROM orders WHERE business = ? AND payment_status = 'paid' AND created_at >= datetime('now', '-1 day')"
-      )
-        .bind(groupKey)
-        .first();
-      bizOrders = Number((row && row.c) || 0);
-    } catch {
-      /* orders optional */
-    }
-    const bizLeads = businessLeads[groupKey] || 0;
-    const siteRequests = allPages.reduce((sum, p) => sum + p.count, 0);
-
-    const bizCallouts = [];
-    if (bizPrevRequests > 0 && Math.abs(bizChange) >= 20) {
-      bizCallouts.push(
-        (bizChange > 0 ? '📈 Page traffic up ' : '📉 Page traffic down ') +
-          Math.abs(bizChange) +
-          '% vs the previous 24h.'
-      );
-    }
-    if (bizTopGrowing && bizTopGrowing.growth > 0) {
-      bizCallouts.push(
-        '⭐ Fastest-growing page: ' +
-          bizTopGrowing.label +
-          ' (+' +
-          fmt(bizTopGrowing.growth) +
-          ' requests).'
-      );
-    }
-    if (siteRequests > 0) {
-      bizCallouts.push(
-        '🎯 ' +
-          groupName +
-          ' pages get ' +
-          Math.round((bizRequests / siteRequests) * 100) +
-          '% of site page requests.'
-      );
-    }
-    if (!bizCallouts.length) {
-      bizCallouts.push('✅ No major changes – performance is in the normal range.');
-    }
-
-    const bizText = [
-      bizSubject,
-      groupName + ' – website activity for the last 24 hours',
-      '',
-      'Page requests (24h): ' +
-        fmt(bizRequests) +
-        ' (' +
-        (bizChange > 0 ? '+' : '') +
-        bizChange +
-        '% vs previous 24h)',
-      'Pages with traffic: ' + fmt(bizPageCount),
-      'New inquiries: ' + fmt(bizLeads),
-      'Paid orders: ' + fmt(bizOrders),
-      '',
-      'Highlights:',
-      ...bizCallouts.map((c) => '- ' + c),
-      '',
-      'Top pages:',
-      ...(topPages.length
-        ? topPages.map((p) => '- ' + p.label + ': ' + fmt(p.count))
-        : ['- not available']),
-      '',
-      'Admin panel: https://alyafie.my/admin/'
-    ].join(NL);
-
-    const bizMaxPage = Math.max(...topPages.map((p) => p.count), 1);
-    const bizPageRows = topPages.length
-      ? topPages
-          .map(
-            (p) =>
-              '<tr style="height:16px;">' +
-              '<td style="padding:3px 0;font-size:12px;color:#334155;" dir="ltr" width="55%">' +
-              escapeHtml(p.label) +
-              '</td>' +
-              '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
-              fmt(p.count) +
-              '</td>' +
-              '<td style="padding:3px 0;">' +
-              '<div style="height:7px;border-radius:4px;background:#e2e8f0;">' +
-              '<div style="height:7px;border-radius:4px;background:#2b3990;width:' +
-              Math.max(4, Math.round((p.count / bizMaxPage) * 100)) +
-              '%;"></div></div></td>' +
-              '</tr>'
-          )
-          .join('')
-      : '<tr><td style="font-size:13px;color:#54646e;">not available</td></tr>';
-
-    const bizHtml =
-      '<div dir="ltr" style="font-family:Segoe UI,Tahoma,Arial,sans-serif;max-width:640px;margin:0 auto;background:#f3f4f8;">' +
-      '<div style="max-width:640px;margin:0 auto;border-radius:16px;border:1px solid #e2e8f2;overflow:hidden;background:#ffffff;">' +
-      '<div style="background:#0f172a;padding:24px 28px;color:#ffffff;">' +
-      '<div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#ffffff;">' +
-      escapeHtml(groupName) +
-      '</div>' +
-      '<div style="margin-top:4px;font-size:12px;font-weight:700;color:#f2c14e;">' +
-      escapeHtml(bizSubject) +
-      '</div>' +
-      '<div style="margin-top:6px;font-size:11px;color:#94a3b8;">' +
-      new Date(now).toLocaleDateString(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric'
-      }) +
-      '</div></div>' +
-      '<div style="padding:24px 28px;">' +
-      '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
-      kpiCard(
-        'Page requests (24h)',
-        fmt(bizRequests),
-        (bizChange > 0 ? '+' : '') + bizChange + '% vs prior 24h'
-      ) +
-      kpiCard('Pages with traffic', fmt(bizPageCount), '') +
-      kpiCard('New inquiries', fmt(bizLeads), '') +
-      kpiCard('Paid orders', fmt(bizOrders), '') +
-      '</tr></table>' +
-      sectionTitle('Highlights') +
-      bizCallouts.map(calloutBox).join('') +
-      sectionTitle('Top pages') +
-      '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
-      bizPageRows +
-      '</table>' +
-      '<p style="margin-top:20px;font-size:12px;color:#64748b;text-align:center;">' +
-      '<a href="https://alyafie.my/admin/" style="color:#146a8e;font-weight:700;">Admin panel</a>' +
-      '</p>' +
-      '</div></div>';
-
-    return {
-      subject: bizSubject,
-      text: bizText,
-      html: bizHtml,
-      insights: {
-        business: groupKey,
-        requests: bizRequests,
-        change: bizChange,
-        topPages,
-        inquiries: bizLeads,
-        orders: bizOrders,
-        callouts: bizCallouts
-      }
-    };
-  }
-
-  const maxPage = Math.max(...topPages.map((p) => p.count), 1);
-  const pageRows = topPages.length
-    ? topPages
-        .map(
-          (p) =>
-            '<tr style="height:16px;">' +
-            '<td style="padding:3px 0;font-size:12px;color:#334155;" dir="ltr" width="55%">' +
-            escapeHtml(p.label) +
-            '</td>' +
-            '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
-            fmt(p.count) +
-            '</td>' +
-            '<td style="padding:3px 0;">' +
-            '<div style="height:7px;border-radius:4px;background:#e2e8f0;">' +
-            '<div style="height:7px;border-radius:4px;background:#2b3990;width:' +
-            Math.max(4, Math.round((p.count / maxPage) * 100)) +
-            '%;"></div></div></td>' +
-            '</tr>'
-        )
-        .join('')
-    : '<tr><td style="font-size:13px;color:#54646e;">not available</td></tr>';
-
-  // Countries: flag emoji (where supported) + code chip + bar, so the ranking
-  // is readable even on clients that don't render flag emoji (e.g. Windows).
-  const maxCountry = Math.max(...countryList.items.map((c) => c.count), 1);
-  const countryRows = countryList.items.length
-    ? countryList.items
-        .slice(0, 5)
-        .map(
-          (c) =>
-            '<tr style="height:15px;">' +
-            '<td style="padding:3px 0;font-size:12px;color:#232f78;" dir="ltr" width="55%">' +
-            flagEmoji(c.label) +
-            ' <strong style="margin-right:4px;">' +
-            escapeHtml(c.label) +
-            '</strong></td>' +
-            '<td style="width:100%;padding:3px 8px;">' +
-            '<div style="height:10px;border-radius:999px;background:#e2e8f0;">' +
-            '<div style="height:10px;border-radius:999px;background:#2b3990;width:' +
-            Math.max(4, Math.round((c.count / maxCountry) * 100)) +
-            '%;"></div></div></td>' +
-            '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
-            fmt(c.count) +
-            '</td></tr>'
-        )
-        .join('')
-    : '<tr><td style="font-size:13px;color:#54646e;">not available</td></tr>';
-
-  const activityCard = (label, value, accent) =>
-    '<td style="padding:0 6px;vertical-align:top;" width="25%">' +
-    '<div style="background:' +
-    accent.bg +
-    ';border:1px solid ' +
-    accent.border +
-    ';border-radius:12px;padding:12px 16px;text-align:center;">' +
-    '<div style="font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:' +
-    accent.text +
-    ';">' +
-    escapeHtml(label) +
-    '</div>' +
-    '<div style="margin-top:8px;font-size:22px;font-weight:800;color:#132420;line-height:1;" dir="ltr">' +
-    escapeHtml(value) +
-    '</div>' +
-    '</div></td>';
-
-  const emeraldAccent = { bg: '#eaf7fd', border: '#99dff5', text: '#105a78' };
-  const goldAccent = { bg: '#fff7ea', border: '#ffbf66', text: '#a85a07' };
-  const oceanAccent = { bg: '#eceefa', border: '#ccd0f0', text: '#232f78' };
-  const greenAccent = { bg: '#e9f9f1', border: '#9fe0c6', text: '#0c4d38' };
-
-  const html =
-    '<div dir="ltr" style="font-family:Segoe UI,Tahoma,Arial,sans-serif;max-width:640px;margin:0 auto;background:#f3f4f8;">' +
-    '<div style="max-width:640px;margin:0 auto;border-radius:16px;border:1px solid #e2e8f2;overflow:hidden;background:#ffffff;">' +
-    // Header
-    '<div style="background:#0f172a;padding:24px 28px;color:#ffffff;">' +
-    '<div style="font-size:20px;font-weight:800;letter-spacing:.3px;color:#ffffff;">' +
-    escapeHtml(groupName) +
-    '</div>' +
-    '<div style="margin-top:4px;font-size:12px;font-weight:700;color:#f2c14e;">' +
-    escapeHtml(subject) +
-    '</div>' +
-    '<div style="margin-top:6px;font-size:11px;color:#94a3b8;">' +
-    new Date(now).toLocaleDateString(undefined, {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric'
-    }) +
-    '</div></div>' +
-    // Content
-    '<div style="padding:24px 28px;">' +
-    // KPI cards
-    '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
-    kpiCard(
-      'Real visitors',
-      fmt(rum.loads),
-      rum.prevLoads ? (rumChange > 0 ? '+' : '') + rumChange + '% vs prior 24h' : 'last 24h',
-      oceanAccent
-    ) +
-    kpiCard('Real visits', fmt(rum.visits), '') +
-    kpiCard(
-      'Edge requests (24h)',
-      fmt(last.requests),
-      (reqChange > 0 ? '+' : '') + reqChange + '%'
-    ) +
-    kpiCard(
-      'Edge page views (24h)',
-      fmt(last.pageViews),
-      (viewChange > 0 ? '+' : '') + viewChange + '%'
-    ) +
-    '</tr></table>' +
-    // Callouts
-    sectionTitle('Highlights') +
-    callouts.map(calloutBox).join('') +
-    // Top pages
-    sectionTitle('Top pages (customer-facing)') +
-    '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
-    pageRows +
-    '</table>' +
-    // Countries + referrers
-    '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
-    '<td style="padding-right:12px;width:50%;vertical-align:top;">' +
-    sectionTitle(countryList.label) +
-    countryRows +
-    '</td>' +
-    '<td style="padding-left:12px;width:50%;vertical-align:top;">' +
-    sectionTitle('Top referrers') +
-    '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
-    topReferrers
-      .slice(0, 5)
-      .map(
-        (r) =>
-          '<tr><td style="padding:3px 0;font-size:12px;color:#475569;" dir="ltr">' +
-          escapeHtml(r.label) +
-          '</td><td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;" dir="ltr">' +
-          fmt(r.count) +
-          '</td></tr>'
-      )
-      .join('') +
-    '</table>' +
-    '</td>' +
-    '</tr></table>' +
-    // Business activity strip
-    '<div style="margin-top:24px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;">' +
-    '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
-    activityCard('Staff messages', activity.messages, oceanAccent) +
-    activityCard('Calls', activity.calls, goldAccent) +
-    activityCard('New inquiries', activity.leads, emeraldAccent) +
-    activityCard('Paid orders', activity.orders, greenAccent) +
-    '</tr></table>' +
-    '</div>' +
-    '<p style="margin-top:20px;font-size:12px;color:#64748b;text-align:center;">' +
-    '<a href="https://alyafie.my/admin/" style="color:#146a8e;font-weight:700;">Admin panel</a>' +
-    '</p>' +
-    '</div></div>';
-
-  return {
-    subject,
-    text,
-    html,
-    insights: {
-      business: groupKey,
-      rum,
-      rumChange,
-      viewChange,
-      reqChange,
-      vsWeek,
-      callouts,
-      topPages,
-      topReferrers,
-      topCountries,
-      activity
-    }
-  };
-}
-
-/**
- * Send one group's analytics report (used by the cron and the manual endpoint).
- * The sender display name is always the group's own brand (e.g. "Alyafie Group"
- * or "NorthStar Travel") and recipients come from the super-admin managed
- * report_recipients table (legacy ANALYTICS_REPORT_EMAIL fallback for group).
- */
-async function sendAnalyticsReportEmail(env, business = 'group') {
-  if (!env.CF_ANALYTICS_TOKEN) return { sent: false, reason: 'analytics_not_configured' };
-  const key = reportGroupKey(business) || 'group';
-  const report = await buildAnalyticsReport(env, key);
-  const to = await reportRecipientsFor(env, key);
-  const from = reportSenderFor(key);
-  if (!to.length) {
-    return {
-      sent: false,
-      reason: 'no_recipients',
-      business: key,
-      subject: report.subject,
-      recipients: []
-    };
-  }
-  let result = { sent: false, reason: 'email_not_configured' };
-  if (env.EMAIL && typeof env.EMAIL.send === 'function') {
-    try {
-      await env.EMAIL.send({
-        to,
-        from,
-        subject: report.subject,
-        text: report.text,
-        html: report.html
-      });
-      result = { sent: true, reason: '' };
-    } catch {
-      /* fall back to Resend below */
-    }
-  }
-  if (!result.sent && env.RESEND_KEY) {
-    try {
-      const res = await fetchT('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: 'Bearer ' + env.RESEND_KEY,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from,
-          to,
-          subject: report.subject,
-          text: report.text,
-          html: report.html
-        })
-      });
-      result = { sent: res.ok, reason: res.ok ? '' : 'resend_failed' };
-    } catch (err) {
-      result = { sent: false, reason: String(err).slice(0, 200) };
-    }
-  }
-  return {
-    sent: result.sent,
-    reason: result.reason,
-    business: key,
-    subject: report.subject,
-    recipients: to
-  };
-}
-
-/** Send the daily report to every group (Alyafie Group + four businesses). */
-async function sendAnalyticsReports(env) {
-  const results = [];
-  for (const business of REPORT_GROUP_KEYS) {
-    try {
-      results.push(await sendAnalyticsReportEmail(env, business));
-    } catch (err) {
-      results.push({ sent: false, business, reason: String(err).slice(0, 200) });
-    }
-  }
-  return results;
-}
-
-// ---------- Main request handler ----------
 
 async function handleRequest(request, env, _ctx) {
   const url = new URL(request.url);
@@ -4582,7 +3394,7 @@ async function handleRequest(request, env, _ctx) {
                   'Charged: ' + record.amount + ' ' + String(record.currency || '').toUpperCase(),
                   'Expected at least: ' + minCents + ' cents'
                 ].join(NL),
-                [businessEmail(priceBusiness, 'sales')],
+                [businessEmailFor(env, priceBusiness, 'sales')],
                 { business: priceBusiness, kind: 'sales' }
               );
             } catch {
@@ -4780,7 +3592,7 @@ async function handleRequest(request, env, _ctx) {
                     business: 'ecommerce',
                     kind: 'sales',
                     channel: 'resend',
-                    replyTo: businessEmail('ecommerce', 'sales')
+                    replyTo: businessEmailFor(env, 'ecommerce', 'sales')
                   }
                 );
               }
@@ -4937,7 +3749,7 @@ async function handleRequest(request, env, _ctx) {
         ]
           .filter(Boolean)
           .join(NL),
-        [businessEmail(leadBusiness, 'sales')],
+        [businessEmailFor(env, leadBusiness, 'sales')],
         { business: leadBusiness, kind: 'sales' }
       );
       // Customer acknowledgement – never let it fail the lead.
@@ -5414,9 +4226,9 @@ async function handleRequest(request, env, _ctx) {
     form.set('mode', 'payment');
     form.set(
       'success_url',
-      'https://northstars.my/ecommerce/order/?session_id={CHECKOUT_SESSION_ID}'
+      'https://alyafie.my/ecommerce/order/?session_id={CHECKOUT_SESSION_ID}'
     );
-    form.set('cancel_url', 'https://northstars.my/ecommerce/');
+    form.set('cancel_url', 'https://alyafie.my/ecommerce/');
     form.set('client_reference_id', ref);
     if (email) form.set('customer_email', email);
     form.set('phone_number_collection[enabled]', 'true');
@@ -5855,7 +4667,7 @@ async function handleRequest(request, env, _ctx) {
               business: 'ecommerce',
               kind: 'info',
               channel: 'resend',
-              replyTo: businessEmail('ecommerce', 'sales')
+              replyTo: businessEmailFor(env, 'ecommerce', 'sales')
             }
           );
           await env.ORDERS.put(cooldownKey, '1', { expirationTtl: 120 });
@@ -6119,7 +4931,7 @@ async function handleRequest(request, env, _ctx) {
     form.set('mode', 'payment');
     form.set(
       'success_url',
-      'https://northstars.my/booking-confirmed/?session_id={CHECKOUT_SESSION_ID}'
+      'https://alyafie.my/booking-confirmed/?session_id={CHECKOUT_SESSION_ID}'
     );
     form.set('client_reference_id', ref);
     if (body.email) form.set('customer_email', String(body.email).slice(0, 120));
@@ -10914,7 +9726,7 @@ async function handleRequest(request, env, _ctx) {
       const lines = [
         'مرحبًا ' + (record.customerName || '') + '،',
         '',
-        'شكرًا لحجزك مع نورث ستار للسياحة والسفر. هذه تفاصيل حجزك:',
+        'شكرًا لحجزك مع اليافعي للسياحة والسفر. هذه تفاصيل حجزك:',
         '',
         'رقم الحجز: ' + record.ref,
         'الباقة: ' + (record.packageId || '-'),
@@ -10931,7 +9743,7 @@ async function handleRequest(request, env, _ctx) {
       const mail = await sendEmail(
         env,
         env.ORDERS,
-        'تأكيد الحجز ' + record.ref + ' – نورث ستار',
+        'تأكيد الحجز ' + record.ref + ' – اليافعي',
         lines.join('\n'),
         [record.email],
         { business: 'travel', kind: 'info' }
@@ -12552,7 +11364,7 @@ export default {
               env.ORDERS,
               'تنبيه المخزون المنخفض – متجر اليافعي',
               text,
-              [businessEmail('ecommerce', 'sales')],
+              [businessEmailFor(env, 'ecommerce', 'sales')],
               { business: 'ecommerce', kind: 'sales' }
             );
           }
@@ -12598,7 +11410,7 @@ export default {
               business: 'ecommerce',
               kind: 'info',
               channel: 'resend',
-              replyTo: businessEmail('ecommerce', 'info')
+              replyTo: businessEmailFor(env, 'ecommerce', 'info')
             }
           );
         }

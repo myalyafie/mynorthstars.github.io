@@ -1,5 +1,5 @@
 // =========================================================
-// NorthStar Travel catalogue – single source of truth
+// Alyafie Travel catalogue – single source of truth
 // =========================================================
 // Every bookable product of the Travel business lives here once:
 // 22 package products across 5 countries + 6 standalone services
@@ -83,7 +83,7 @@ export interface PackageProduct extends ProductBase {
   featured?: boolean;
   /**
    * Which business sells the package. `second-home` packages belong to
-   * Yusof Ventures (Second Home Explore Package) and are hidden from the
+   * Alyafie Ventures (Second Home Explore Package) and are hidden from the
    * Travel listings and booking wizard.
    */
   segment?: 'travel' | 'second-home';
@@ -728,7 +728,7 @@ export const TRAVEL_PACKAGES: readonly PackageProduct[] = PACKAGES.filter(
   (product) => product.segment !== 'second-home'
 );
 
-/** Second-home explorer packages sold by Yusof Ventures (Second Home Explore Package). */
+/** Second-home explorer packages sold by Alyafie Ventures (Second Home Explore Package). */
 export const SECOND_HOME_PACKAGES: readonly PackageProduct[] = PACKAGES.filter(
   (product) => product.segment === 'second-home'
 );

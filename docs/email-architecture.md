@@ -10,10 +10,10 @@ parent inbox for shared/company mail and automated reports.
 | Business            | info                   | sales                  | contact                  |
 | ------------------- | ---------------------- | ---------------------- | ------------------------ |
 | Alyafie Group    | `group@northstars.my`  | `group@northstars.my`  | `contact@northstars.my`  |
-| NorthStar Travel    | `t.info@northstars.my` | `t.sales@northstars.my` | `t.contact@northstars.my` |
+| Alyafie Travel    | `t.info@northstars.my` | `t.sales@northstars.my` | `t.contact@northstars.my` |
 | Al-Gharamah Medical Tourism | `m.info@northstars.my` | `m.sales@northstars.my` | `m.contact@northstars.my` |
 | Alyafie eCommerce | `e.info@northstars.my` | `e.sales@northstars.my` | `e.contact@northstars.my` |
-| Yusof Ventures  | `v.info@northstars.my` | `v.sales@northstars.my` | `v.contact@northstars.my` |
+| Alyafie Ventures  | `v.info@northstars.my` | `v.sales@northstars.my` | `v.contact@northstars.my` |
 
 The old generic groups (`info@`, `sales@`, `travel@`, `ecommerce@`, `venture@`)
 are retired. `group@` is the parent inbox and `contact@` is the Group contact
@@ -23,8 +23,12 @@ alias; each business uses its prefixed addresses.
 
 - **Website:** `packages/branding/src/index.ts` → `EMAILS`, `GROUP_EMAIL`,
   `emailFor()`. Every page imports from there; never hardcode an address.
-- **Worker:** `workers/api/src/worker.mjs` → `BUSINESS_EMAILS`,
-  `businessEmail()`, `senderFor()` (mirrors the branding matrix).
+  The domain comes from `NEXT_PUBLIC_EMAIL_DOMAIN` (default `northstars.my`).
+- **Worker:** `workers/api/src/shared.mjs` → `BUSINESS_EMAILS`,
+  `businessEmailFor()`, `senderFor()` (mirrors the branding matrix). The
+  domain comes from `EMAIL_DOMAIN` (`workers/api/wrangler.toml` `[vars]`).
+- **Migration:** switching to `@alyafie.my` is documented in
+  [`alyafie-migration.md`](./alyafie-migration.md).
 - **Cloudflare send binding:** `workers/api/wrangler.toml` →
   `allowed_destination_addresses`.
 
@@ -45,7 +49,7 @@ Report recipients are managed by super admins in **Admin → Analytics → Daily
 report recipients** (`GET/PUT /api/admin/report-recipients`). Business reports
 only include that business's pages and activity; the group report keeps the
 full group-wide data. Each group's email uses the group's own display name as
-sender (Alyafie Group, NorthStar Travel, Alyafie eCommerce, Yusof Ventures,
+sender (Alyafie Group, Alyafie Travel, Alyafie eCommerce, Alyafie Ventures,
 Al-Gharamah Medical Tourism).
 
 ## Cloudflare setup (owner action, one time)
@@ -119,7 +123,7 @@ Two different flows:
   each business stays isolated.
 - Never host `t.`/`e.`/`v.` addresses as aliases on one shared mailbox: that
   would merge the businesses' mail.
-- `contact@northstars.my` is the Group contact alias (NorthStar Contact). It
+- `contact@northstars.my` is the Group contact alias (Alyafie Contact). It
   receives mail through Zoho and is registered as a Cloudflare destination
   address; the owner must click its verification email before automated
   Cloudflare sending can reach it. It is in the send allowlist.

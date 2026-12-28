@@ -43,7 +43,7 @@ export const rootMetadata: Metadata = {
   metadataBase: new URL('https://alyafie.my'),
   title: { default: 'Alyafie Group', template: '%s · Alyafie Group' },
   description:
-    'Alyafie Group – the parent company of NorthStar Travel, Alyafie eCommerce and Yusof Ventures.'
+    'Alyafie Group – the parent company of Alyafie Travel, Alyafie eCommerce and Alyafie Ventures.'
 };
 
 /**

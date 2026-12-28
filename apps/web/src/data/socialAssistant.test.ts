@@ -13,7 +13,7 @@ describe('social media AI prompt', () => {
     const prompt = buildSocialManagerPrompt('en');
     expect(prompt).toContain('Social Media Coordinator and Manager');
     expect(prompt).toContain('Alyafie Group');
-    expect(prompt).toContain('NorthStar Travel');
+    expect(prompt).toContain('Alyafie Travel');
     expect(prompt).toContain('Malaysia 7 days / 6 nights');
     expect(prompt).toContain('https://alyafie.my/ecommerce/');
     expect(prompt).toContain(SOCIAL_PLATFORMS.join(', '));

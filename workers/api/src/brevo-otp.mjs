@@ -17,10 +17,7 @@ export function generateOtp() {
 
 /** SHA-256 hex digest. */
 export async function sha256Hex(text) {
-  const buf = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(String(text))
-  );
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

@@ -53,14 +53,14 @@ export function TravelFooter({ locale }: { locale: Locale }) {
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export, unoptimised brand asset */}
                 <img
                   src={BUSINESSES.travel.logo}
-                  alt={t('شعار نورث ستار للسياحة')}
+                  alt={t('شعار اليافعي للسياحة')}
                   width={48}
                   height={48}
                   className="h-full w-full object-contain"
                 />
               </span>
               <span className="font-display text-lg font-extrabold text-white">
-                NorthStar Travel™
+                Alyafie Travel™
               </span>
             </div>
             <div className="mt-4 flex items-center gap-3">
@@ -176,7 +176,7 @@ export function TravelFooter({ locale }: { locale: Locale }) {
               </li>
               <li className="flex items-center gap-2.5">
                 <UserRound className="h-4 w-4 shrink-0 text-gold-300" aria-hidden="true" />
-                {t('عبدالرحمن العذربي – مسؤول خدمة العملاء')}
+                {t('محمود اليافعي – مسؤول خدمة العملاء')}
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-gold-300" aria-hidden="true" />

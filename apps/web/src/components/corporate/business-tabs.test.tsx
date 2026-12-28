@@ -34,17 +34,17 @@ function renderTabs() {
 afterEach(cleanup);
 
 describe('BusinessTabs', () => {
-  it('marks NorthStar Travel as active by default', () => {
+  it('marks Alyafie Travel as active by default', () => {
     route.pathname = '/';
     renderTabs();
-    expect(screen.getByRole('link', { name: /NorthStar Travel/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Alyafie Travel/ })).toHaveAttribute(
       'aria-current',
       'page'
     );
     expect(screen.getByRole('link', { name: /Alyafie eCommerce/ })).not.toHaveAttribute(
       'aria-current'
     );
-    expect(screen.getByRole('link', { name: /Yusof Ventures/ })).not.toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Alyafie Ventures/ })).not.toHaveAttribute(
       'aria-current'
     );
     expect(screen.getByRole('link', { name: /Al-Gharamah Medical Tourism/ })).not.toHaveAttribute(
@@ -71,7 +71,7 @@ describe('BusinessTabs', () => {
 
     route.pathname = '/ventures/';
     renderTabs();
-    expect(screen.getByRole('link', { name: /Yusof Ventures/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Alyafie Ventures/ })).toHaveAttribute(
       'aria-current',
       'page'
     );

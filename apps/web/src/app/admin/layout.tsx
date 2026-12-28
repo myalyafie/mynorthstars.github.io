@@ -8,7 +8,7 @@ import { fontClassName } from '@/components/corporate/root-document';
 import { StaffPwa } from '@/components/admin/staff-pwa';
 
 export const metadata: Metadata = {
-  title: 'Northstar Admin',
+  title: 'Alyafie Admin',
   description: 'Alyafie Group administration panel',
   robots: { index: false, follow: false },
   // Staff app PWA – scoped to /admin/ only, never the public website.

@@ -16,7 +16,7 @@ test.describe('Travel shell', () => {
     await page.goto('/');
     const parent = page.locator('header').first();
     await expect(parent.getByText('Alyafie Group')).toBeVisible();
-    await expect(page.getByRole('link', { name: /NorthStar Travel/ }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
       'aria-current',
       'page'
     );
@@ -25,7 +25,7 @@ test.describe('Travel shell', () => {
   test('renders the Travel header navigation', async ({ page }) => {
     await page.goto('/');
     const travelHeader = page.getByTestId('travel-header');
-    await expect(travelHeader.getByText('NorthStar Travel')).toBeVisible();
+    await expect(travelHeader.getByText('Alyafie Travel')).toBeVisible();
     for (const [label, href] of TRAVEL_NAV) {
       await expect(travelHeader.locator(`a[href="${href}"]`).first()).toContainText(label);
     }
@@ -109,7 +109,7 @@ test.describe('Travel shell', () => {
   test('survives refresh and back/forward navigation', async ({ page }) => {
     await page.goto('/');
     await page.reload();
-    await expect(page.getByRole('link', { name: /NorthStar Travel/ }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
       'aria-current',
       'page'
     );
@@ -121,7 +121,7 @@ test.describe('Travel shell', () => {
     await expect(page).toHaveURL(/\/ecommerce\/$/);
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole('link', { name: /NorthStar Travel/ }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
       'aria-current',
       'page'
     );

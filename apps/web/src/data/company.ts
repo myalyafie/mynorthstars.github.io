@@ -16,14 +16,14 @@ export const COMPANY = {
   address: '12th Floor, KLCC Tower, Jalan Ampang, 50450 Kuala Lumpur, Malaysia',
   addressAr: 'الطابق 12، برج KLCC، جالان أمبانج، 50450 كوالالمبور، ماليزيا',
   businesses: {
-    travel: { name: 'NorthStar Travel', nameAr: 'نورث ستار للسياحة والسفر' },
+    travel: { name: 'Alyafie Travel', nameAr: 'اليافعي للسياحة والسفر' },
     medical: {
       name: 'Al-Gharamah Medical Tourism',
       nameAr: 'الغرامة للسياحة العلاجية'
     },
     ecommerce: { name: 'Alyafie eCommerce', nameAr: 'المتجر الإلكتروني' },
     ventures: {
-      name: 'Yusof Ventures & Second Home',
+      name: 'Alyafie Ventures & Second Home',
       nameAr: 'الاستثمار والأعمال والسكن الثاني'
     }
   }

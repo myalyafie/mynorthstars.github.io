@@ -212,7 +212,7 @@ export function VenturesExperience({ locale }: { locale: Locale }) {
             >
               <div>
                 <h2 className="mb-3 font-display text-2xl font-bold text-ocean-700">
-                  {t('لماذا نورث ستار')}
+                  {t('لماذا اليافعي')}
                 </h2>
                 <ul className="grid gap-3 text-sm text-ocean-600 sm:grid-cols-2">
                   {WHY_US.map((item) => (
@@ -400,8 +400,8 @@ export function VenturesExperience({ locale }: { locale: Locale }) {
                 </div>
                 <div>
                   <p className="font-display text-xl font-bold">Yusof Nasir Al-Gharamah, BBA</p>
-                  <p className="text-sm text-sand-100/70">Chief Executive Officer (CEO)</p>
-                  <p className="mb-3 text-sm text-sand-100/70">North Star Services</p>
+                  <p className="text-sm text-sand-100/70">Managing Director (MD)</p>
+                  <p className="mb-3 text-sm text-sand-100/70">Alyafie Group</p>
                 </div>
                 <div className="flex flex-col items-start gap-1.5 text-sm font-bold text-gold-300">
                   <a

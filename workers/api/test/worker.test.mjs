@@ -201,7 +201,7 @@ test('travel quote leads notify t.sales@ from the Travel mailbox', async () => {
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to.length, 1);
   assert.equal(sent[0].to[0], 't.sales@northstars.my');
-  assert.equal(sent[0].from, 'NorthStar Travel <t.sales@northstars.my>');
+  assert.equal(sent[0].from, 'Alyafie Travel <t.sales@northstars.my>');
 });
 
 test('quote leads acknowledge the customer once per day via Resend', async () => {
@@ -238,7 +238,7 @@ test('quote leads acknowledge the customer once per day via Resend', async () =>
   assert.equal(resend.length, 1);
   assert.equal(resend[0].url, 'https://api.resend.com/emails');
   assert.equal(resend[0].body.to[0], 'customer@example.com');
-  assert.equal(resend[0].body.from, 'NorthStar Travel <t.info@northstars.my>');
+  assert.equal(resend[0].body.from, 'Alyafie Travel <t.info@northstars.my>');
   assert.equal(resend[0].body.reply_to, 't.sales@northstars.my');
 
   const second = await send();
@@ -1153,7 +1153,7 @@ test('a customer resets the password with the recovery code and gets a new code'
   const { dispatch } = await setup({
     bindings: { STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET, ADMIN_DB: db }
   });
-  const headers = { 'Content-Type': 'application/json', Origin: 'https://northstars.my' };
+  const headers = { 'Content-Type': 'application/json', Origin: 'https://alyafie.my' };
 
   const bad = await dispatch(
     makeRequest('/api/auth/recover', {
@@ -4683,8 +4683,8 @@ test('analytics report for a business uses its own sender, recipients and pages 
   assert.deepEqual(data.send.recipients, ['travel@northstars.my', 'rahman@alyafie.my']);
   assert.equal(sent.length, 1);
   assert.deepEqual(sent[0].to, ['travel@northstars.my', 'rahman@alyafie.my']);
-  assert.equal(sent[0].from, 'NorthStar Travel <t.info@northstars.my>');
-  assert.match(sent[0].subject, /^NorthStar Travel analytics report/);
+  assert.equal(sent[0].from, 'Alyafie Travel <t.info@northstars.my>');
+  assert.match(sent[0].subject, /^Alyafie Travel analytics report/);
   // Only travel pages are included – medical/ecommerce/ventures are excluded.
   assert.ok(sent[0].text.includes('/destinations/malaysia/'));
   assert.ok(!sent[0].text.includes('/medical/'));

@@ -179,7 +179,7 @@ The system is functionally complete and well-tested for the core travel-booking 
 
 ### M8. Copyright year hardcoded as 2026
 
-**Finding:** Dictionaries contain `© 2026 Northstar Travel.` hardcoded. It will be stale in 2027.
+**Finding:** Dictionaries contain `© 2026 Alyafie Travel.` hardcoded. It will be stale in 2027.
 
 **Impact:** Cosmetic, but looks unmaintained.
 

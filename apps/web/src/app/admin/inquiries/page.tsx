@@ -41,7 +41,7 @@ const TR = {
     close: 'إغلاق',
     emailNote: 'يُرسل عبر خدمة بريد مجموعة اليافعي (Cloudflare Email أو Resend).',
     forbidden: 'الرد بالبريد متاح للمدير العام والمدير فقط.',
-    defaultSubject: 'رد على استفسارك – نورث ستار للسياحة والسفر'
+    defaultSubject: 'رد على استفسارك – اليافعي للسياحة والسفر'
   },
   en: {
     title: 'Customer Inquiries',
@@ -68,7 +68,7 @@ const TR = {
     close: 'Close',
     emailNote: 'Sent via Alyafie Group’s email service (Cloudflare Email or Resend).',
     forbidden: 'Email replies are available to super admins and admins only.',
-    defaultSubject: 'Re: your inquiry – Northstar Travel'
+    defaultSubject: 'Re: your inquiry – Alyafie Travel'
   }
 };
 
@@ -125,8 +125,8 @@ export default function AdminInquiries() {
     setSubject(t('defaultSubject'));
     setText(
       lang === 'ar'
-        ? `مرحبًا ${lead.name || ''},\n\nشكرًا لتواصلك مع نورث ستار بخصوص ${lead.dest || 'رحلتك'}.\n\n`
-        : `Hello ${lead.name || ''},\n\nThank you for contacting Northstar Travel about ${lead.dest || 'your trip'}.\n\n`
+        ? `مرحبًا ${lead.name || ''},\n\nشكرًا لتواصلك مع اليافعي بخصوص ${lead.dest || 'رحلتك'}.\n\n`
+        : `Hello ${lead.name || ''},\n\nThank you for contacting Alyafie Travel about ${lead.dest || 'your trip'}.\n\n`
     );
     setFlash('');
     setError('');

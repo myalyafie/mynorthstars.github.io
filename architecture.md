@@ -6,6 +6,20 @@
 > `docs/access-control.md` (RBAC), `KHADEM_ZURBIAN_CHATBOT.md` (assistant),
 > `docs/knowledge/website.md` (generated chatbot knowledge snapshot).
 
+> **Scope:** This document describes the **Alyafie Group** platform — GitHub repo
+> `myalyafie/nextjs-web-app.github.io`, hosted on **Cloudflare** at `alyafie.my`
+> (+ `*.alyafie.my`). Cloudflare manages `alyafie.my` only.
+>
+> **Separate project — NorthStar Travel:** GitHub `northstar20251/travel`, a standalone
+> static site served via **GitHub Pages + Namecheap DNS** at `northstars.my`
+> (`tour.northstars.my` alias). It is not in Cloudflare, is not part of Alyafie, and
+> must never receive Alyafie branding. It is maintained separately from this repository.
+>
+> **Current identity settings (pending migration):** Alyafie email mailboxes are still
+> on `@northstars.my` and payments use the shared **NORTH STAR SERVICES** Stripe account.
+> The planned switch to `@alyafie.my` mailboxes and a dedicated **Alyafie Group** Stripe
+> account is prepared in the code/KV config and documented in `docs/alyafie-migration.md`.
+
 ## 1. At a glance
 
 Alyafie Group (formerly "NorthStars by Alyafie Group") runs one monorepo that ships:
@@ -19,8 +33,7 @@ Alyafie Group (formerly "NorthStars by Alyafie Group") runs one monorepo that sh
 ```
                          ┌──────────────────────────────────────────────┐
   visitors / staff ────► │ Cloudflare Pages  (static Next.js export)    │
-                         │  alyafie.my, northstars.my,                   │
-                         │  travel.northstars.my, *.alyafie.my           │
+                         │  alyafie.my, *.alyafie.my                     │
                          │  functions/_middleware.js  (nonce CSP)        │
                          └──────────────┬───────────────────────────────┘
                                         │ fetch /api/*  (same origin)
@@ -56,8 +69,6 @@ apps/
     src/lib/                helpers (analytics, live-prices, insights, customer-api, site-admin)
     src/workers/            Web Worker running local WebGPU models (Qwen3.5)
     public/                 static assets (brand/, payments/, product media, staff manifest, …)
-  tour/                     standalone trilingual (EN/AR/MS) tour reference site →
-                            its own Pages project `northstars-tour` (tour.northstars.my)
 packages/
   branding/                 GROUP + BUSINESSES definitions (names, emails, icons)
   i18n/                     Arabic-source dictionaries (en.json, ms.json) + translate()
@@ -86,8 +97,8 @@ docs/                       architecture & audit documents (see §11)
   `packages/i18n/dictionaries/{en,ms}.json` (falls back to the Arabic source when missing).
   Add new UI strings as Arabic keys + translations.
 - **Brand / navigation**: `@northstars/branding` defines the group (`Alyafie Group`) and its
-  four businesses (NorthStar Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce,
-  Yusof Ventures & Second Home) + mailboxes. Navigation sources live in `data/navigationTargets.ts`.
+  four businesses (Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce,
+  Alyafie Ventures & Second Home) + mailboxes. Navigation sources live in `data/navigationTargets.ts`.
 - **Data-driven pages**: catalogue data is static TypeScript (`src/catalogue`, `src/data`)
   and generated content (`src/content/travel`). `scripts/sync-sitemap.mjs` updates the sitemap.
 - **Booking wizard**: `booking/wizard.ts` (pure state machine + quote maths using `@northstars/travel-core`)
@@ -240,15 +251,17 @@ funnel counters, legacy order caches. **R2**: `products/…`, `content/…` medi
   `wrangler pages deploy apps/web/out --project-name northstars-my --branch main`
   (Pages also serves `functions/_middleware.js` for the nonce CSP).
 - **API**: `wrangler deploy` from `workers/api/` (routes in `wrangler.toml` for
-  northstars.my, travel.northstars.my, alyafie.my, medical/ventures/venture/ecommerce.alyafie.my).
+  alyafie.my, medical/ventures/venture/ecommerce.alyafie.my).
 - **CI**: GitHub Actions (`ci.yml`): install → lint → typecheck → web+package tests →
   worker tests → static build (and format check).
-- **Tour site**: `apps/tour` is a separate static build deployed as Pages project
-  `northstars-tour` at `tour.northstars.my`.
+- **Partner static site**: the separate NorthStar-branded static site lives in
+  its own repository (`https://github.com/northstar20251/travel`), served via
+  GitHub Pages and Namecheap DNS. It is no longer hosted or referenced in
+  Cloudflare.
 
-### Domains (all serve the same Pages project `northstars-my`)
+### Domains (`northstars-my` project serves `alyafie.my` + aliases)
 
-Cloudflare edge rules (zone `alyafie.my` / `northstars.my`) decide the entry view:
+Cloudflare edge rules (zone `alyafie.my`) decide the entry view:
 
 | Host | Behaviour |
 | --- | --- |
@@ -256,16 +269,20 @@ Cloudflare edge rules (zone `alyafie.my` / `northstars.my`) decide the entry vie
 | `ecommerce.alyafie.my` | Alias; root rewritten to `/ecommerce/`. |
 | `medical.alyafie.my` | Alias; root rewritten to `/medical/`. |
 | `ventures.alyafie.my`, `venture.alyafie.my` | Alias; root rewritten to `/ventures/`. |
-| `travel.northstars.my` | NorthStar Travel partner URL — Travel home. |
-| `northstars.my` | 301 → `travel.northstars.my` for HTML; `/api/*` stays on the Worker (Stripe webhook endpoint `https://northstars.my/api/stripe-webhook`). |
 | `www.alyafie.my` | 301 → `alyafie.my`. |
-| `tour.northstars.my` | Separate Pages project `northstars-tour` (`apps/tour/`). |
+| `northstars.my`, `tour.northstars.my` | Separate partner NorthStar static site on GitHub Pages (`https://github.com/northstar20251/travel`); not in Cloudflare. |
 
 - Locale roots (`/en/`, `/ms/`) are rewritten the same way (`/en/<section>/`, `/ms/<section>/`).
-- The Worker CORS/CSRF allowlist covers all these origins (default `ALLOWED_ORIGIN`).
-- **Stripe** stays on `northstars.my` (checkout return URLs + webhook); other businesses
-  will get their own Stripe accounts later.
-- **Email**: mailboxes stay `@northstars.my` (Zoho inbound).
+- The Worker CORS/CSRF allowlist covers the `alyafie.my` origins (default `ALLOWED_ORIGIN`).
+- **Stripe** checkout return URLs use `https://alyafie.my`; the webhook is on
+  `https://alyafie.my/api/stripe-webhook`. Key precedence per business:
+  `config:stripe_key_<thread>` → `config:stripe_key_group` (dedicated Alyafie
+  Group account) → `config:stripe_key`/`STRIPE_KEY`. The planned Alyafie Group
+  account is a KV change only (`config:stripe_key_group` +
+  `config:stripe_webhook_secret_group`) — see `docs/alyafie-migration.md`.
+- **Email**: mailboxes stay `@northstars.my` (Zoho inbound). The domain is
+  centralized: `NEXT_PUBLIC_EMAIL_DOMAIN` for the site build and `EMAIL_DOMAIN`
+  (`wrangler.toml` `[vars]`) for the Worker; both default to `northstars.my`.
 
 ## 10. Testing & verification
 

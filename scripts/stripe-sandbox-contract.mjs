@@ -74,7 +74,7 @@ try {
 
   // 2. Product + Price
   const productForm = new URLSearchParams();
-  productForm.set('name', 'Northstar sandbox contract product');
+  productForm.set('name', 'Alyafie sandbox contract product');
   productForm.set('metadata[contract]', '1');
   const product = await stripe('POST', '/products', productForm);
   productId = product.id;

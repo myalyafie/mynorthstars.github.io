@@ -9,6 +9,7 @@ compatibility_date = "2024-09-23"
 
 [vars]
 ALLOWED_ORIGIN = "https://northstars-preview.northstars-my.workers.dev"
+EMAIL_DOMAIN = "northstars.my"
 
 # Preview KV namespace (test data only).
 [[kv_namespaces]]

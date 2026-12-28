@@ -1,4 +1,4 @@
-# NorthStar Travel – Booking Wizard Specification (legacy reference)
+# Alyafie Travel – Booking Wizard Specification (legacy reference)
 
 Status: migration record · The implementation described here has been ported to React; the static site it came from has been retired. This document records its behaviour for reference.
 

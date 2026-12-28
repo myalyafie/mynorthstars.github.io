@@ -55,8 +55,8 @@ const targets: Record<string, NavigationTarget> = {
     sectionId: 'extra-services'
   },
   'why-us': {
-    label: 'لماذا نورث ستار',
-    labelEn: 'Why Northstar',
+    label: 'لماذا اليافعي',
+    labelEn: 'Why Alyafie',
     href: '/#why-us',
     sectionId: 'why-us'
   },

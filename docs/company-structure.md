@@ -6,7 +6,7 @@ This is the authoritative description of the group hierarchy.
 ## Apex
 
 **Alyafie Group** is the mother company and sits at the top (apex).
-- **Owner & CEO: Yusof Nasir Al-Gharamah, BBA** – Founder and Chief Executive Officer (CEO).
+- **Owner & Managing Director: Yusof Nasir Al-Gharamah, BBA** – Founder and Managing Director (MD).
 - There is no ambiguity about who is in charge: Yusof is the boss of the group.
 - The group has no "Book now" button – that is a Travel property, not a group property.
 
@@ -16,13 +16,17 @@ Under Alyafie Group, four companies, each on its own path:
 
 | Sub-group | Path | What it does |
 | --- | --- | --- |
-| **NorthStar Travel** (default) | `travel.northstars.my/` (also `alyafie.my/…` canonical paths) | Tourism: packages, guides, bookings, travel services |
+| **Alyafie Travel** (default) | `alyafie.my/` (travel paths) | Tourism: packages, guides, bookings, travel services |
 | **Al-Gharamah Medical Tourism** | `medical.alyafie.my/` (also `alyafie.my/medical/`) | Medical tourism: Malaysian hospitals, health screening and treatment packages, visa, stay, Arabic companion |
 | **Alyafie eCommerce** | `ecommerce.alyafie.my/` (also `alyafie.my/ecommerce/`; `alyafie.my/` root = store) | Product store (soya milk etc.), shipping via PosLaju/DHL/FedEx/UPS/EMS |
-| **Yusof Ventures** | `ventures.alyafie.my/` also `venture.alyafie.my/` (and `alyafie.my/ventures/`) | Business partnerships, company establishment, consulting, restaurants, and second-home scouting / MM2H (Venture & Second Home) |
+| **Alyafie Ventures** | `ventures.alyafie.my/` also `venture.alyafie.my/` (and `alyafie.my/ventures/`) | Business partnerships, company establishment, consulting, restaurants, and second-home scouting / MM2H (Venture & Second Home) |
 
-Domains: **`alyafie.my`** is the primary/canonical domain (Google treats it as the main site);
-`northstars.my` redirects to `travel.northstars.my`. Email stays `@northstars.my`.
+Domains: **`alyafie.my`** is the primary/canonical domain (Google treats it as the main site).
+`northstars.my` is a separate partner NorthStar static site in its own repository
+(`https://github.com/northstar20251/travel`), served via GitHub Pages + Namecheap
+DNS, not an Alyafie property; it must not carry Alyafie branding and has been
+removed from Cloudflare. Email stays `@northstars.my` until the planned
+`@alyafie.my` migration (`docs/alyafie-migration.md`).
 
 Related brand names:
 - The store operates as **Yusof Product**.
@@ -30,7 +34,7 @@ Related brand names:
 
 ## Revenue independence
 
-- Each company has its own revenue and budget. Staff of NorthStar Travel should
+- Each company has its own revenue and budget. Staff of Alyafie Travel should
   **not** expect revenue from eCommerce or Ventures, and vice versa.
 - eCommerce has its **own bank account**; Ventures may get one later.
 - Today all online payments go to one Stripe account (NORTH STAR SERVICES);

@@ -19,7 +19,7 @@ $contentType = 'application/x-www-form-urlencoded'
 $pkgs = Get-Content -LiteralPath 'stripe-packages.json' -Raw -Encoding UTF8 | ConvertFrom-Json
 $results = New-Object System.Collections.Generic.List[string]
 
-$redirect = [uri]::EscapeDataString('https://northstars.my/booking-confirmed.html?session_id={CHECKOUT_SESSION_ID}')
+$redirect = [uri]::EscapeDataString('https://alyafie.my/booking-confirmed/?session_id={CHECKOUT_SESSION_ID}')
 
 # Broad set of ship-to countries (Stripe requires an explicit list)
 $shipCountries = @('MY','SA','AE','QA','KW','BH','OM','JO','EG','TR','SG','ID','TH','BN','PK','BD','IN','LK','CN','JP','KR','AU','NZ','GB','US','CA','DE','FR','NL','BE','IT','ES','SE','NO','DK','CH','AT','IE','PT','PL','ZA','BR','MX','PH','VN','HK','TW','KZ','UZ','MA','TN','DZ','LB','IQ','YE','SD','NG','KE','ET')

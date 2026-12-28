@@ -48,7 +48,7 @@ Alyafie Group corporate structure.
 | i18n | Client-side engine, AR/EN/MS, dictionaries keyed by the Arabic source string |
 | API | Cloudflare Worker (classic format, 502 lines, single file) + Workers KV `northstar-orders` |
 | Payments | Stripe Malaysia – fixed Payment Links + dynamic Checkout Sessions via Worker |
-| Hosting | GitHub Pages (`mynorthstars/mynorthstars.github.io`, branch `main`, CNAME `northstars.my`) |
+| Hosting | GitHub Pages (`myalyafie/nextjs-web-app.github.io`, branch `main`, CNAME `northstars.my`) |
 | Edge | Cloudflare DNS/proxy, security headers via Transform Rule, `/api/*` Worker route |
 | CI/CD | None. Deploy = `git push`. Tailwind rebuilt by hand. Worker deployed via Cloudflare API |
 | Tests | None |
@@ -76,7 +76,7 @@ Support files: `CNAME`, `.nojekyll`, `robots.txt`, `sitemap.xml` (7 URLs),
 
 | Module | Lines | Responsibility |
 | --- | --- | --- |
-| `assets/js/site.js` | 212 | Icons, sticky-header state, back-to-top, mobile menu, mobile CTA, package country tabs, currency toggle (MYR/SAR/USD, in-memory), toast, `track()`, visitor counter, `window.Northstar` API |
+| `assets/js/site.js` | 212 | Icons, sticky-header state, back-to-top, mobile menu, mobile CTA, package country tabs, currency toggle (MYR/SAR/USD, in-memory), toast, `track()`, visitor counter, `window.Alyafie` API |
 | `assets/js/i18n.js` | 118 | Locale registry (ar/en/ms), translate text nodes + attributes (placeholder, aria-label, title, alt), title/meta description, localStorage persistence, `langchange` event, switcher |
 | `assets/js/booking.js` | 910 | `PAYMENT` config (per-package Stripe links, deposit, installments, Maybank), `SEASONS`, `ADDONS`, package discovery from cards, 4-step wizard state machine + validation, seasonal quoting, deposit/installment logic, Payment Link resolution, dynamic checkout fallback, WhatsApp message builder, draft persistence (sessionStorage), local order history (localStorage), quote lead form (honeypot + validation), search/package prefill |
 | `assets/i18n/en.js`, `ms.js` | 453 each | Translation dictionaries keyed by Arabic source |
@@ -93,7 +93,7 @@ Endpoints: `POST /api/stripe-webhook` (HMAC-verified), `GET /api/order/session/:
 
 Bindings/config: KV `ORDERS`, `STRIPE_WEBHOOK_SECRET`, `ADMIN_TOKEN` (or KV
 `config:admin_token`), optional WhatsApp/Meta, CallMeBot, Resend, Stripe key and
-price map from KV. CORS/CSRF use the `ALLOWED_ORIGIN` allowlist (default: alyafie.my + www + medical/ventures/venture/ecommerce.alyafie.my + northstars.my + travel.northstars.my).
+price map from KV. CORS/CSRF use the `ALLOWED_ORIGIN` allowlist (default: alyafie.my + www + medical/ventures/venture/ecommerce.alyafie.my + travel.northstars.my).
 
 ### 1.5 External dependencies at runtime
 

@@ -249,7 +249,7 @@ export const PRACTICAL_INFO: readonly InfoSection[] = [
         )
       },
       {
-        title: L('فريق نورث ستار', 'NorthStar team', 'Pasukan NorthStar'),
+        title: L('فريق اليافعي', 'Alyafie team', 'Pasukan Alyafie'),
         body: L(
           'واتساب: +60 11-5782 9925 — متاحون لمساعدتكم على مدار اليوم.',
           'WhatsApp: +60 11-5782 9925 — we are here to help throughout your trip.',
@@ -473,9 +473,9 @@ export const BOOKING_TERMS: readonly TermsSection[] = [
     bullets: [
       L('البنك: Maybank', 'Bank: Maybank', 'Bank: Maybank'),
       L(
-        'اسم المستفيد: North Star Services',
-        'Account name: North Star Services',
-        'Nama akaun: North Star Services'
+        'اسم المستفيد: Alyafie Travel Services',
+        'Account name: Alyafie Travel Services',
+        'Nama akaun: Alyafie Travel Services'
       ),
       L('رقم الحساب: 564427998055', 'Account number: 564427998055', 'Nombor akaun: 564427998055')
     ]

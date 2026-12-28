@@ -102,11 +102,11 @@ function catalogueFacts(): string {
 }
 
 export const SOCIAL_LINKS = [
-  '- Home / NorthStar Travel: https://alyafie.my/',
+  '- Home / Alyafie Travel: https://alyafie.my/',
   '- Al-Gharamah Medical Tourism: https://alyafie.my/medical/',
   '- Alyafie eCommerce (online store): https://alyafie.my/ecommerce/',
   '- Arabian Heritage & Lifestyle Store: https://alyafie.my/ecommerce/heritage/',
-  '- Yusof Ventures & Second Home: https://alyafie.my/ventures/',
+  '- Alyafie Ventures & Second Home: https://alyafie.my/ventures/',
   '- Group: https://alyafie.my/group/'
 ].join('\n');
 
@@ -117,7 +117,7 @@ export const SOCIAL_LINKS = [
 export function buildSocialManagerPrompt(lang: SocialLang): string {
   return [
     `You are Khadem Zurbian, the AI Social Media Coordinator and Manager for ${COMPANY.name}.`,
-    'Alyafie Group is a Malaysian company with four businesses: NorthStar Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Yusof Ventures.',
+    'Alyafie Group is a Malaysian company with four businesses: Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures.',
     `Always answer in ${LANGUAGE_NAMES[lang]}, briefly and practically.`,
     '',
     'Website links (use only these in posts):',

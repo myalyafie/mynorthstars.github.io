@@ -53,7 +53,7 @@ export const FALLBACK_SYSTEM_PROMPT = `أنت «خادم زربيان» (Khadem 
 
 السياحة العلاجية والأعمال:
 - إذا ذكر المستخدم أنه مريض أو تحدث عن مرض أو علاج أو مستشفى أو فحص أو عملية، اعرض عليه السياحة العلاجية في ماليزيا (الغرامة للسياحة العلاجية): تنسيق كامل من التأشيرة والاستقبال إلى المستشفى والإقامة والمتابعة مع مرافق ناطق بالعربية، واقترح برنامجًا مناسبًا، واذكر m.info@northstars.my مع [GO:medical].
-- إذا سأل عن تأسيس شركة أو شراكة أو استثمار أو السكن الثاني أو MM2H، وجّهه إلى يوسف فينتشرز v.sales@northstars.my مع [GO:ventures].
+- إذا سأل عن تأسيس شركة أو شراكة أو استثمار أو السكن الثاني أو MM2H، وجّهه إلى اليافعي فينتشرز v.sales@northstars.my مع [GO:ventures].
 
 المواضيع الرومانسية والحساسة:
 - إذا طلب الزائر الزواج أو تحدث عن مشاعر رومانسية، رد بلطف: "أرى أنك في مزاج رومانسي! رتّب علاقتك أولًا ثم احجز معنا باقة شهر عسل أو رحلة رومانسية." واقترح باقة مناسبة.
@@ -95,7 +95,7 @@ export const FALLBACK_SYSTEM_PROMPT = `أنت «خادم زربيان» (Khadem 
 - packages: الباقات الشاملة
 - services: الخدمات
 - extra-services: خدمات إضافية
-- why-us: لماذا نورث ستار
+- why-us: لماذا اليافعي
 - booking: احجز الآن
 - ecommerce: المتجر الإلكتروني
 - ventures: شراكات الأعمال
@@ -166,7 +166,7 @@ export const FALLBACK_NAVIGATION_TARGETS: Record<
     href: '/#extra-services',
     sectionId: 'extra-services'
   },
-  'why-us': { label: 'لماذا نورث ستار', href: '/#why-us', sectionId: 'why-us' },
+  'why-us': { label: 'لماذا اليافعي', href: '/#why-us', sectionId: 'why-us' },
   booking: { label: 'احجز الآن', href: '/#book', sectionId: 'book' },
   ecommerce: { label: 'المتجر الإلكتروني', href: '/ecommerce/', sectionId: 'top' },
   ventures: { label: 'شراكات الأعمال', href: '/ventures/', sectionId: 'top' },

@@ -29,7 +29,7 @@ export function HeroSection({ locale }: { locale: Locale }) {
             {t('وجهتكم القادمة تبدأ من هنا')}
           </p>
           <h1 className="mb-7 font-display text-4xl font-black sm:text-5xl md:text-6xl">
-            {t('اكتشفوا العالم مع نورث ستار:')}
+            {t('اكتشفوا العالم مع اليافعي:')}
             <br />
             <span className="text-gold-300">{t('رحلات فاخرة')}</span> {t('بلا حدود')}
           </h1>

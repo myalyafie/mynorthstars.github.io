@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#263f7a"/><stop offset="1" stop-color="#0e1c42"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd15c"/><stop offset="1" stop-color="#f09318"/>
+    </linearGradient>
+  </defs>
+  <path d="M182 176V134C182 92 214 64 256 64s74 28 74 70v42" fill="none" stroke="url(#gold)" stroke-width="30" stroke-linecap="round"/>
+  <rect x="104" y="158" width="304" height="248" rx="46" fill="url(#bag)"/>
+  <path d="M256 210c9 38 29 58 68 68-39 10-59 30-68 68-9-38-29-58-68-68 39-10 59-30 68-68Z" fill="#ffffff"/>
+  <path d="M256 246c4 17 13 26 30 32-17 5-26 14-30 32-4-18-13-27-30-32 17-6 26-15 30-32Z" fill="url(#gold)"/>
+  <text x="256" y="458" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="70" fill="#1b2f6b">Alyafie</text>
+  <text x="256" y="496" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="25" letter-spacing="6" fill="#1b4f9c">eCommerce</text>
+</svg>

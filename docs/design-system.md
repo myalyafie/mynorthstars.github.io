@@ -7,10 +7,10 @@ The design system encodes the corporate hierarchy once and reuses it everywhere:
 
 ```
 Alyafie Group            ← parent identity (never a tab)
-├── NorthStar Travel              ← sibling business
+├── Alyafie Travel              ← sibling business
 ├── Al-Gharamah Medical Tourism   ← sibling business
 ├── Alyafie eCommerce           ← sibling business
-└── Yusof Ventures            ← sibling business
+└── Alyafie Ventures            ← sibling business
 ```
 
 ## 1. Packages
@@ -114,7 +114,7 @@ same font class. Stacks are declared in the `@theme` block of `globals.css`
 import { GROUP, BUSINESSES, BUSINESS_ORDER, businessForPath } from '@northstars/branding';
 
 GROUP.name                       // 'Alyafie Group'
-BUSINESSES.travel.name           // 'NorthStar Travel'
+BUSINESSES.travel.name           // 'Alyafie Travel'
 BUSINESS_ORDER                  // ['travel', 'medical', 'ecommerce', 'ventures'] – Travel first
 businessForPath('/ecommerce/')   // 'ecommerce'
 businessForPath('/group/')       // null – the parent is not a business

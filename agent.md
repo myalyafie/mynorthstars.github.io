@@ -13,6 +13,24 @@ It must NEVER contain secrets – only where to find them.
 > **Architecture overview:** `architecture.md` is the single-page map of the frontend,
 > Worker, D1/KV/R2, AI assistants, pricing and deployment.
 
+> **Two separate projects — do not mix them:**
+> 1. **Alyafie Group (this repository):** GitHub `myalyafie/nextjs-web-app.github.io`,
+>    deployed on **Cloudflare** at `alyafie.my` (+ `*.alyafie.my`). The Next.js site,
+>    admin, Worker/API, D1, KV and R2 all belong here. **Cloudflare manages `alyafie.my` only.**
+> 2. **NorthStar Travel (separate project):** GitHub `northstar20251/travel` — a standalone
+>    static site served via **GitHub Pages + Namecheap DNS** at `northstars.my`
+>    (`tour.northstars.my` alias). It is **NOT in Cloudflare**, not part of Alyafie, and
+>    must never receive Alyafie branding. It is no longer inside this repository.
+>
+> Both may be maintained from the same PC, but always in their own repositories. Do not
+> copy Alyafie changes into `northstar20251/travel`, and do not add NorthStar/Cloudflare
+> records back into this project.
+>
+> **Pending Alyafie migrations:** email addresses still use `@northstars.my` and payments
+> still use the shared Stripe account **NORTH STAR SERVICES**. The planned switch to
+> `@alyafie.my` + dedicated **Alyafie Group** Stripe account is documented in
+> `docs/alyafie-migration.md` and is already prepared in the code/KV config.
+
 ## Project
 
 **Alyafie Group** – multi-business website for an Arabic-first group based in
@@ -23,10 +41,10 @@ Admin panel: https://alyafie.my/admin/. API: https://alyafie.my/api/*.
 **Yusof Nasir Al-Gharamah** (founder & CEO) and owns four businesses with
 independent revenue:
 
-- **NorthStar Travel** – `/` (travel agency: packages, guide, booking)
+- **Alyafie Travel** – `/` (travel agency: packages, guide, booking)
 - **Al-Gharamah Medical Tourism** – `/medical/` (medical tourism: Malaysian hospitals, health screening & treatment packages, visa, stay, Arabic companion)
 - **Alyafie eCommerce** – `/ecommerce/` (umbrella: **Alyafie Online Store** plus the Al-Gharamah grocery with its physical storeroom and dropshipping; the Al-Gharamah restaurant is at `/restaurant/`) – see `docs/business-guidelines.md`
-- **Yusof Ventures** – `/ventures/` (business partnership, company setup, consulting, and second-home scouting / MM2H — "Venture & Second Home")
+- **Alyafie Ventures** – `/ventures/` (business partnership, company setup, consulting, and second-home scouting / MM2H — "Venture & Second Home")
 
 The group overview is `/group/`. Staff of one company do not expect revenue from the others.
 
@@ -55,6 +73,9 @@ The group overview is `/group/`. Staff of one company do not expect revenue from
 ### `workers/api/` (Cloudflare Worker)
 - `src/worker.mjs` – all admin, orders, leads, stock, reports, analytics, chat/calls endpoints
 - `src/schema.mjs` – D1 schema SQL (tables/indexes) applied by `ensureSchema()`
+- `src/http.mjs` – HTTP/CORS/cookie/IP/body helpers, `fetchT` (10 s timeout)
+- `src/shared.mjs` – per-business mailboxes, report groups, business path scoping, KV `listAll`
+- `src/analytics-report.mjs` – daily analytics email report (Cloudflare GraphQL Analytics)
 - `src/heritageSeed.mjs` – seed data for the heritage catalogue
 - `test/worker.test.mjs` – Worker tests (node:test)
 - `migrations/` – D1 schema migrations
@@ -181,16 +202,23 @@ Payment architecture:
 - Fixed Payment Links: `PAYMENT_LINKS` in `apps/web/src/catalogue/index.ts`.
 - Dynamic checkout: `POST /api/checkout`; `stripeKeyFor(pkgId)` reads
   `config:stripe_key_<thread>` (`travel` or `ecommerce`; `services-*` maps to
-  `ecommerce`) then falls back to `config:stripe_key`.
-- Webhook: `/api/stripe-webhook` verifies `STRIPE_WEBHOOK_SECRET` or
-  `config:stripe_webhook_secret_<thread>` and stores paid orders in KV.
+  `ecommerce`), then `config:stripe_key_group` (dedicated Alyafie Group
+  account), then `config:stripe_key`.
+- Webhook: `/api/stripe-webhook` verifies `STRIPE_WEBHOOK_SECRET` or any
+  `config:stripe_webhook_secret_*` (including `_group`) and stores paid orders in KV.
+- Migration to the dedicated **Alyafie Group** Stripe account and `@alyafie.my`
+  mailboxes is prepared in `docs/alyafie-migration.md`.
 - Tooling: `stripe-packages.json` + `create-stripe-links.ps1` create
   Product/Price/Payment Link objects via the Stripe API.
 
 Sandbox testing (test mode, no real money):
 - Test card: `4242 4242 4242 4242`, any future expiry, any CVC; FPX banks are simulated.
-- No Stripe **test** API key is stored on this machine. For sandbox API calls, create
-  one in test mode and save it as `stripe-test.key` (not `stripe.key`).
+- Hosted checkout smoke test: `E2E_STRIPE=1 pnpm test:stripe-sandbox` (Playwright,
+  sandbox Payment Link `test_28E14oaGj4IM4iH4cH0x200`).
+- API-level contract test: `STRIPE_TEST_KEY=sk_test_... pnpm test:stripe-api`
+  (or save the key as `stripe-test.key`, gitignored). It creates a test Product/Price,
+  a Checkout Session, checks the webhook subscriptions and cleans up; no key = SKIP.
+  No Stripe **test** API key is stored on this machine yet — create one in test mode.
 
 Caveats:
 - FPX is only shown to customers in Malaysia paying in MYR; cards have a minimum amount.
@@ -339,8 +367,11 @@ sessions are HttpOnly cookies (`sessions` table). Sign-in/out fires
 
 ## Routing & deployment
 
-- `northstars.my/*` → Cloudflare Pages project `northstars-my` (Next.js static export)
-- `northstars.my/api/*` → Cloudflare Worker `northstar-api`
+- `northstars.my`, `tour.northstars.my` → **separate partner NorthStar static site**, external repo `https://github.com/northstar20251/travel`, served via GitHub Pages + Namecheap DNS. Not in Cloudflare, not an Alyafie property.
+- `alyafie.my` + `*.alyafie.my` → Cloudflare Pages project `northstars-my` (Next.js static export)
+- `alyafie.my/api/*` → Cloudflare Worker `northstar-api`
+- Brand naming: **Alyafie-owned** copy uses **Alyafie Travel**; `northstars.my` static site keeps its NorthStar partner branding and must not get Alyafie branding.
+- Email domain is centralized: `NEXT_PUBLIC_EMAIL_DOMAIN` (site) and `EMAIL_DOMAIN` (`workers/api/wrangler.toml`), both default `northstars.my`; switch both to `alyafie.my` when the mailboxes exist.
 
 ### Deploy commands (verified 2026-12-24)
 

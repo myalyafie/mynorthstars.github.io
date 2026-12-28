@@ -12,6 +12,7 @@ desktop.ini
 
 # Local scratch file (not part of the site)
 stripe_backup_code.txt
+stripe-test.key
 
 # Admin token – NEVER commit (the repo is public)
 admin-token.local.txt

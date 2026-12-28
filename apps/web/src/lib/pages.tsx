@@ -21,7 +21,7 @@ export interface PageDefinition {
  */
 export const PAGES = {
   '': {
-    title: 'NorthStar Travel',
+    title: 'Alyafie Travel',
     description: 'السياحة والسفر: باقات، مرشدون ناطقون بالعربية، وحجز مباشر.'
   },
   medical: {
@@ -35,13 +35,13 @@ export const PAGES = {
       'متجر اليافعي الإلكتروني للمنتجات الحلال، مطعم الغرامة العربي، وبقالة الغرامة العربية — تحت مظلة Alyafie eCommerce في كوالالمبور.'
   },
   ventures: {
-    title: 'Yusof Ventures',
+    title: 'Alyafie Ventures',
     description: 'الاستثمار والأعمال: تأسيس الشركات والاستشارات والشراكات في ماليزيا.'
   },
   group: {
     title: 'مجموعة اليافعي',
     description:
-      'Alyafie Group – الشركة الأم التي تضم NorthStar Travel و Al-Gharamah Medical Tourism و eCommerce و Ventures.'
+      'Alyafie Group – الشركة الأم التي تضم Alyafie Travel و Al-Gharamah Medical Tourism و eCommerce و Ventures.'
   },
   'booking-confirmed': {
     title: 'تم الاستلام',
@@ -50,11 +50,11 @@ export const PAGES = {
   },
   privacy: {
     title: 'سياسة الخصوصية',
-    description: 'سياسة الخصوصية لموقع Northstar Travel: كيف نجمع بياناتكم ونستخدمها ونحميها.'
+    description: 'سياسة الخصوصية لموقع Alyafie Travel: كيف نجمع بياناتكم ونستخدمها ونحميها.'
   },
   terms: {
     title: 'الشروط والأحكام',
-    description: 'الشروط والأحكام لاستخدام موقع Northstar Travel وخدمات السفر عبر واتساب.'
+    description: 'الشروط والأحكام لاستخدام موقع Alyafie Travel وخدمات السفر عبر واتساب.'
   },
   'travel-guide': {
     title: 'دليل ماليزيا للمسافر العربي',
@@ -169,8 +169,8 @@ export function pageJsonLd(key: PageKey, locale: Locale): Record<string, unknown
   if (key === '') {
     Object.assign(node, {
       '@type': ['WebPage', 'TravelAgency'],
-      legalName: 'Northstar Travel',
-      name: 'NorthStar Travel',
+      legalName: 'Alyafie Travel',
+      name: 'Alyafie Travel',
       email: EMAILS.travel.contact,
       telephone: '+60182518164',
       priceRange: 'RM 10 - RM 9,599',
@@ -215,7 +215,7 @@ export function pageJsonLd(key: PageKey, locale: Locale): Record<string, unknown
   } else if (key === 'ventures') {
     Object.assign(node, {
       '@type': ['WebPage', 'Organization'],
-      name: 'Yusof Ventures',
+      name: 'Alyafie Ventures',
       email: EMAILS.ventures.contact
     });
   } else if (key === 'group') {

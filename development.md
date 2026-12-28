@@ -100,7 +100,7 @@ NorthStars_Website/
 
 ```powershell
 # Clone the repo
-git clone https://github.com/mynorthstars/mynorthstars.github.io.git
+git clone https://github.com/myalyafie/nextjs-web-app.github.io.git
 cd NorthStars_Website
 
 # Install dependencies
@@ -333,8 +333,8 @@ rule wins.
 ### Web app (Next.js)
 
 The Next.js app is the production site on `alyafie.my` (Cloudflare Pages; aliases:
-`travel.northstars.my`, `medical|ventures|venture|ecommerce.alyafie.my`; `northstars.my`
-redirects to `travel.northstars.my`).
+`travel.northstars.my`, `medical|ventures|venture|ecommerce.alyafie.my`).
+`northstars.my` serves the static tour site only (`northstars-tour` / `apps/tour/`).
 
 ```powershell
 pnpm build

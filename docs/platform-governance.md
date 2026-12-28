@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-23
 **Platform:** Next.js 16 + Cloudflare Workers + Cloudflare Pages + D1
-**Production Domain:** northstars.my
-**Admin Panel:** northstars.my/admin/
+**Production Domain:** alyafie.my
+**Admin Panel:** alyafie.my/admin/
 
 The access-control model is documented in [`access-control.md`](./access-control.md);
 the mailbox layout in [`email-architecture.md`](./email-architecture.md).
@@ -62,12 +62,12 @@ key `0x4AAAAAAG7THiOqhcrktS76` (public).
 
 | Setting | Value | Where |
 |---------|-------|-------|
-| Turnstile site key (public) | `0x4AAAAAAG7THiOqhcrktS76` | Widget `northstars-admin`, domain `northstars.my` |
-| Web Analytics token (public) | `d54ec6736714411b9373ca7acb947823` | RUM site `northstars.my` |
-| Pages project | `northstars-my` (`northstars-my.pages.dev`) | Custom domain `northstars.my` |
-| Static reference page | `northstars-tour` (`northstars-tour.pages.dev`) | Custom domain `tour.northstars.my` (source: `apps/tour/`) |
+| Turnstile site key (public) | `0x4AAAAAAG7THiOqhcrktS76` | Widget `northstars-admin`, domain `alyafie.my` |
+| Web Analytics token (public) | `d54ec6736714411b9373ca7acb947823` | RUM site `alyafie.my` |
+| Pages project | `northstars-my` (`northstars-my.pages.dev`) | Custom domain `alyafie.my` (and business subdomain aliases) |
+| Partner static site | External (GitHub Pages) | `https://github.com/northstar20251/travel` — separate NorthStar partner site, no Alyafie branding. Removed from Cloudflare. |
 | D1 database | `northstar-admin` (`84cba5ae-b107-43fa-96fb-13e6416e86d6`) | Worker binding `ADMIN_DB` |
-| Worker | `northstar-api` | Route `northstars.my/api/*` |
+| Worker | `northstar-api` | Route `alyafie.my/api/*` (+ business subdomain aliases) |
 | Zero Trust team domain | `autumn-moon-7948.cloudflareaccess.com` | Not used for `/admin/` (no Access application) |
 
 ### Worker secrets (set, values never committed)
@@ -109,7 +109,7 @@ wrangler pages deploy apps/web/out/ --project-name=northstars-my --branch=main
 | Email receiving | Zoho Mail | Free plan | Mailboxes and groups |
 | Analytics | Cloudflare Web Analytics | Unlimited | Cookie-free traffic tracking |
 | Security | Cloudflare WAF/Transform Rules | Unlimited | CSP, rate limiting, CORS |
-| DNS | Cloudflare DNS | Unlimited | northstars.my zone management |
+| DNS | Cloudflare DNS | Unlimited | alyafie.my zone management |
 
 ### Route structure
 
@@ -183,7 +183,7 @@ The permission catalog and the full gate list are in `access-control.md` and
 ### Protection mechanisms
 
 - Rate limiting on write endpoints (per IP, in D1)
-- CSRF origin check (allowlist: `https://alyafie.my`, `https://www.alyafie.my`, the `medical|ventures|venture|ecommerce.alyafie.my` aliases, `https://northstars.my`, `https://travel.northstars.my`)
+- CSRF origin check (allowlist: `https://alyafie.my`, `https://www.alyafie.my`, the `medical|ventures|venture|ecommerce.alyafie.my` aliases)
 - Stripe webhook HMAC-SHA256 signature verification
 - Webhook amount verification against catalogue prices
 - Content-Security-Policy and security headers
@@ -208,7 +208,7 @@ The permission catalog and the full gate list are in `access-control.md` and
 
 ## 🚨 Emergency contacts
 
-- **GitHub repository:** mynorthstars/mynorthstars.github.io
+- **GitHub repository:** myalyafie/nextjs-web-app.github.io
 - **Supreme Leader removal:** direct D1 access only (not available in the platform UI)
 - **Cloudflare account:** cloudflare@northstars.my (Global API Key in Windows Credential Manager)
 - **Stripe account:** NORTH STAR SERVICES (Malaysia, MYR) — live key in the approved temp path

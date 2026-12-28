@@ -68,13 +68,13 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
         'المدير'
       ],
       ar: [
-        `${COMPANY.nameAr} هي الشركة الأم لأربع شركات: NorthStar Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Yusof Ventures. المقر: كوالالمبور، ماليزيا.`,
+        `${COMPANY.nameAr} هي الشركة الأم لأربع شركات: Alyafie Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Alyafie Ventures. المقر: كوالالمبور، ماليزيا.`,
         `المؤسس والرئيس التنفيذي (CEO): ${COMPANY.ceo.name} – البريد: ${COMPANY.ceo.email}.`,
         `القادة الأعلى (Super Admins): ${COMPANY.supremeLeaders.join(' و ')}.`,
         `الموقع الرسمي: ${COMPANY.website}`
       ].join('\n'),
       en: [
-        `${COMPANY.name} is the parent company of NorthStar Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Yusof Ventures, headquartered in Kuala Lumpur, Malaysia.`,
+        `${COMPANY.name} is the parent company of Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures, headquartered in Kuala Lumpur, Malaysia.`,
         `Founder & CEO: ${COMPANY.ceo.name} – ${COMPANY.ceo.email}.`,
         `Supreme Leaders (super admins): ${COMPANY.supremeLeaders.join(' and ')}.`,
         `Official website: ${COMPANY.website}`
@@ -123,11 +123,11 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
     },
     {
       id: 'business-travel',
-      title: 'NorthStar Travel',
+      title: 'Alyafie Travel',
       tags: ['travel', 'tourism', 'booking', 'سفر', 'سياحة', 'حجز', 'باقات'],
-      ar: `NorthStar Travel (${COMPANY.businesses.travel.nameAr}) – وكالة سفر في كوالالمبور: باقات سياحية، جولات، حجوزات، استقبال مطار. البريد: ${businessEmails('travel')}. الصفحة: /`,
+      ar: `Alyafie Travel (${COMPANY.businesses.travel.nameAr}) – وكالة سفر في كوالالمبور: باقات سياحية، جولات، حجوزات، استقبال مطار. البريد: ${businessEmails('travel')}. الصفحة: /`,
       en:
-        'NorthStar Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings, airport transfer. Email: ' +
+        'Alyafie Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings, airport transfer. Email: ' +
         businessEmails('travel') +
         '. Page: /'
     },
@@ -206,7 +206,7 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
     },
     {
       id: 'business-ventures',
-      title: 'Yusof Ventures & Second Home',
+      title: 'Alyafie Ventures & Second Home',
       tags: [
         'ventures',
         'second home',
@@ -223,9 +223,9 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
         'تأسيس شركة',
         'استشارات'
       ],
-      ar: `Yusof Ventures & Second Home (Yusof Business Partnership) – شراكات أعمال، تأسيس شركات أجنبية في ماليزيا، ضمان محلي، استشارات وإدارة عمليات، وجولات استكشاف مخصصة للسكن الثاني قبل التعهد، مع "باقة استكشاف السكن الثاني" (3 باقات حصرية لمستكشفي السكن الثاني) في /ventures/#second-home-packages. البريد: ${businessEmails('ventures')}. الصفحة: /ventures/`,
+      ar: `Alyafie Ventures & Second Home (Yusof Business Partnership) – شراكات أعمال، تأسيس شركات أجنبية في ماليزيا، ضمان محلي، استشارات وإدارة عمليات، وجولات استكشاف مخصصة للسكن الثاني قبل التعهد، مع "باقة استكشاف السكن الثاني" (3 باقات حصرية لمستكشفي السكن الثاني) في /ventures/#second-home-packages. البريد: ${businessEmails('ventures')}. الصفحة: /ventures/`,
       en:
-        'Yusof Ventures & Second Home (Yusof Business Partnership) – business partnerships, foreign company setup in Malaysia, local guarantor, consulting and operations, plus tailored second-home scouting tours before you commit, with the "Get to Know Your Second Home First: Explorer Package" (3 exclusive second-home explorer packages) at /ventures/#second-home-packages. Email: ' +
+        'Alyafie Ventures & Second Home (Yusof Business Partnership) – business partnerships, foreign company setup in Malaysia, local guarantor, consulting and operations, plus tailored second-home scouting tours before you commit, with the "Get to Know Your Second Home First: Explorer Package" (3 exclusive second-home explorer packages) at /ventures/#second-home-packages. Email: ' +
         businessEmails('ventures') +
         '. Page: /ventures/'
     },
@@ -251,8 +251,8 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
         'مورد',
         'جملة'
       ],
-      ar: 'للتعاون التجاري والشراكات والاستثمار والتوريد: Yusof Ventures – v.sales@northstars.my أو v.contact@northstars.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@northstars.my أو group@northstars.my. الصفحة: /ventures/',
-      en: 'For business deals, partnerships, investment or wholesale: Yusof Ventures – v.sales@northstars.my or v.contact@northstars.my. You can also reach the CEO: yusof@northstars.my or group@northstars.my. Page: /ventures/'
+      ar: 'للتعاون التجاري والشراكات والاستثمار والتوريد: Alyafie Ventures – v.sales@northstars.my أو v.contact@northstars.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@northstars.my أو group@northstars.my. الصفحة: /ventures/',
+      en: 'For business deals, partnerships, investment or wholesale: Alyafie Ventures – v.sales@northstars.my or v.contact@northstars.my. You can also reach the CEO: yusof@northstars.my or group@northstars.my. Page: /ventures/'
     },
     {
       id: 'conversation',

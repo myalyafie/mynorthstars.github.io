@@ -1,8 +1,8 @@
-# API map – Northstar Worker
+# API map – Alyafie Worker
 
 Every route served by `workers/api/src/worker.mjs` (audited from the source,
 2026-12-23). Base URL: `https://alyafie.my/api` (the same Worker also serves
-`northstars.my`, `travel.northstars.my` and `medical|ventures|venture|ecommerce.alyafie.my`
+`medical|ventures|venture|ecommerce.alyafie.my`
 — CORS/CSRF allowlist covers all of them). Admin routes use an
 HttpOnly `ns_admin_session` cookie set by OTP login (a Bearer session token is
 still accepted for API clients/tests) and an RBAC permission; `super_admin`

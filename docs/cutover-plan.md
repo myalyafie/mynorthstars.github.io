@@ -4,7 +4,7 @@ Status: **executed.** Production cutover completed on 2026-12-22. Next.js static
 
 ## 1. Current production architecture
 
-- **Hosting:** GitHub Pages from `main` of `mynorthstars/mynorthstars.github.io` (static HTML, CNAME `northstars.my`).
+- **Hosting:** GitHub Pages from `main` of `myalyafie/nextjs-web-app.github.io` (static HTML, CNAME `northstars.my`).
 - **Edge:** Cloudflare DNS/proxy for the zone, HSTS + security headers via a Transform Rule.
 - **API:** Cloudflare Worker `northstar-api` on route `northstars.my/api/*`, KV `northstar-orders`, cron `0 13 * * *`.
 - **Payments:** Stripe (Malaysia, MYR) – fixed Payment Links + dynamic `/api/checkout`; webhook → Worker.

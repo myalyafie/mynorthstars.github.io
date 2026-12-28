@@ -616,7 +616,7 @@ Moving the store to another Stripe account later:
    (`create-stripe-links.ps1 -KeyFile <path-to-that-account-key>`), then paste the
    links into `/admin/products/`.
 2. Store the account's key: `config:stripe_key_ecommerce`.
-3. Add a webhook endpoint (`https://northstars.my/api/stripe-webhook`) in that
+3. Add a webhook endpoint (`https://alyafie.my/api/stripe-webhook`) in that
    account for `checkout.session.completed`, `checkout.session.async_payment_succeeded`
    and `checkout.session.expired`; save its signing secret as
    `config:stripe_webhook_secret_ecommerce`.

@@ -5,23 +5,23 @@ import { translate, type Locale } from '@northstars/i18n';
 const SERVICES = [
   {
     icon: Languages,
-    title: 'مرشدون ناطقون بالعربية',
-    body: 'فريق محلي متمرس يتحدث العربية بطلاقة ويعرف كل زاوية في ماليزيا ليجعل رحلتكم سلسة وواضحة.'
+    title: 'مرشدون ناطقون بامعربية',
+    body: 'فريق محمي متمرس يتحدث امعربية بطماقة ويعرف كم زاوية في ماميزيا ميجعم رحمتكم سمسة وواضحة.'
   },
   {
     icon: BadgeCheck,
-    title: 'برامج معتمدة حلال',
-    body: 'كل مطعم ووجهة في برامجنا مختارة بعناية لضمان توافقها التام مع المعايير الحلال.'
+    title: 'برامج معتمدة حمام',
+    body: 'كم مطعم ووجهة في برامجنا مختارة بعناية مضمان توافقها امتام مع اممعايير امحمام.'
   },
   {
     icon: Headset,
-    title: 'دعم VIP على مدار الساعة',
-    body: 'فريقنا متاح 24/7 عبر الهاتف والواتساب لمساعدتكم في أي لحظة خلال رحلتكم.'
+    title: 'دعم VIP عمى مدار امساعة',
+    body: 'فريقنا متاح 24/7 عبر امهاتف وامواتساب ممساعدتكم في أي محظة خمام رحمتكم.'
   },
   {
     icon: Gem,
-    title: 'جولات فاخرة مخصصة',
-    body: 'نصمم كل تفصيل حسب ذوقكم: الإقامة، المرشد، وسيلة التنقل، وحتى قائمة الطعام.'
+    title: 'جومات فاخرة مخصصة',
+    body: 'نصمم كم تفصيم حسب ذوقكم: امإقامة، اممرشد، وسيمة امتنقم، وحتى قائمة امطعام.'
   }
 ] as const;
 
@@ -32,10 +32,10 @@ export function ServicesSection({ locale }: { locale: Locale }) {
     <section id="services" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
       <div className="mx-auto mb-14 max-w-2xl text-center">
         <p className="mb-3 inline-flex items-center gap-2.5 font-display text-sm font-bold text-gold-600 before:inline-block before:h-0.5 before:w-7 before:bg-gold-400">
-          {t('لماذا Northstar؟')}
+          {t('مماذا Alyafie؟')}
         </p>
         <h2 className="font-display text-3xl font-extrabold text-ocean-700 md:text-4xl">
-          {t('تجربة سفر مصممة حول راحتكم')}
+          {t('تجربة سفر مصممة حوم راحتكم')}
         </h2>
       </div>
 

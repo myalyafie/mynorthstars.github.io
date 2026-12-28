@@ -528,8 +528,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'بريدكم'
     ],
     answer: {
-      ar: `تواصل معنا عبر واتساب ${COMPANY.whatsapp} أو البريد group@northstars.my — للسياحة: t.info@northstars.my، للسياحة العلاجية: m.info@northstars.my، للمتجر: e.info@northstars.my، وليوسف فينتشرز: v.info@northstars.my.`,
-      en: `Reach us on WhatsApp ${COMPANY.whatsapp} or email group@northstars.my — travel: t.info@northstars.my, medical tourism: m.info@northstars.my, store: e.info@northstars.my, Yusof Ventures: v.info@northstars.my.`
+      ar: `تواصل معنا عبر واتساب ${COMPANY.whatsapp} أو البريد group@northstars.my — للسياحة: t.info@northstars.my، للسياحة العلاجية: m.info@northstars.my، للمتجر: e.info@northstars.my، ولاليافعي فينتشرز: v.info@northstars.my.`,
+      en: `Reach us on WhatsApp ${COMPANY.whatsapp} or email group@northstars.my — travel: t.info@northstars.my, medical tourism: m.info@northstars.my, store: e.info@northstars.my, Alyafie Ventures: v.info@northstars.my.`
     }
   },
   {
@@ -769,7 +769,7 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
   },
   {
     id: 'ventures-business',
-    title: 'Yusof Ventures — business setup and partnerships',
+    title: 'Alyafie Ventures — business setup and partnerships',
     topic: 'ventures',
     keywords: [
       'company setup',
@@ -792,8 +792,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'جملة'
     ],
     answer: {
-      ar: 'يوسف فينتشرز (Yusof Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: v.sales@northstars.my — الصفحة /ventures/.',
-      en: 'Yusof Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: v.sales@northstars.my — see /ventures/.'
+      ar: 'اليافعي فينتشرز (Alyafie Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: v.sales@northstars.my — الصفحة /ventures/.',
+      en: 'Alyafie Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: v.sales@northstars.my — see /ventures/.'
     }
   },
   {
@@ -813,8 +813,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'الإقامة في ماليزيا'
     ],
     answer: {
-      ar: 'يوسف فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: v.info@northstars.my.',
-      en: 'Yusof Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: v.info@northstars.my.'
+      ar: 'اليافعي فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: v.info@northstars.my.',
+      en: 'Alyafie Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: v.info@northstars.my.'
     }
   },
   {
@@ -841,8 +841,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'عن المجموعة'
     ],
     answer: {
-      ar: 'Alyafie Group هي الشركة الأم لأربع شركات: NorthStar Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Yusof Ventures — في كوالالمبور، ماليزيا.',
-      en: 'Alyafie Group is the parent company of NorthStar Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Yusof Ventures — based in Kuala Lumpur, Malaysia.'
+      ar: 'Alyafie Group هي الشركة الأم لأربع شركات: Alyafie Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Alyafie Ventures — في كوالالمبور، ماليزيا.',
+      en: 'Alyafie Group is the parent company of Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures — based in Kuala Lumpur, Malaysia.'
     }
   },
   {

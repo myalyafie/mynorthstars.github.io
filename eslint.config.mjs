@@ -55,15 +55,6 @@ export default [
     }
   },
   {
-    // tour.northstars.my static site: browser script + build-time Node generator.
-    files: ['apps/tour/assets/**/*.js'],
-    languageOptions: { globals: globals.browser }
-  },
-  {
-    files: ['apps/tour/**/*.mjs'],
-    languageOptions: { globals: globals.node }
-  },
-  {
     files: ['*.mjs', '*.ts', 'packages/config/**/*.mjs', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node }
   },

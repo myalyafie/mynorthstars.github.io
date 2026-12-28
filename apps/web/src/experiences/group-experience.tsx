@@ -138,7 +138,7 @@ export function GroupExperience({ locale }: { locale: Locale }) {
             </h2>
             <p className="text-sm leading-relaxed text-ocean-500">
               {t('كل شركة تعمل بميزانيتها وإيراداتها المستقلة: فريق')}{' '}
-              <strong className="text-ocean-700">NorthStar Travel</strong>{' '}
+              <strong className="text-ocean-700">Alyafie Travel</strong>{' '}
               {t(
                 'لا يعتمد على إيرادات التجارة الإلكترونية أو الاستثمار، والعكس صحيح. هذا يعكس الهيكل المالي لكل شركة بوضوح ويعطي كل فريق عمل مسؤولياته وأهدافه الخاصة.'
               )}

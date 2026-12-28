@@ -49,10 +49,10 @@ describe('brands', () => {
   it('exposes the parent and the four siblings exactly once', () => {
     expect(GROUP.name).toBe('Alyafie Group');
     expect(BUSINESS_ORDER.map((key) => BUSINESSES[key].name)).toEqual([
-      'NorthStar Travel',
+      'Alyafie Travel',
       'Al-Gharamah Medical Tourism',
       'Alyafie eCommerce',
-      'Yusof Ventures'
+      'Alyafie Ventures'
     ]);
   });
 

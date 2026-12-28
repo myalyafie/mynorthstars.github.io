@@ -36,6 +36,8 @@ export interface Env {
   // ---------- Other secrets / config ----------
   STRIPE_WEBHOOK_SECRET?: string;
   STRIPE_KEY?: string;
+  /** Business mailbox domain; defaults to northstars.my. Set to alyafie.my after migration. */
+  EMAIL_DOMAIN?: string;
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
   ADMIN_SEED_EMAIL?: string;

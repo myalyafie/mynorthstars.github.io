@@ -1,6 +1,8 @@
 # Alyafie Group website
 
-Website for **Alyafie Group** (NorthStar Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Yusof Ventures), based in Kuala Lumpur, Malaysia.
+Website for **Alyafie Group** (Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures), based in Kuala Lumpur, Malaysia.
+
+> **Two separate projects:** this repo is **Alyafie Group** (`myalyafie/nextjs-web-app.github.io` → Cloudflare → `alyafie.my`). **NorthStar Travel** is a separate static site in `northstar20251/travel`, hosted on GitHub Pages + Namecheap DNS at `northstars.my` — never in Cloudflare and never Alyafie-branded. Email stays `@northstars.my` and Stripe stays on NORTH STAR SERVICES until the planned migration in `docs/alyafie-migration.md`.
 
 **Live site:** https://alyafie.my
 **Admin panel:** https://alyafie.my/admin/ (OTP-protected, RBAC: super_admin / admin / staff)
@@ -81,7 +83,7 @@ NorthStars_Website/
 
 ```powershell
 # Clone the repo
-git clone https://github.com/mynorthstars/mynorthstars.github.io.git
+git clone https://github.com/myalyafie/nextjs-web-app.github.io.git
 cd NorthStars_Website
 
 # Install dependencies
@@ -210,17 +212,16 @@ To add a new shared package, create it under `packages/` with a `package.json`, 
 
 ## Hosting and DNS
 
-- **DNS:** Cloudflare (both domains registered at Namecheap): zones `alyafie.my` and `northstars.my`.
+- **DNS:** Cloudflare for `alyafie.my`; `northstars.my` DNS is on Namecheap (no longer in Cloudflare).
 - **Website:** Cloudflare Pages project `northstars-my` (Next.js static export).
   - `alyafie.my` — **primary/canonical** domain; its root is URL-rewritten to `/ecommerce/` at the edge.
   - `medical.alyafie.my`, `ventures.alyafie.my`, `venture.alyafie.my`, `ecommerce.alyafie.my` — business aliases (root rewritten to the matching section).
-  - `travel.northstars.my` — NorthStar Travel partner URL (serves the Travel home).
-  - `northstars.my` — 301 → `travel.northstars.my` for HTML; `/api/*` stays on the Worker (the Stripe webhook lives on `northstars.my`).
-- **API:** Worker `northstar-api` on the `/api/*` routes for `alyafie.my`, the `*.alyafie.my` aliases, `northstars.my` and `travel.northstars.my` (`workers/api/wrangler.toml`).
+  - `www.alyafie.my` — 301 → `alyafie.my`.
+- **Partner static site (`northstars.my`):** separate NorthStar-branded static site in its own repository: `https://github.com/northstar20251/travel`, served via GitHub Pages + Namecheap DNS. It is **not** an Alyafie property, carries no Alyafie branding, and is no longer hosted or routed through Cloudflare.
+- **API:** Worker `northstar-api` on the `/api/*` routes for `alyafie.my` and the `*.alyafie.my` aliases (`workers/api/wrangler.toml`).
 - **SEO canonical:** `https://alyafie.my` (canonical/OG/JSON-LD, sitemap, robots).
-- **Tour reference site:** separate Pages project `northstars-tour` at `tour.northstars.my` (`apps/tour/`).
-- **Email (inbound):** Zoho Mail – MX, SPF, DKIM and DMARC records in Cloudflare DNS; mailboxes remain `@northstars.my`. Per-business mailboxes are documented in `docs/email-architecture.md`.
-- **Stripe:** webhook endpoint `https://northstars.my/api/stripe-webhook`; checkout return URLs are on `northstars.my` (each business will get its own Stripe account later).
+- **Email (inbound):** Zoho Mail — MX, SPF, DKIM and DMARC records in Cloudflare DNS; mailboxes remain `@northstars.my`. Per-business mailboxes are documented in `docs/email-architecture.md`. The domain is centralized (`NEXT_PUBLIC_EMAIL_DOMAIN` on the site, `EMAIL_DOMAIN` on the Worker) for the future `@alyafie.my` migration.
+- **Stripe:** webhook endpoint `https://alyafie.my/api/stripe-webhook`; checkout return URLs are on `https://alyafie.my` (each business will get its own Stripe account later). The dedicated Alyafie Group account can be introduced with `config:stripe_key_group` — see `docs/alyafie-migration.md`.
 - **SSL/TLS:** Full (strict), Always Use HTTPS, HSTS.
 - **Security headers:** Cloudflare Transform Rule, kept in sync with `apps/web/public/_headers`, plus the Pages nonce-CSP middleware (`functions/_middleware.js`).
 
@@ -255,16 +256,16 @@ Authentication: OTP email login with rate limiting (5 wrong codes → 15-minute 
 Stripe Malaysia (FPX + cards) is wired through the Worker:
 
 - Fixed Payment Links live in `apps/web/src/catalogue/index.ts` (`PAYMENT_LINKS`).
-- Dynamic checkout: `POST /api/checkout` (Worker) creates a Stripe Checkout Session; `stripeKeyFor(pkgId)` reads `config:stripe_key_<thread>` (`travel` or `ecommerce`; `services-*` products map to `ecommerce`) then falls back to `config:stripe_key`.
+- Dynamic checkout: `POST /api/checkout` (Worker) creates a Stripe Checkout Session; `stripeKeyFor(pkgId)` reads `config:stripe_key_<thread>` (`travel` or `ecommerce`; `services-*` products map to `ecommerce`), then `config:stripe_key_group`, then `config:stripe_key`.
 - The webhook `/api/stripe-webhook` verifies the signature (main `STRIPE_WEBHOOK_SECRET` or `config:stripe_webhook_secret_<thread>`) and records paid orders.
 - Until payment links are configured, the booking wizard hands orders over to WhatsApp.
 
 ### Multi-account Stripe (future)
 
-Today all revenue goes to one Stripe account (NORTH STAR SERVICES). The owner has said eCommerce has another bank account and Ventures may follow, so per-thread Stripe accounts may come later. No code change is needed to split:
+Today all revenue goes to one Stripe account (NORTH STAR SERVICES). The planned dedicated **Alyafie Group** account can be activated without code changes by setting `config:stripe_key_group` (all businesses) and `config:stripe_webhook_secret_group` in Worker KV; per-business keys still override it. The owner has said eCommerce has another bank account and Ventures may follow, so per-thread Stripe accounts may come later. Full steps: `docs/alyafie-migration.md`. No code change is needed to split:
 
 1. Store the new account's secret key in KV: `config:stripe_key_ecommerce` (or `config:stripe_key_ventures`).
-2. In the new Stripe account, create a webhook endpoint `https://northstars.my/api/stripe-webhook` and store its signing secret as `config:stripe_webhook_secret_ecommerce`.
+2. In the new Stripe account, create a webhook endpoint `https://alyafie.my/api/stripe-webhook` and store its signing secret as `config:stripe_webhook_secret_ecommerce`.
 3. Recreate the fixed Payment Links under the new account and update `PAYMENT_LINKS`.
 
 ---
@@ -273,11 +274,10 @@ Today all revenue goes to one Stripe account (NORTH STAR SERVICES). The owner ha
 
 | Service | Value |
 |---------|-------|
-| Cloudflare zone `northstars.my` | `c590dec8a10975f4d9741dcd6fdedeb5` |
 | Cloudflare zone `alyafie.my` | `d29dc981fd860a88e22c669c769accf1` |
 | Cloudflare account | `8b68b0bca686504f41c713b6a7f5fed0` |
 | Workers KV namespace `northstar-orders` | `99b19ad8234842c2a142a0f3a4e07624` |
-| Worker name | `northstar-api` (routes: `northstars.my/api/*`, `travel.northstars.my/api/*`, `alyafie.my/api/*`, `medical\|ventures\|venture\|ecommerce.alyafie.my/api/*`) |
+| Worker name | `northstar-api` (routes: `alyafie.my/api/*`, `medical\|ventures\|venture\|ecommerce.alyafie.my/api/*`) |
 | Stripe account | NORTH STAR SERVICES (Malaysia, MYR) |
 | Stripe shipping rates | `shr_1UotoeRGnsR6KcrLDz89Qbew` (KLIA → Kuala Lumpur hotel), `shr_1UotoeRGnsR6KcrL6dYw4MOE` (international shipping) |
 

@@ -1,4 +1,4 @@
-# NorthStar Travel – Functionality Inventory (migration record)
+# Alyafie Travel – Functionality Inventory (migration record)
 
 Reference implementation: the static Travel site that has since been retired
 (`index.html`, `assets/js/*`, `assets/i18n/*`, `workers/northstar-api`).

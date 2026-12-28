@@ -27,9 +27,9 @@ test.describe('parent company header', () => {
 });
 
 test.describe('business tabs', () => {
-  test('NorthStar Travel is active by default', async ({ page }) => {
+  test('Alyafie Travel is active by default', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('link', { name: /NorthStar Travel/ }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
       'aria-current',
       'page'
     );
@@ -55,12 +55,12 @@ test.describe('business tabs', () => {
 
   test('direct navigation and refresh keep the active business', async ({ page }) => {
     await page.goto('/ventures/');
-    await expect(page.getByRole('link', { name: /Yusof Ventures/ }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Alyafie Ventures/ }).first()).toHaveAttribute(
       'aria-current',
       'page'
     );
     await page.reload();
-    await expect(page.getByRole('link', { name: /Yusof Ventures/ }).first()).toHaveAttribute(
+    await expect(page.getByRole('link', { name: /Alyafie Ventures/ }).first()).toHaveAttribute(
       'aria-current',
       'page'
     );
@@ -75,7 +75,7 @@ test.describe('business tabs', () => {
       .click();
     await expect(page).toHaveURL(/\/ecommerce\/$/);
     await page
-      .getByRole('link', { name: /Yusof Ventures/ })
+      .getByRole('link', { name: /Alyafie Ventures/ })
       .first()
       .click();
     await expect(page).toHaveURL(/\/ventures\/$/);
@@ -94,10 +94,10 @@ test.describe('business tabs', () => {
   test('all business tabs stay visible at this viewport', async ({ page }) => {
     await page.goto('/');
     for (const name of [
-      /NorthStar Travel/,
+      /Alyafie Travel/,
       /Al-Gharamah Medical Tourism/,
       /Alyafie eCommerce/,
-      /Yusof Ventures/
+      /Alyafie Ventures/
     ]) {
       await expect(page.getByRole('link', { name }).first()).toBeVisible();
     }

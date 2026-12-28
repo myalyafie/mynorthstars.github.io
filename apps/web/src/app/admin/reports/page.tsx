@@ -231,7 +231,7 @@ export default function AdminReports() {
               (f.dropAtPayment || 0)
           ]
         : [
-            '🌙 Northstar daily report – ' + latest.date,
+            '🌙 Alyafie daily report – ' + latest.date,
             '👣 Visits: ' + (latest.visits || 0) + (top ? ' (' + top + ')' : ''),
             '📦 Package clicks: ' + (f.packageClicks || 0),
             '🧭 Booking started: ' +

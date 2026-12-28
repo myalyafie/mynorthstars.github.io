@@ -263,7 +263,7 @@ function SecondHomeCards({ locale }: { locale: Locale }) {
   );
 }
 
-/** The 3 second-home explorer packages – exclusive to Yusof Ventures. */
+/** The 3 second-home explorer packages – exclusive to Alyafie Ventures. */
 export function SecondHomePackages({ locale }: { locale: Locale }) {
   return (
     <CurrencyProvider>
