@@ -41,6 +41,9 @@ are separate from admin RBAC.
 | POST | `/auth/recover` | Reset the password with the recovery code; rotates the code and revokes sessions |
 | POST | `/auth/logout` | Clear the session cookie |
 | GET / PATCH | `/profile` | Read / update the customer profile (session) |
+| GET | `/profile/bookings` | Customer's travel bookings by account email (session) |
+| GET | `/profile/inquiries` | Customer's saved quote/contact requests (session) |
+| POST / DELETE | `/profile/photo` | Upload / remove the customer's profile photo (session) |
 | POST | `/profile/password` | Change the password (max 5 changes/day) |
 
 ## Public – travel & shared
@@ -102,7 +105,8 @@ are separate from admin RBAC.
 
 | Method | Path | Permission |
 |---|---|---|
-| GET | `/admin/orders` | `orders.view` – merged D1 + KV list with `?q&type&status&from&to&sort&dir&limit&offset` |
+| GET | `/admin/orders` | `orders.view` - merged D1 + KV list with `?q&type&status&from&to&sort&dir&limit&offset`; `compact=1` returns slim rows without hydrating child tables |
+| GET | `/admin/customers/profiles` | `orders.view` - customer profile snapshots for unified-customers insights |
 | GET | `/admin/orders/:ref` | `orders.view` |
 | PUT | `/admin/orders/:ref/status` | `orders.update_status` |
 | GET | `/admin/orders/:ref/risk` | `orders.view` (Stripe Radar) |

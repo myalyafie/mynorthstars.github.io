@@ -58,7 +58,7 @@ do arrive have no reason to leave their contact details.**
 | Stock/Unsplash photos, no real trip photos | Luxury buyers can smell stock photos; it signals "this agency has never actually run this trip". | Replace hero + destination + package images with real photos from real trips; add a "recent trips" gallery. |
 | Testimonials with initials ("س.ع") + "4.9/5" + "+12,000 travellers" claims | For a brand-new site these read as fabricated — worse than no testimonials, because one Google search disproves them. | Collect real reviews: full name, photo, city, destination, 20–30s WhatsApp voice/video clips. 3 real reviews beat 12,000 fake "travellers". Link real Google reviews. |
 | No external proof | Nothing links out to independent review platforms. | Google Business Profile (Maps listing) + review link; TripAdvisor later. |
-| No real faces | The "team" is one name (Abdulrahman) with no photo. | Add real photos of the founder/guides with names and languages spoken. Gulf buyers buy from people, not websites. |
+| No real faces | The "team" is one name (Mahmud Alyafie) with no photo. | Add real photos of the founder/guides with names and languages spoken. Gulf buyers buy from people, not websites. |
 
 ### 2.3 Offer & pricing presentation
 

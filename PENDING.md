@@ -107,10 +107,11 @@ Last updated: 2026-12-26
 Recorded after the 2026-12-23 audit round so they are not lost (full report:
 `docs/enterprise-audit-2026-12-26.md`):
 
-- **Orders list query** – `/api/admin/orders` still reads up to 2,000 orders and
-  the whole `order_items`/`shipments` tables per request before paginating in
-  memory. Fine at the current volume; move to SQL `LIMIT/OFFSET` plus
-  `WHERE business = ?` when the order book grows.
+- **Orders list query (updated 2026-12-30)** - the paginated orders list is
+  SQL-side and scoped by business. Customers/inquiries now request
+  `compact=1` (no child-row hydration). The legacy full array path still merges
+  KV rows in memory when callers explicitly request `full=1`; keep an eye on it
+  as volume grows.
 - **Cart price freshness** – the cart keeps the price recorded when the item was
   added (the Worker re-prices at checkout). The panel now labels the subtotal as
   an estimate; refresh lines from `/api/products` on mount if it matters.
@@ -120,10 +121,17 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
 - **Observability** – request ids + structured error logs and the client
   `js_error` ops alert are in place; add Sentry or a Tail Worker consumer for
   full trace/error aggregation.
-- **CSP `'unsafe-inline'`** – the static export inlines Next.js bootstrap
-  scripts; replacing it needs per-page hashes/nonces (or an edge transform).
-- **Worker module size** – `worker.mjs` (~12k lines) should be split into
+- **CSP `'unsafe-inline'` (updated 2026-12-30)** - the Pages Function
+  `functions/_middleware.js` now rewrites every HTML response to a per-request
+  nonce and removes script `'unsafe-inline'`. Residual risk: deploying without
+  the repo-root `functions/` directory would fall back to `_headers`; always
+  deploy Pages from the repository root (or gate it in CI).
+- **Worker module size** - `worker.mjs` (~12k lines) should be split into
   `src/routes/*` + `src/lib/*`.
+- **Additional 2026-12-30 hardening follow-ups** - see
+  `docs/hardening-2026-12-30.md` for the full fixed/residual list (OTP
+  fail-closed pepper, lockout DoS, analytics conversion trust, server-side
+  image re-encoding, client error-log spam, font preload/performance).
 
 ---
 
