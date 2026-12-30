@@ -76,6 +76,16 @@ audit, deployed them, and recorded the remaining non-blocking items.
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` (223),
   `pnpm test:worker` (135) and `pnpm build` all pass.
 
+## Manual / owner actions outstanding
+
+- **Stripe 2FA backup code rotation** — the old plaintext file was deleted from
+  the workspace, but the code must be regenerated in the Stripe Dashboard →
+  Settings → Personal details → Two-step authentication and saved directly in a
+  password manager. Do not paste it into chat or commit it to the repo.
+- **Admin panel backup codes** — if any admin has not generated new 2FA backup
+  codes since the 2026-12-26 pepper rotation, generate them from
+  `/admin/profile/`.
+
 ## Residual (non-blocking) hardening backlog
 
 1. **OTP pepper fail-closed** — if `AUTH_PEPPER` were ever removed, password
