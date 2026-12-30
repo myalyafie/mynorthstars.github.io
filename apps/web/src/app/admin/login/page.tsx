@@ -129,6 +129,7 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [resendDisabled, setResendDisabled] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
+  const [deliveryMode, setDeliveryMode] = useState<'primary' | 'recovery'>('primary');
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [lockedUntil, setLockedUntil] = useState<string | null>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
@@ -215,9 +216,10 @@ export default function AdminLogin() {
     setTurnstileToken(null);
   };
 
-  const requestOtp = async (e: React.FormEvent) => {
+  const requestOtp = async (e: React.FormEvent, useRecovery = false) => {
     e.preventDefault();
     setError('');
+    setDeliveryMode(useRecovery ? 'recovery' : 'primary');
     const resolved = resolveEmail(email);
     if (!resolved || !resolved.includes('@') || !resolved.includes('.')) {
       setError(
@@ -233,7 +235,11 @@ export default function AdminLogin() {
       const res = await fetch(`${API_BASE}/request-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: resolved, turnstile_token: turnstileToken })
+        body: JSON.stringify({
+          email: resolved,
+          turnstile_token: turnstileToken,
+          use_recovery: useRecovery
+        })
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -306,7 +312,11 @@ export default function AdminLogin() {
       const res = await fetch(`${API_BASE}/request-otp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, turnstile_token: turnstileToken })
+        body: JSON.stringify({
+          email,
+          turnstile_token: turnstileToken,
+          use_recovery: deliveryMode === 'recovery'
+        })
       });
       const data = await res.json();
       if (res.ok && data.ok) {
@@ -425,6 +435,18 @@ export default function AdminLogin() {
                     {loading ? t('sending') : t('sendOtp')}
                     <Send className="h-4 w-4" aria-hidden="true" />
                   </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={(event) => {
+                      void requestOtp(event, true);
+                    }}
+                    className="w-full rounded-xl border border-line px-4 py-2.5 text-xs font-bold text-ocean-600 transition-colors hover:bg-sand-50 disabled:opacity-60"
+                  >
+                    {lang === 'ar'
+                      ? 'إرسال الرمز إلى البريد الشخصي المستعاد'
+                      : 'Send the code to my recovery email'}
+                  </button>
                 </form>
               </>
             ) : step === 'otp' ? (
@@ -440,7 +462,11 @@ export default function AdminLogin() {
                     <p className="text-xs text-ocean-500">
                       {t('sentTo')}{' '}
                       <span dir="ltr" className="font-bold text-ocean-700">
-                        {email}
+                        {deliveryMode === 'recovery'
+                          ? lang === 'ar'
+                            ? 'البريد الشخصي المستعاد'
+                            : 'your recovery email'
+                          : email}
                       </span>
                     </p>
                   </div>

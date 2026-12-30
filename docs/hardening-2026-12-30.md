@@ -76,6 +76,20 @@ audit, deployed them, and recorded the remaining non-blocking items.
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` (223),
   `pnpm test:worker` (135) and `pnpm build` all pass.
 
+### Verified personal recovery email (added after the initial pass)
+
+- Admins can set a personal recovery email in **Profile**. The address is not
+  trusted until the admin enters a 6-digit code sent to it
+  (`POST /admin/auth/recovery-email/request` + `/verify`).
+- Once verified, the login screen offers **Send the code to my recovery email**
+  (`POST /admin/auth/request-otp` with `use_recovery: true`). Unknown accounts
+  and accounts without a verified recovery email receive the same generic
+  response, so the option does not reveal registered emails.
+- Changing an admin alias from the Users page clears its verification state;
+  the owner must verify it again.
+- Migration `014_recovery_email.sql` adds `admin_users.alias_verified_at` and
+  `admin_recovery_codes`.
+
 ## Manual / owner actions outstanding
 
 - **Stripe 2FA backup code rotation** — the old plaintext file was deleted from

@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   id TEXT PRIMARY KEY,
   email TEXT UNIQUE NOT NULL COLLATE NOCASE,
   alias_email TEXT,
+  alias_verified_at TEXT,
   name TEXT,
   role TEXT NOT NULL CHECK (role IN ('super_admin', 'admin', 'staff')),
   business TEXT NOT NULL DEFAULT 'group',
@@ -569,6 +570,15 @@ CREATE TABLE IF NOT EXISTS report_recipients (
   UNIQUE (business, email)
 );
 CREATE INDEX IF NOT EXISTS idx_report_recipients_business ON report_recipients (business);
+-- Pending verification codes for an admin's personal recovery email.
+CREATE TABLE IF NOT EXISTS admin_recovery_codes (
+  user_id TEXT PRIMARY KEY REFERENCES admin_users(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 -- Short-lived atomic claims so concurrent refund requests cannot double-refund.
 CREATE TABLE IF NOT EXISTS refund_claims (
   ref TEXT PRIMARY KEY,

@@ -83,6 +83,7 @@ interface Profile {
   id: string;
   email: string;
   alias_email?: string;
+  alias_verified_at?: string | null;
   name?: string;
   role: string;
   profile_photo_url?: string;
@@ -103,6 +104,12 @@ export default function AdminProfile() {
   const [backupRemaining, setBackupRemaining] = useState<number | null>(null);
   const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [recoveryCode, setRecoveryCode] = useState('');
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
+  const [recoveryStage, setRecoveryStage] = useState<'idle' | 'code'>('idle');
+  const [recoveryMessage, setRecoveryMessage] = useState('');
+  const [recoveryError, setRecoveryError] = useState('');
 
   const t = (key: keyof typeof TR.ar) => TR[lang][key];
 
@@ -138,6 +145,118 @@ export default function AdminProfile() {
         /* optional */
       });
   }, [user]);
+
+  const requestRecoveryEmail = async () => {
+    if (recoveryBusy) return;
+    setRecoveryBusy(true);
+    setRecoveryError('');
+    setRecoveryMessage('');
+    try {
+      const res = await adminFetch('/auth/recovery-email/request', {
+        method: 'POST',
+        body: JSON.stringify({ email: recoveryEmail })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRecoveryError(
+          data.error === 'email_taken'
+            ? t('emailTaken')
+            : data.error === 'invalid_email'
+              ? t('invalidEmail')
+              : data.error === 'recovery_same_as_login'
+                ? lang === 'ar'
+                  ? 'البريد الشخصي يجب أن يختلف عن بريد العمل.'
+                  : 'The recovery email must differ from your work email.'
+                : data.error || t('error')
+        );
+        return;
+      }
+      setRecoveryStage('code');
+      setRecoveryMessage(
+        data.email_sent
+          ? lang === 'ar'
+            ? 'أرسلنا رمز التحقق إلى بريدك الشخصي. أدخله لتأكيده.'
+            : 'We sent a verification code to your personal email. Enter it to confirm.'
+          : lang === 'ar'
+            ? 'خدمة البريد غير مهيأة حاليًا.'
+            : 'Email service is not configured.'
+      );
+    } catch {
+      setRecoveryError(t('error'));
+    } finally {
+      setRecoveryBusy(false);
+    }
+  };
+
+  const verifyRecoveryEmail = async () => {
+    if (recoveryBusy) return;
+    setRecoveryBusy(true);
+    setRecoveryError('');
+    setRecoveryMessage('');
+    try {
+      const res = await adminFetch('/auth/recovery-email/verify', {
+        method: 'POST',
+        body: JSON.stringify({ code: recoveryCode.trim() })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRecoveryError(data.error || t('error'));
+        return;
+      }
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              alias_email: data.alias_email,
+              alias_verified_at: data.alias_verified_at
+            }
+          : prev
+      );
+      setRecoveryStage('idle');
+      setRecoveryEmail('');
+      setRecoveryCode('');
+      setRecoveryMessage(
+        lang === 'ar'
+          ? 'تم تأكيد البريد الشخصي. يمكن الآن إرسال رمز الدخول إليه.'
+          : 'Recovery email verified. Login codes can now be sent there.'
+      );
+    } catch {
+      setRecoveryError(t('error'));
+    } finally {
+      setRecoveryBusy(false);
+    }
+  };
+
+  const removeRecoveryEmail = async () => {
+    if (recoveryBusy) return;
+    if (
+      !window.confirm(
+        lang === 'ar' ? 'إزالة البريد الشخصي المستعاد؟' : 'Remove the recovery email?'
+      )
+    ) {
+      return;
+    }
+    setRecoveryBusy(true);
+    setRecoveryError('');
+    setRecoveryMessage('');
+    try {
+      const res = await adminFetch('/auth/recovery-email', { method: 'DELETE' });
+      if (!res.ok) {
+        setRecoveryError(t('error'));
+        return;
+      }
+      setProfile((prev) =>
+        prev ? { ...prev, alias_email: undefined, alias_verified_at: null } : prev
+      );
+      setRecoveryStage('idle');
+      setRecoveryEmail('');
+      setRecoveryCode('');
+    } catch {
+      setRecoveryError(t('error'));
+    } finally {
+      setRecoveryBusy(false);
+    }
+  };
 
   const generateBackupCodes = async () => {
     if (!confirm(t('confirmGenerate'))) return;
@@ -252,6 +371,13 @@ export default function AdminProfile() {
                 {profile?.alias_email && (
                   <p className="text-xs text-ocean-400" dir="ltr">
                     {t('aliasEmail')}: {profile.alias_email}
+                    {profile.alias_verified_at
+                      ? lang === 'ar'
+                        ? ' (مؤكد)'
+                        : ' (verified)'
+                      : lang === 'ar'
+                        ? ' (غير مؤكد)'
+                        : ' (unverified)'}
                   </p>
                 )}
                 <AdminBadge tone={profile?.role === 'super_admin' ? 'gold' : 'emerald'}>
@@ -329,6 +455,113 @@ export default function AdminProfile() {
                 </a>
               </div>
             </form>
+          </div>
+        )}
+
+        {!loading && (
+          <div className="mt-8 bg-white rounded-2xl shadow-sm border border-line-soft p-6 sm:p-8">
+            <h3 className="font-display font-bold text-lg text-ocean-900 mb-1">
+              {lang === 'ar' ? 'البريد الشخصي المستعاد' : 'Personal recovery email'}
+            </h3>
+            <p className="text-sm text-ocean-500 mb-4">
+              {lang === 'ar'
+                ? 'أضف بريدًا شخصيًا مؤكدًا لاستلام رمز الدخول عند تعذر الوصول إلى بريد العمل. لا يُستخدم إلا بعد تأكيد الرمز.'
+                : 'Add a verified personal email to receive your login code when your work email is unavailable. It is used only after you confirm the code.'}
+            </p>
+            {profile?.alias_email && (
+              <p className="mb-3 text-sm font-bold text-ocean-700" dir="ltr">
+                {profile.alias_email}{' '}
+                <span className="text-xs font-normal text-emerald-600">
+                  {profile.alias_verified_at
+                    ? lang === 'ar'
+                      ? 'مؤكد'
+                      : 'verified'
+                    : lang === 'ar'
+                      ? 'غير مؤكد'
+                      : 'unverified'}
+                </span>
+              </p>
+            )}
+            {recoveryMessage && (
+              <p className="mb-3 text-sm font-bold text-emerald-700" role="status">
+                {recoveryMessage}
+              </p>
+            )}
+            {recoveryError && (
+              <p className="mb-3 text-sm font-bold text-red-600" role="alert">
+                {recoveryError}
+              </p>
+            )}
+            {recoveryStage === 'idle' ? (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <label className="sr-only" htmlFor="recoveryEmail">
+                  {lang === 'ar' ? 'البريد الشخصي' : 'Personal email'}
+                </label>
+                <input
+                  id="recoveryEmail"
+                  type="email"
+                  dir="ltr"
+                  value={recoveryEmail}
+                  onChange={(e) => setRecoveryEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm focus:border-emerald-600 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => void requestRecoveryEmail()}
+                  disabled={recoveryBusy || !recoveryEmail.trim()}
+                  className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {lang === 'ar' ? 'إرسال رمز التحقق' : 'Send verification code'}
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <label className="sr-only" htmlFor="recoveryCode">
+                  {lang === 'ar' ? 'رمز التحقق' : 'Verification code'}
+                </label>
+                <input
+                  id="recoveryCode"
+                  type="text"
+                  inputMode="numeric"
+                  dir="ltr"
+                  maxLength={6}
+                  value={recoveryCode}
+                  onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, ''))}
+                  placeholder="123456"
+                  className="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm tracking-widest focus:border-emerald-600 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => void verifyRecoveryEmail()}
+                  disabled={recoveryBusy || recoveryCode.length !== 6}
+                  className="rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  {lang === 'ar' ? 'تأكيد البريد' : 'Verify email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecoveryStage('idle');
+                    setRecoveryCode('');
+                    setRecoveryError('');
+                  }}
+                  className="rounded-full border border-line px-5 py-2.5 text-sm font-bold text-ocean-600 hover:bg-sand-50"
+                >
+                  {lang === 'ar' ? 'رجوع' : 'Back'}
+                </button>
+              </div>
+            )}
+            {profile?.alias_email && (
+              <button
+                type="button"
+                onClick={() => void removeRecoveryEmail()}
+                disabled={recoveryBusy}
+                className="mt-3 text-xs font-bold text-red-600 underline-offset-2 hover:underline disabled:opacity-60"
+              >
+                {lang === 'ar' ? 'إزالة البريد الشخصي' : 'Remove recovery email'}
+              </button>
+            )}
           </div>
         )}
 

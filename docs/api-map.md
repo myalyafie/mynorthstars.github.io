@@ -74,6 +74,9 @@ are separate from admin RBAC.
 | GET / PUT | `/admin/auth/me` | session (`profile.edit` for changes) |
 | POST | `/admin/auth/refresh` | session |
 | GET / POST | `/admin/auth/backup-codes` | session |
+| POST | `/admin/auth/recovery-email/request` | session — send verification code to a personal recovery email |
+| POST | `/admin/auth/recovery-email/verify` | session — confirm the code and activate the recovery channel |
+| DELETE | `/admin/auth/recovery-email` | session — remove the personal recovery email |
 | GET / PUT | `/admin/security/ip-allowlist` | `security.ip_allowlist` |
 
 ## Admin – store catalogue, media & settings

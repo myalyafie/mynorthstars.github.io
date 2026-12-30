@@ -133,9 +133,9 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
   fail-closed pepper, lockout DoS, analytics conversion trust, server-side
   image re-encoding, client error-log spam, font preload/performance).
 - **Outstanding owner actions** - rotate the old Stripe 2FA backup code in the
-  Stripe Dashboard and store it in a password manager; ensure each admin has
-  regenerated panel backup codes from `/admin/profile/` after the pepper
-  rotation.
+  Stripe Dashboard and store it in a password manager. Admins can set and
+  verify a personal recovery email in `/admin/profile/` and then use it for
+  login codes; panel backup codes remain optional.
 
 ---
 

@@ -414,6 +414,7 @@ const RATE_LIMITS = {
   '/api/admin/auth/request-otp': { max: 5, window: 300 },
   '/api/admin/auth/verify-otp': { max: 10, window: 300 },
   '/api/admin/auth/refresh': { max: 30, window: 60 },
+  '/api/admin/auth/recovery-email': { max: 8, window: 300 },
   '/api/admin/orders/backfill': { max: 2, window: 300 },
   '/api/admin/analytics/report': { max: 5, window: 60 },
   '/api/admin/stock/adjust': { max: 20, window: 60 },
@@ -512,6 +513,7 @@ async function ensureSchema(env) {
   // CREATE TABLE IF NOT EXISTS does not alter an existing table.
   for (const migration of [
     "ALTER TABLE admin_users ADD COLUMN business TEXT NOT NULL DEFAULT 'group'",
+    'ALTER TABLE admin_users ADD COLUMN alias_verified_at TEXT',
     'ALTER TABLE staff_threads ADD COLUMN business TEXT',
     'ALTER TABLE staff_thread_members ADD COLUMN is_archived INTEGER NOT NULL DEFAULT 0',
     'ALTER TABLE orders ADD COLUMN discount_code TEXT',
@@ -5880,19 +5882,25 @@ async function handleRequest(request, env, _ctx) {
         return json({ error: 'turnstile_required' }, 403, corsHeaders);
       }
 
+      const useRecovery = body.use_recovery === true || body.use_recovery === '1';
       const user = await env.ADMIN_DB.prepare(
-        'SELECT id, role FROM admin_users WHERE email = ? AND is_active = 1'
+        'SELECT id, role, alias_email, alias_verified_at FROM admin_users WHERE email = ? AND is_active = 1'
       )
         .bind(email)
         .first();
-      if (!user) {
-        // Same shape as a successful send – do not reveal registered emails.
+      // The recovery channel is usable only after the personal email was
+      // verified. Unknown accounts and users without a verified recovery
+      // address receive the same generic response (no account enumeration).
+      const canDeliver =
+        Boolean(user) && (!useRecovery || Boolean(user.alias_email && user.alias_verified_at));
+      if (!canDeliver) {
         return json(
           { ok: true, email_sent: true, message: 'If the email exists, an OTP has been sent.' },
           200,
           corsHeaders
         );
       }
+      const deliveryEmail = useRecovery ? user.alias_email : email;
       const lockedUntil = await checkLockout(env.ADMIN_DB, user.id);
       if (lockedUntil) {
         return json({ error: 'account_locked', locked_until: lockedUntil }, 429, corsHeaders);
@@ -5922,7 +5930,7 @@ async function handleRequest(request, env, _ctx) {
           request.headers.get('user-agent') || ''
         )
         .run();
-      const emailResult = await sendOtpEmail(env, email, otp, 'login');
+      const emailResult = await sendOtpEmail(env, deliveryEmail, otp, 'login');
       if (emailResult.sent) {
         try {
           await env.ORDERS.put(cooldownKey, '1', { expirationTtl: 60 });
@@ -5936,7 +5944,7 @@ async function handleRequest(request, env, _ctx) {
         'request_otp',
         'admin_user',
         user.id,
-        'OTP requested for ' + email,
+        'OTP requested via ' + (useRecovery ? 'verified recovery email' : 'primary email'),
         clientIP(request)
       );
       return json(
@@ -6099,7 +6107,7 @@ async function handleRequest(request, env, _ctx) {
       const user = await getSessionUser(env.ADMIN_DB, adminTokenFromRequest(request));
       if (!user) return json({ error: 'unauthenticated' }, 401, corsHeaders);
       const profile = await env.ADMIN_DB.prepare(
-        'SELECT id, email, alias_email, name, role, business, profile_photo_url FROM admin_users WHERE id = ?'
+        'SELECT id, email, alias_email, alias_verified_at, name, role, business, profile_photo_url FROM admin_users WHERE id = ?'
       )
         .bind(user.id)
         .first();
@@ -6158,11 +6166,134 @@ async function handleRequest(request, env, _ctx) {
         clientIP(request)
       );
       const updated = await env.ADMIN_DB.prepare(
-        'SELECT id, email, alias_email, name, role, profile_photo_url FROM admin_users WHERE id = ?'
+        'SELECT id, email, alias_email, alias_verified_at, name, role, profile_photo_url FROM admin_users WHERE id = ?'
       )
         .bind(user.id)
         .first();
       return json({ ok: true, user: updated }, 200, corsHeaders);
+    }
+
+    // ----- Verified personal recovery email -----
+    // A recovery email is never trusted until the admin proves ownership by
+    // entering a code sent to that address. Only then can login OTPs be sent
+    // there as a fallback.
+    if (path === '/api/admin/auth/recovery-email/request' && method === 'POST') {
+      const user = await getSessionUser(env.ADMIN_DB, adminTokenFromRequest(request));
+      if (!user) return json({ error: 'unauthenticated' }, 401, corsHeaders);
+      const body = await readBody(request);
+      const newEmail = String(body.email || '')
+        .trim()
+        .toLowerCase()
+        .slice(0, 160);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+        return json({ error: 'invalid_email' }, 400, corsHeaders);
+      }
+      if (newEmail === String(user.email || '').toLowerCase()) {
+        return json({ error: 'recovery_same_as_login' }, 400, corsHeaders);
+      }
+      const taken = await env.ADMIN_DB.prepare(
+        'SELECT id FROM admin_users WHERE id != ? AND (email = ? OR alias_email = ?)'
+      )
+        .bind(user.id, newEmail, newEmail)
+        .first();
+      if (taken) return json({ error: 'email_taken' }, 409, corsHeaders);
+      const otp = generateOtp();
+      const codeHash = await hashSecret(env, 'recovery_email', user.id, otp);
+      const expires = new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000).toISOString();
+      await env.ADMIN_DB.prepare(
+        `INSERT OR REPLACE INTO admin_recovery_codes (user_id, email, code_hash, expires_at, attempts, created_at)
+           VALUES (?, ?, ?, ?, 0, datetime('now'))`
+      )
+        .bind(user.id, newEmail, codeHash, expires)
+        .run();
+      const sent = await sendOtpEmail(env, newEmail, otp, 'verify');
+      await audit(
+        env.ADMIN_DB,
+        user,
+        'request_recovery_email_verification',
+        'admin_user',
+        user.id,
+        'Recovery email verification requested',
+        clientIP(request)
+      );
+      return json({ ok: true, email_sent: sent.sent }, 200, corsHeaders);
+    }
+
+    if (path === '/api/admin/auth/recovery-email/verify' && method === 'POST') {
+      const user = await getSessionUser(env.ADMIN_DB, adminTokenFromRequest(request));
+      if (!user) return json({ error: 'unauthenticated' }, 401, corsHeaders);
+      const body = await readBody(request);
+      const code = String(body.code || '').trim();
+      if (!/^\d{6}$/.test(code)) return json({ error: 'invalid_code' }, 400, corsHeaders);
+      const pending = await env.ADMIN_DB.prepare(
+        'SELECT email, code_hash, expires_at, attempts FROM admin_recovery_codes WHERE user_id = ?'
+      )
+        .bind(user.id)
+        .first();
+      if (!pending || new Date(pending.expires_at) <= new Date()) {
+        return json({ error: 'code_expired' }, 401, corsHeaders);
+      }
+      if (Number(pending.attempts || 0) >= 5) {
+        await env.ADMIN_DB.prepare('DELETE FROM admin_recovery_codes WHERE user_id = ?')
+          .bind(user.id)
+          .run();
+        return json({ error: 'too_many_attempts' }, 429, corsHeaders);
+      }
+      const expected = await hashSecret(env, 'recovery_email', user.id, code);
+      if (!timingSafeEqualHex(pending.code_hash, expected)) {
+        await env.ADMIN_DB.prepare(
+          'UPDATE admin_recovery_codes SET attempts = attempts + 1 WHERE user_id = ?'
+        )
+          .bind(user.id)
+          .run();
+        return json({ error: 'invalid_code' }, 401, corsHeaders);
+      }
+      const verifiedAt = new Date().toISOString();
+      await env.ADMIN_DB.prepare(
+        "UPDATE admin_users SET alias_email = ?, alias_verified_at = datetime('now'), updated_at = datetime('now') WHERE id = ?"
+      )
+        .bind(pending.email, user.id)
+        .run();
+      await env.ADMIN_DB.prepare('DELETE FROM admin_recovery_codes WHERE user_id = ?')
+        .bind(user.id)
+        .run();
+      await audit(
+        env.ADMIN_DB,
+        user,
+        'verify_recovery_email',
+        'admin_user',
+        user.id,
+        'Recovery email verified',
+        clientIP(request)
+      );
+      return json(
+        { ok: true, alias_email: pending.email, alias_verified_at: verifiedAt },
+        200,
+        corsHeaders
+      );
+    }
+
+    if (path === '/api/admin/auth/recovery-email' && method === 'DELETE') {
+      const user = await getSessionUser(env.ADMIN_DB, adminTokenFromRequest(request));
+      if (!user) return json({ error: 'unauthenticated' }, 401, corsHeaders);
+      await env.ADMIN_DB.prepare(
+        "UPDATE admin_users SET alias_email = NULL, alias_verified_at = NULL, updated_at = datetime('now') WHERE id = ?"
+      )
+        .bind(user.id)
+        .run();
+      await env.ADMIN_DB.prepare('DELETE FROM admin_recovery_codes WHERE user_id = ?')
+        .bind(user.id)
+        .run();
+      await audit(
+        env.ADMIN_DB,
+        user,
+        'remove_recovery_email',
+        'admin_user',
+        user.id,
+        'Recovery email removed',
+        clientIP(request)
+      );
+      return json({ ok: true }, 200, corsHeaders);
     }
 
     // Sliding session: extend the current session by another full TTL.
@@ -10531,6 +10662,9 @@ async function handleRequest(request, env, _ctx) {
         }
         fields.push('alias_email = ?');
         values.push(alias || null);
+        // Any admin-set alias must be verified by its owner before it can be
+        // used as a login-OTP delivery channel.
+        fields.push('alias_verified_at = NULL');
       }
       if (body.business !== undefined) {
         if (userId === sessionUser.id) {
