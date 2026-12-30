@@ -7,7 +7,12 @@ import { LogOut, UserRound } from 'lucide-react';
 import { useLanguage } from '@northstars/i18n/react';
 import { localizePath } from '@northstars/i18n';
 
-import { CUSTOMER_SESSION_EVENT, fetchProfile, logoutCustomer } from '@/lib/customer-api';
+import {
+  CUSTOMER_AUTH_OPEN_EVENT,
+  CUSTOMER_SESSION_EVENT,
+  fetchProfile,
+  logoutCustomer
+} from '@/lib/customer-api';
 
 import { CustomerAuthModal } from './CustomerAuthModal';
 
@@ -36,6 +41,14 @@ export function CustomerAccountButton() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const openAuth = () => {
+      if (!email) setModalOpen(true);
+    };
+    window.addEventListener(CUSTOMER_AUTH_OPEN_EVENT, openAuth);
+    return () => window.removeEventListener(CUSTOMER_AUTH_OPEN_EVENT, openAuth);
+  }, [email]);
 
   useEffect(() => {
     if (!menuOpen) return;

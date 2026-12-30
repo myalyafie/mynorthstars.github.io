@@ -29,6 +29,7 @@ import {
   useRequireAdmin
 } from '@/components/admin/admin-shell';
 import { ReportRecipientsPanel } from '@/components/admin/report-recipients-panel';
+import { downloadCsv } from '@/lib/csv';
 
 const TR = {
   ar: {
@@ -296,23 +297,7 @@ export default function AdminAnalytics() {
     for (const s of data.sources) {
       rows.push([s.source, s.medium, s.sessions, s.conversions, s.revenue]);
     }
-    const csv = rows
-      .map((r) =>
-        r
-          .map((cell) => {
-            const value = String(cell ?? '');
-            return /[",\n]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value;
-          })
-          .join(',')
-      )
-      .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `northstars-analytics-${days}d.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(`alyafie-analytics-${days}d.csv`, rows);
   };
 
   if (user && !allowed) {

@@ -214,6 +214,10 @@ export default function AdminUsers() {
   const t = (key: keyof typeof TR.ar) => TR[lang][key];
   const canManageUsers = can(currentUser, 'users.view');
   const canEditPermissions = can(currentUser, 'users.permissions');
+  const canUpdateUsers = can(currentUser, 'users.update');
+  const canChangeRole = can(currentUser, 'users.role');
+  const canDeleteUsers = can(currentUser, 'users.delete');
+  const canResendOtp = can(currentUser, 'users.resend_otp');
   const canSecurity = can(currentUser, 'security.ip_allowlist');
   const isSupreme = currentUser?.role === 'super_admin';
   const myBusiness = currentUser?.business || 'group';
@@ -821,9 +825,14 @@ export default function AdminUsers() {
                   ) : (
                     users.map((u) => {
                       const self = u.id === currentUser?.id;
-                      const locked = Boolean(
-                        u.locked_until && new Date(u.locked_until) > new Date()
-                      );
+                      const lockedUntilMs = u.locked_until
+                        ? Date.parse(
+                            u.locked_until.includes('T')
+                              ? u.locked_until
+                              : u.locked_until.replace(' ', 'T') + 'Z'
+                          )
+                        : NaN;
+                      const locked = Number.isFinite(lockedUntilMs) && lockedUntilMs > Date.now();
                       const leader = u.role === 'super_admin';
                       return (
                         <tr key={u.id} className="hover:bg-emerald-50">
@@ -859,7 +868,7 @@ export default function AdminUsers() {
                           <td className="px-4 py-3">
                             {leader ? (
                               <AdminBadge tone="gold">{t('superAdmin')}</AdminBadge>
-                            ) : self ? (
+                            ) : self || !canChangeRole ? (
                               <AdminBadge tone="emerald">
                                 {u.role === 'admin' ? t('admin') : t('staff')}
                               </AdminBadge>
@@ -943,7 +952,7 @@ export default function AdminUsers() {
                               </div>
                             ) : (
                               <div className="flex flex-wrap items-center gap-2">
-                                {!self && !leader && (
+                                {!self && !leader && canUpdateUsers && (
                                   <button
                                     onClick={() => toggleActive(u)}
                                     disabled={busyId === u.id}
@@ -957,7 +966,7 @@ export default function AdminUsers() {
                                     {u.is_active ? t('deactivate') : t('activate')}
                                   </button>
                                 )}
-                                {locked && (
+                                {locked && canUpdateUsers && (
                                   <button
                                     onClick={() => unlockUser(u)}
                                     disabled={busyId === u.id}
@@ -967,7 +976,7 @@ export default function AdminUsers() {
                                     {t('unlock')}
                                   </button>
                                 )}
-                                {u.is_active && (
+                                {u.is_active && canResendOtp && (
                                   <button
                                     onClick={() => resendOtp(u)}
                                     disabled={busyId === u.id}
@@ -977,7 +986,7 @@ export default function AdminUsers() {
                                     {t('resendOtp')}
                                   </button>
                                 )}
-                                {!self && !leader && (
+                                {!self && !leader && canDeleteUsers && (
                                   <button
                                     onClick={() => handleDelete(u.id)}
                                     disabled={busyId === u.id}
@@ -1001,12 +1010,15 @@ export default function AdminUsers() {
                                     {t('permissions')}
                                   </button>
                                 )}
-                                <button
-                                  onClick={() => startEditUser(u)}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-line-soft px-3 py-1.5 text-xs font-bold text-ocean-600 hover:bg-ocean-50 transition-colors"
-                                >
-                                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> {t('edit')}
-                                </button>
+                                {canUpdateUsers && (
+                                  <button
+                                    onClick={() => startEditUser(u)}
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-line-soft px-3 py-1.5 text-xs font-bold text-ocean-600 hover:bg-ocean-50 transition-colors"
+                                  >
+                                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />{' '}
+                                    {t('edit')}
+                                  </button>
+                                )}
                               </div>
                             )}
                           </td>

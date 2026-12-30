@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { Send } from 'lucide-react';
 
-import { translate, type Locale } from '@northstars/i18n';
+import { localizePath, translate, type Locale } from '@northstars/i18n';
 
 import { trackEvent } from '@/lib/analytics';
 
@@ -21,6 +21,7 @@ export function VenturesLeadForm({ locale }: { locale: Locale }) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
+  const [marketing, setMarketing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
@@ -40,7 +41,7 @@ export function VenturesLeadForm({ locale }: { locale: Locale }) {
           phone,
           notes: message,
           business: 'ventures',
-          marketing: true
+          marketing
         })
       });
       if (!res.ok) {
@@ -101,6 +102,23 @@ export function VenturesLeadForm({ locale }: { locale: Locale }) {
         rows={3}
         className="rounded-xl border border-line px-4 py-2.5 text-sm focus:border-emerald-600 focus:outline-none sm:col-span-2"
       />
+      <label className="flex items-start gap-2 text-xs text-ocean-600 sm:col-span-2">
+        <input
+          type="checkbox"
+          checked={marketing}
+          onChange={(e) => setMarketing(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-600"
+        />
+        <span>
+          {t('أوافق على تلقي العروض والتحديثات عبر واتساب والبريد الإلكتروني')}{' '}
+          <a
+            href={localizePath('/privacy/', locale)}
+            className="font-bold text-emerald-600 underline"
+          >
+            {t('سياسة الخصوصية')}
+          </a>
+        </span>
+      </label>
       {error && (
         <p role="alert" className="text-sm font-bold text-red-600 sm:col-span-2">
           {error}

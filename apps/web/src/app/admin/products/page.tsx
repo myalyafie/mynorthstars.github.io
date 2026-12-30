@@ -807,7 +807,7 @@ export default function AdminProducts() {
       const blob = new Blob([BOM + (data.csv || '')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'northstar-products-' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.download = 'alyafie-products-' + new Date().toISOString().slice(0, 10) + '.csv';
       document.body.appendChild(a);
       a.click();
       a.remove();

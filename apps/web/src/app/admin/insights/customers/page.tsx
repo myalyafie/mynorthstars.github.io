@@ -21,6 +21,7 @@ import {
   type BookingEvent,
   type CustomerEvent,
   type InquiryEvent,
+  type OrderEvent,
   type ProfileEvent,
   unifyCustomers
 } from '@/lib/insights';
@@ -56,6 +57,17 @@ interface RawInquiry {
   at?: string;
 }
 
+interface RawStoreOrder {
+  ref: string;
+  at: string;
+  email?: string;
+  phone?: string;
+  amount?: number;
+  currency?: string;
+  status?: string;
+  items?: number;
+}
+
 interface RawProfile {
   email: string;
   profile?: {
@@ -88,6 +100,7 @@ export default function AdminInsightsCustomers() {
 
   const [bookings, setBookings] = useState<RawBooking[]>([]);
   const [inquiries, setInquiries] = useState<RawInquiry[]>([]);
+  const [storeOrders, setStoreOrders] = useState<RawStoreOrder[]>([]);
   const [profiles, setProfiles] = useState<RawProfile[]>([]);
 
   const unified = useMemo(() => {
@@ -132,8 +145,19 @@ export default function AdminInsightsCustomers() {
       investmentAmountRange: pr.profile?.investmentAmountRange,
       investmentDomain: pr.profile?.investmentDomain
     }));
-    return unifyCustomers(b, i, [], p);
-  }, [bookings, inquiries, profiles]);
+    const o: OrderEvent[] = storeOrders.map((so) => ({
+      kind: 'order',
+      ref: so.ref,
+      at: so.at,
+      items: Number(so.items || 1),
+      amount: Number(so.amount || 0),
+      currency: so.currency || 'myr',
+      status: so.status || 'paid',
+      email: so.email,
+      phone: so.phone
+    }));
+    return unifyCustomers(b, i, o, p);
+  }, [bookings, inquiries, storeOrders, profiles]);
 
   const actionItems = useMemo(() => generateActionItems(unified), [unified]);
   const actionByCustomer = useMemo(() => {
@@ -161,11 +185,14 @@ export default function AdminInsightsCustomers() {
     setError('');
     Promise.all([
       adminFetch('/orders?type=order&limit=500'),
-      adminFetch('/orders?type=lead&limit=500')
+      adminFetch('/orders?type=lead&limit=500'),
+      adminFetch('/analytics/ecommerce?days=90')
     ])
-      .then(async ([bRes, iRes]) => {
+      .then(async ([bRes, iRes, sRes]) => {
         const bData = bRes.ok ? await bRes.json() : {};
         const iData = iRes.ok ? await iRes.json() : {};
+        const sData = sRes.ok ? await sRes.json() : {};
+        setStoreOrders(Array.isArray(sData.recentOrders) ? sData.recentOrders : []);
         const bRows = (Array.isArray(bData.rows) ? bData.rows : []) as Array<{
           type?: string;
           order?: RawBooking;

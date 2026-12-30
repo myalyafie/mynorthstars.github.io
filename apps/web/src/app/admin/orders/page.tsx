@@ -451,6 +451,7 @@ export default function AdminOrders() {
   const t = (key: keyof typeof TR.ar) => TR[lang][key];
 
   const canEdit = can(user, 'orders.update_status');
+  const canReceipt = can(user, 'orders.resend_receipt');
   const canRefund = can(user, 'orders.refund');
   const canFulfill = can(user, 'fulfillment.manage');
 
@@ -910,14 +911,24 @@ export default function AdminOrders() {
     if (onlySelected) {
       source = rows.filter((r) => r.type === 'order' && r.order && selectedRefs.has(r.order.ref));
     } else {
-      // Export every matching row, not just the visible page (max 1000).
+      // Export every matching row, not just the visible page. Fetch in pages
+      // of 100 and surface any failure instead of saving a silently truncated file.
       source = [];
-      for (let offset = 0; offset < 1000; offset += 100) {
-        const res = await adminFetch('/orders?' + buildParams(offset, 100));
-        if (!res.ok) break;
-        const data = await res.json();
-        source.push(...mapRows(data.rows || []));
-        if (source.length >= (Number(data.total) || 0)) break;
+      setError('');
+      try {
+        let total = Infinity;
+        for (let offset = 0; offset < 100000 && source.length < total; offset += 100) {
+          const res = await adminFetch('/orders?' + buildParams(offset, 100));
+          if (!res.ok) throw new Error('export_failed');
+          const data = await res.json();
+          total = Number(data.total) || 0;
+          const page = mapRows(data.rows || []);
+          source.push(...page);
+          if (page.length === 0) break;
+        }
+      } catch {
+        setError(t('error'));
+        return;
       }
     }
     // Spreadsheet formula injection: a lead/user value starting with = + - @
@@ -937,7 +948,7 @@ export default function AdminOrders() {
           'order',
           r.order?.ref || '',
           ((Number(r.order?.amount) || 0) / 100).toFixed(2),
-          '',
+          r.order?.phone || '',
           r.order?.email || '',
           r.order?.currency || '',
           r.order?.status || 'paid',
@@ -962,7 +973,7 @@ export default function AdminOrders() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     a.download =
-      'northstar-orders-' +
+      'alyafie-orders-' +
       (onlySelected ? 'selected-' : '') +
       new Date().toISOString().slice(0, 10) +
       '.csv';
@@ -1703,11 +1714,14 @@ export default function AdminOrders() {
                 </label>
                 <select
                   id="orderStatus"
-                  value={draftStatus}
-                  disabled={!canEdit}
+                  value={selected.status === 'refunded' ? 'refunded' : draftStatus}
+                  disabled={!canEdit || selected.status === 'refunded'}
                   onChange={(e) => setDraftStatus(e.target.value)}
                   className="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-bold text-ocean-700 disabled:opacity-60"
                 >
+                  {selected.status === 'refunded' && (
+                    <option value="refunded">{t('refunded')}</option>
+                  )}
                   <option value="paid">{t('paid')}</option>
                   <option value="fulfilled">{t('fulfilled')}</option>
                   <option value="cancelled">{t('cancelled')}</option>
@@ -1732,7 +1746,7 @@ export default function AdminOrders() {
                 />
               </div>
 
-              {canEdit && (
+              {canEdit && selected.status !== 'refunded' && (
                 <div className="flex items-center gap-3 pt-1">
                   <button
                     onClick={saveOrder}
@@ -1761,7 +1775,7 @@ export default function AdminOrders() {
                     {t('whatsapp')}: <span dir="ltr">{selected.phone}</span>
                   </a>
                 )}
-                {canEdit && (
+                {canReceipt && (
                   <button
                     onClick={resendReceipt}
                     disabled={receiptBusy}

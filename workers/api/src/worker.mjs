@@ -142,6 +142,7 @@ async function brevoOtp() {
 
 const OTP_TTL_MINUTES = 10;
 const SESSION_TTL_HOURS = 24;
+const MAX_SESSION_AGE_HOURS = 24 * 7;
 // After this many wrong OTP codes the account is locked for a while.
 const MAX_OTP_FAILURES = 5;
 const LOCKOUT_MINUTES = 15;
@@ -362,7 +363,8 @@ function canSeeBusiness(user, business) {
   if (user.role === 'super_admin') return true;
   const scope = user.business || 'group';
   if (scope === 'group') return true;
-  return !business || business === scope;
+  // An unknown/missing business is never implicitly shared across units.
+  return business === scope;
 }
 
 /** The business unit an order belongs to (D1 row first, then the KV mirror). */
@@ -426,7 +428,9 @@ const RATE_LIMITS = {
   '/api/ai/itinerary': { max: 20, window: 60 },
   // Public write endpoints that burn KV / email / Stripe quota.
   '/api/lead': { max: 10, window: 60 },
-  // Customer accounts – per-IP layer on top of the per-email login lockout.
+  '/api/checkout': { max: 10, window: 60 },
+  '/api/inquiries': { max: 5, window: 300 },
+  // Customer accounts — per-IP layer on top of the per-email login lockout.
   '/api/auth/login': { max: 20, window: 300 },
   '/api/auth/register': { max: 10, window: 300 },
   '/api/auth/recover': { max: 10, window: 300 },
@@ -582,41 +586,32 @@ async function ensureSchema(env) {
     }
   }
 
-  // ---------- Hardcode Supreme Leaders ----------
-  // These two users are the supreme leaders of the platform.
-  // Neither can remove the other — that requires GitHub token access
-  // which neither leader possesses.
-  // Yusof's alias email is asked at first login.
-  const supremeLeaders = [
-    {
-      id: 'admin_maryam_001',
-      email: 'maryam@northstars.my',
-      alias_email: 'maryam.alyafie01@gmail.com',
-      name: 'Maryam Nasir',
-      role: 'super_admin'
-    },
-    {
-      id: 'admin_yusof_001',
-      email: 'yusof@northstars.my',
-      alias_email: null,
-      name: 'Yusof Nasir',
-      role: 'super_admin'
+  // ---------- Optional bootstrap super admins (explicit, one-time secret) ----------
+  // Never hard-code owner accounts in source. When a fresh database needs its
+  // first super admin, set ADMIN_BOOTSTRAP_USERS to a JSON array such as
+  // [{"id":"admin_xxx","email":"owner@example.com","name":"Owner"}].
+  // Existing rows are never modified or resurrected after deletion.
+  const bootstrapRaw = env.ADMIN_BOOTSTRAP_USERS || '';
+  if (bootstrapRaw) {
+    let bootstrapUsers = [];
+    try {
+      const parsed = JSON.parse(bootstrapRaw);
+      if (Array.isArray(parsed)) bootstrapUsers = parsed;
+    } catch {
+      console.error('ADMIN_BOOTSTRAP_USERS is not valid JSON');
     }
-  ];
-
-  for (const leader of supremeLeaders) {
-    // Match by id as well: a leader may have changed their own email, and
-    // re-inserting the old one would violate the primary key on every request.
-    const existing = await DB.prepare('SELECT id FROM admin_users WHERE email = ? OR id = ?')
-      .bind(leader.email, leader.id)
-      .first();
-    if (!existing) {
+    for (const leader of bootstrapUsers) {
+      const id = String(leader && leader.id ? leader.id : '').trim();
+      const email = String(leader && leader.email ? leader.email : '')
+        .trim()
+        .toLowerCase();
+      if (!id || !email) continue;
       try {
         await DB.prepare(
-          `INSERT INTO admin_users (id, email, alias_email, name, role, is_active)
-           VALUES (?, ?, ?, ?, ?, 1)`
+          `INSERT OR IGNORE INTO admin_users (id, email, alias_email, name, role, is_active)
+           VALUES (?, ?, ?, ?, 'super_admin', 1)`
         )
-          .bind(leader.id, leader.email, leader.alias_email, leader.name, leader.role)
+          .bind(id, email, leader.alias_email || null, leader.name || null)
           .run();
       } catch {
         /* best effort – never break request handling on seeding */
@@ -991,7 +986,8 @@ async function getSessionUser(DB, token) {
   if (!token) return null;
   const tokenHash = await sha256Hex(token);
   const row = await DB.prepare(
-    `SELECT s.id, s.user_id, s.expires_at, u.id AS u_id, u.email, u.role, u.business, u.is_active
+    `SELECT s.id, s.user_id, s.expires_at, s.created_at AS session_created_at,
+            u.id AS u_id, u.email, u.role, u.business, u.is_active
      FROM admin_sessions s
      JOIN admin_users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND datetime(s.expires_at) > datetime('now')
@@ -1005,7 +1001,8 @@ async function getSessionUser(DB, token) {
     email: row.email,
     role: row.role,
     business: row.business || 'group',
-    sessionId: row.id
+    sessionId: row.id,
+    sessionCreatedAt: row.session_created_at
   };
   user.permissions = await permissionsFor(DB, user);
   return user;
@@ -3288,8 +3285,9 @@ async function handleRequest(request, env, _ctx) {
             : record;
 
           // Amount verification: a paid session must cover the catalogue
-          // price. Store products price from D1, travel from the price map;
-          // an unknown product cannot be verified and is let through.
+          // price. Store products price from D1, travel from the price map.
+          // Fail closed: an unresolvable price is marked as a mismatch for
+          // manual review instead of being silently accepted as paid.
           const baseId = packageId.split(':')[0];
           const orderRef = String(meta.order_ref || '');
           let d1Order = null;
@@ -3339,16 +3337,22 @@ async function handleRequest(request, env, _ctx) {
           } catch {
             minCents = null;
           }
-          // A non-MYR charge can never match a MYR catalogue price.
+          // A non-MYR charge or an unknown price can never be verified against
+          // the MYR catalogue. Never let a replay erase a refund/cancel state,
+          // but otherwise a mismatch always wins over a previously defaulted
+          // "paid" status.
           const currencyOk = String(session.currency || '').toLowerCase() === 'myr';
+          const priceUnresolved = minCents === null;
           const mismatch =
-            minCents !== null && (!currencyOk || Number(session.amount_total || 0) < minCents);
-          if (mismatch && (!existing || !existing.status)) merged.status = 'mismatch';
+            priceUnresolved || !currencyOk || Number(session.amount_total || 0) < minCents;
+          const keepTerminalState =
+            existing && (existing.status === 'refunded' || existing.status === 'cancelled');
+          if (mismatch && !keepTerminalState) merged.status = 'mismatch';
 
           // One booking consumes one stock unit (best effort, atomic).
           // Store variants resolve to their own stock row; travel packages
           // use the package id itself.
-          const blocked = mismatch && merged.status === 'mismatch';
+          const blocked = mismatch || merged.status === 'mismatch';
           if (!blocked && env.ADMIN_DB && baseId && !merged.stockAdjusted) {
             try {
               let stockId = baseId;
@@ -3392,7 +3396,9 @@ async function handleRequest(request, env, _ctx) {
                   'Session: ' + record.sessionId,
                   'Product: ' + (packageId || '-'),
                   'Charged: ' + record.amount + ' ' + String(record.currency || '').toUpperCase(),
-                  'Expected at least: ' + minCents + ' cents'
+                  priceUnresolved
+                    ? 'Expected price: UNRESOLVED (manual review required)'
+                    : 'Expected at least: ' + minCents + ' cents'
                 ].join(NL),
                 [businessEmailFor(env, priceBusiness, 'sales')],
                 { business: priceBusiness, kind: 'sales' }
@@ -3730,6 +3736,30 @@ async function handleRequest(request, env, _ctx) {
       };
       const id = 'lead:' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
       await env.ORDERS.put(id, JSON.stringify(record));
+      // Keep a customer-visible copy when the sender is signed in, so the
+      // account panel can show their requests without duplicating the lead.
+      try {
+        if (env.ADMIN_DB) {
+          const leadUser = await getCustomerSessionUser(env.ADMIN_DB, request);
+          if (leadUser) {
+            await env.ADMIN_DB.prepare(
+              `INSERT INTO inquiries (id, user_id, contact_email, package_slug, message, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?)`
+            )
+              .bind(
+                'inq_' + crypto.randomUUID().replace(/-/g, ''),
+                leadUser.id,
+                leadUser.email,
+                String(record.dest || '').slice(0, 120),
+                String(record.notes || '').slice(0, 2000),
+                Date.now()
+              )
+              .run();
+          }
+        }
+      } catch {
+        /* the lead itself is already stored */
+      }
       const key = 'stat:quote_request';
       const current = parseInt((await env.ORDERS.get(key)) || '0', 10);
       await env.ORDERS.put(key, String(current + 1));
@@ -4224,10 +4254,7 @@ async function handleRequest(request, env, _ctx) {
 
     const form = new URLSearchParams();
     form.set('mode', 'payment');
-    form.set(
-      'success_url',
-      'https://alyafie.my/ecommerce/order/?session_id={CHECKOUT_SESSION_ID}'
-    );
+    form.set('success_url', 'https://alyafie.my/ecommerce/order/?session_id={CHECKOUT_SESSION_ID}');
     form.set('cancel_url', 'https://alyafie.my/ecommerce/');
     form.set('client_reference_id', ref);
     if (email) form.set('customer_email', email);
@@ -4787,8 +4814,28 @@ async function handleRequest(request, env, _ctx) {
       .replace(/[^A-Za-z0-9_-]/g, '')
       .slice(0, 40);
     if (!name) return json({ error: 'missing event' }, 400, corsHeaders);
+    // Only known funnel events are counted. An open event name would let any
+    // caller create an unbounded number of KV keys.
+    const TRACK_EVENTS = [
+      'visit',
+      'page_view',
+      'package_click',
+      'wizard_start',
+      'pay_click',
+      'pay_online',
+      'order_whatsapp',
+      'product_view',
+      'store_checkout',
+      'quote_request',
+      'ai_itinerary_request',
+      'ai_chin_chao',
+      'js_error'
+    ];
+    if (!TRACK_EVENTS.includes(name)) return json({ ok: false, ignored: true }, 200, corsHeaders);
     const day = malaysiaDate();
-    await bump(env.ORDERS, 'd:' + day + ':e:' + name);
+    const key = 'd:' + day + ':e:' + name;
+    const cur = parseInt((await env.ORDERS.get(key)) || '0', 10);
+    await env.ORDERS.put(key, String(cur + 1), { expirationTtl: 90 * 24 * 60 * 60 });
     return json({ ok: true }, 200, corsHeaders);
   }
 
@@ -4860,7 +4907,9 @@ async function handleRequest(request, env, _ctx) {
           corsHeaders
         );
       }
-    } else if (turnstileSecret && env.TURNSTILE_REQUIRED === '1') {
+    } else if (turnstileSecret && env.TURNSTILE_REQUIRED !== '0') {
+      // Fail closed: once a Turnstile secret is configured, a missing token is
+      // rejected unless enforcement was explicitly disabled.
       return json({ error: 'turnstile_required' }, 403, corsHeaders);
     }
 
@@ -5463,6 +5512,58 @@ async function handleRequest(request, env, _ctx) {
     }
   }
 
+  if (path === '/api/profile/inquiries' && method === 'GET') {
+    if (!DB) return json({ error: 'auth_unavailable' }, 503, corsHeaders);
+    const sessionUser = await getCustomerSessionUser(DB, request);
+    if (!sessionUser) return json({ error: 'not_authenticated' }, 401, corsHeaders);
+    const rows = await DB.prepare(
+      `SELECT id, package_slug, message, created_at FROM inquiries
+         WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`
+    )
+      .bind(sessionUser.id)
+      .all();
+    const inquiries = (rows.results || []).map((r) => ({
+      id: r.id,
+      packageSlug: r.package_slug || '',
+      message: r.message || '',
+      at: new Date(Number(r.created_at) || 0).toISOString()
+    }));
+    return json({ ok: true, inquiries }, 200, corsHeaders);
+  }
+
+  if (path === '/api/profile/bookings' && method === 'GET') {
+    if (!DB) return json({ error: 'auth_unavailable' }, 503, corsHeaders);
+    const sessionUser = await getCustomerSessionUser(DB, request);
+    if (!sessionUser) return json({ error: 'not_authenticated' }, 401, corsHeaders);
+    const email = String(sessionUser.email || '').toLowerCase();
+    const bookings = [];
+    if (email) {
+      const list = await listAll(env.ORDERS, 'order:');
+      for (const key of list.keys) {
+        const raw = await env.ORDERS.get(key.name);
+        if (!raw) continue;
+        try {
+          const r = JSON.parse(raw);
+          if (String(r.email || '').toLowerCase() !== email) continue;
+          bookings.push({
+            ref: r.ref || key.name.replace(/^order:/, ''),
+            packageId: r.packageId || '',
+            status: r.status || 'paid',
+            amount: Number(r.amount) || 0,
+            currency: r.currency || 'myr',
+            mode: r.mode || 'full',
+            travelDate: r.travelDate || '',
+            at: r.at || ''
+          });
+        } catch {
+          /* skip malformed record */
+        }
+      }
+    }
+    bookings.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return json({ ok: true, bookings: bookings.slice(0, 50) }, 200, corsHeaders);
+  }
+
   if (path === '/api/profile' && method === 'GET') {
     if (!DB) return json({ error: 'auth_unavailable' }, 503, corsHeaders);
     const sessionUser = await getCustomerSessionUser(DB, request);
@@ -5633,7 +5734,7 @@ async function handleRequest(request, env, _ctx) {
     if (!magicOk) return json({ error: 'invalid_image_content' }, 400, corsHeaders);
 
     const ext = fileType === 'image/webp' ? 'webp' : 'jpg';
-    const key = 'profiles/' + sessionUser.id + '-' + crypto.randomUUID().slice(0, 8) + '.' + ext;
+    const key = 'profiles/' + sessionUser.id + '-' + crypto.randomUUID() + '.' + ext;
     await env.STORE_MEDIA.put(key, buffer, { httpMetadata: { contentType: fileType } });
     await env.ORDERS.delete('media:usage'); // invalidate cached total
     const mediaBase = (
@@ -5659,6 +5760,32 @@ async function handleRequest(request, env, _ctx) {
     return json({ ok: true, photoUrl, profile }, 200, corsHeaders);
   }
 
+  if (path === '/api/profile/photo' && method === 'DELETE') {
+    if (!DB) return json({ error: 'auth_unavailable' }, 503, corsHeaders);
+    const sessionUser = await getCustomerSessionUser(DB, request);
+    if (!sessionUser) return json({ error: 'not_authenticated' }, 401, corsHeaders);
+    const currentUrl = String((sessionUser.profile && sessionUser.profile.profilePhotoUrl) || '');
+    const marker = '/profiles/';
+    const markerIndex = currentUrl.indexOf(marker);
+    if (env.STORE_MEDIA && markerIndex >= 0) {
+      const key = decodeURIComponent(currentUrl.slice(markerIndex + 1)).split('?')[0];
+      if (key.startsWith('profiles/')) {
+        try {
+          await env.STORE_MEDIA.delete(key);
+          await env.ORDERS.delete('media:usage');
+        } catch {
+          /* storage cleanup is best effort */
+        }
+      }
+    }
+    const profile = { ...(sessionUser.profile || {}) };
+    delete profile.profilePhotoUrl;
+    await DB.prepare('UPDATE users SET profile_json = ?, updated_at = ? WHERE id = ?')
+      .bind(JSON.stringify(profile), Date.now(), sessionUser.id)
+      .run();
+    return json({ ok: true, profile }, 200, corsHeaders);
+  }
+
   if (path === '/api/inquiries' && method === 'POST') {
     if (!DB) return json({ error: 'inquiries_unavailable' }, 503, corsHeaders);
     try {
@@ -5672,22 +5799,21 @@ async function handleRequest(request, env, _ctx) {
         userId = sessionUser.id;
         if (!contactEmail) contactEmail = sessionUser.email;
       }
-      if (!contactEmail || !contactEmail.includes('@')) {
+      if (!validCustomerEmail(contactEmail)) {
         return json({ error: 'invalid_email' }, 400, corsHeaders);
       }
+      const packageSlug = String(body.package_slug || '')
+        .trim()
+        .slice(0, 120);
+      const message = String(body.message || '')
+        .trim()
+        .slice(0, 2000);
       const id = 'inq_' + crypto.randomUUID().replace(/-/g, '');
       await DB.prepare(
         `INSERT INTO inquiries (id, user_id, contact_email, package_slug, message, created_at)
            VALUES (?, ?, ?, ?, ?, ?)`
       )
-        .bind(
-          id,
-          userId,
-          contactEmail,
-          String(body.package_slug || ''),
-          String(body.message || ''),
-          Date.now()
-        )
+        .bind(id, userId, contactEmail, packageSlug, message, Date.now())
         .run();
       return json({ ok: true, id }, 201, corsHeaders);
     } catch {
@@ -5750,7 +5876,7 @@ async function handleRequest(request, env, _ctx) {
             corsHeaders
           );
         }
-      } else if (turnstileSecret && env.TURNSTILE_REQUIRED === '1') {
+      } else if (turnstileSecret && env.TURNSTILE_REQUIRED !== '0') {
         return json({ error: 'turnstile_required' }, 403, corsHeaders);
       }
 
@@ -6005,21 +6131,14 @@ async function handleRequest(request, env, _ctx) {
         fields.push('profile_photo_url = ?');
         values.push(photoUrl || null);
       }
+      // Login email is an identity/security boundary. Changing it requires a
+      // fresh OTP verification to the new address, which is not exposed here;
+      // a stolen session must not be able to move the account to attacker mail.
       let emailChanged = '';
       if (body.email !== undefined) {
         const newEmail = String(body.email).trim().toLowerCase().slice(0, 160);
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail))
-          return json({ error: 'invalid_email' }, 400, corsHeaders);
         if (newEmail !== String(user.email).toLowerCase()) {
-          const taken = await env.ADMIN_DB.prepare(
-            'SELECT id FROM admin_users WHERE email = ? AND id != ?'
-          )
-            .bind(newEmail, user.id)
-            .first();
-          if (taken) return json({ error: 'email_taken' }, 409, corsHeaders);
-          fields.push('email = ?');
-          values.push(newEmail);
-          emailChanged = user.email + ' -> ' + newEmail;
+          return json({ error: 'email_change_not_allowed' }, 400, corsHeaders);
         }
       }
       if (!fields.length) return json({ error: 'nothing_to_update' }, 400, corsHeaders);
@@ -6051,6 +6170,16 @@ async function handleRequest(request, env, _ctx) {
       const token = adminTokenFromRequest(request);
       const user = await getSessionUser(env.ADMIN_DB, token);
       if (!user) return json({ error: 'unauthenticated' }, 401, corsHeaders);
+      // Sliding expiry must not allow a stolen session to live forever.
+      const createdMs = Date.parse(String(user.sessionCreatedAt || '').replace(' ', 'T') + 'Z');
+      if (Number.isFinite(createdMs) && Date.now() - createdMs > MAX_SESSION_AGE_HOURS * 3600000) {
+        if (user.sessionId) {
+          await env.ADMIN_DB.prepare('DELETE FROM admin_sessions WHERE id = ?')
+            .bind(user.sessionId)
+            .run();
+        }
+        return json({ error: 'session_expired' }, 401, corsHeaders);
+      }
       const newExpiry = new Date(Date.now() + SESSION_TTL_HOURS * 60 * 60 * 1000).toISOString();
       await env.ADMIN_DB.prepare('UPDATE admin_sessions SET expires_at = ? WHERE id = ?')
         .bind(newExpiry, user.sessionId)
@@ -6881,6 +7010,35 @@ async function handleRequest(request, env, _ctx) {
     }
 
     // ----- Site settings (analytics ids, deploy hook, media base) -----
+    // Customer profile snapshots for the unified-customers view.
+    if (path === '/api/admin/customers/profiles' && method === 'GET') {
+      if (!can(sessionUser, 'orders.view')) return json({ error: 'forbidden' }, 403, corsHeaders);
+      const limit = Math.min(
+        Math.max(parseInt(url.searchParams.get('limit') || '500', 10) || 500, 1),
+        1000
+      );
+      const rows = await env.ADMIN_DB.prepare(
+        'SELECT email, profile_json, updated_at FROM users ORDER BY updated_at DESC LIMIT ?'
+      )
+        .bind(limit)
+        .all();
+      const profiles = (rows.results || []).map((row) => {
+        let profile;
+        try {
+          profile = JSON.parse(row.profile_json || '{}') || {};
+        } catch {
+          profile = {};
+        }
+        const ms = Number(row.updated_at) || 0;
+        return {
+          email: row.email,
+          profile,
+          updated_at: ms ? new Date(ms).toISOString() : ''
+        };
+      });
+      return json({ profiles }, 200, corsHeaders);
+    }
+
     if (path === '/api/admin/settings' && method === 'GET') {
       if (!can(sessionUser, 'settings.manage'))
         return json({ error: 'forbidden' }, 403, corsHeaders);
@@ -6895,7 +7053,8 @@ async function handleRequest(request, env, _ctx) {
         {
           ga4: (await env.ORDERS.get('config:analytics_ga4')) || '',
           metaPixel: (await env.ORDERS.get('config:analytics_meta_pixel')) || '',
-          deployHook: (await env.ORDERS.get('config:pages_deploy_hook')) || '',
+          // Secrets are write-only: never send the deploy-hook URL back to the browser.
+          deployHookConfigured: Boolean(await env.ORDERS.get('config:pages_deploy_hook')),
           mediaBase: (await env.ORDERS.get('config:media_base_url')) || '',
           taxRate: (await env.ORDERS.get('config:store_tax_rate')) || '',
           venturesVideos: videosText,
@@ -6934,6 +7093,9 @@ async function handleRequest(request, env, _ctx) {
         await save('config:analytics_meta_pixel', match ? match[1] : '');
       }
       if (body.deployHook !== undefined) {
+        if (sessionUser.role !== 'super_admin') {
+          return json({ error: 'forbidden' }, 403, corsHeaders);
+        }
         const hook = String(body.deployHook || '')
           .trim()
           .slice(0, 500);
@@ -7209,6 +7371,11 @@ async function handleRequest(request, env, _ctx) {
             )
           ].slice(0, 10)
         : [];
+      // Link-preview generation is safe for read-only product staff; actually
+      // publishing to external social accounts needs settings.manage.
+      if (platforms.length && !can(sessionUser, 'settings.manage')) {
+        return json({ error: 'forbidden' }, 403, corsHeaders);
+      }
       let published = null;
       if (platforms.length) {
         // One unified publisher (e.g. Ayrshare) instead of five OAuth apps.
@@ -7673,6 +7840,13 @@ async function handleRequest(request, env, _ctx) {
       const subscribers = await env.ADMIN_DB.prepare(
         'SELECT COUNT(*) AS c FROM newsletter_subscribers WHERE unsubscribed_at IS NULL'
       ).first();
+      const recentStoreOrders = await env.ADMIN_DB.prepare(
+        `SELECT o.ref, o.created_at AS at, o.customer_email AS email, o.customer_phone AS phone,
+                o.total_cents AS amount, o.currency, o.status,
+                (SELECT COALESCE(SUM(quantity), 0) FROM order_items oi WHERE oi.order_id = o.id) AS items
+           FROM orders o WHERE o.business = 'ecommerce'
+           ORDER BY o.created_at DESC LIMIT 100`
+      ).all();
       const paidOrders = Number(totals.orders) || 0;
       const revenue = Number(totals.revenue) || 0;
       return json(
@@ -7701,7 +7875,8 @@ async function handleRequest(request, env, _ctx) {
             checkouts: parseInt((await env.ORDERS.get('stat:store_checkout')) || '0', 10),
             paid: paidOrders
           },
-          topSearches: topSearches.slice(0, 10)
+          topSearches: topSearches.slice(0, 10),
+          recentOrders: recentStoreOrders.results || []
         },
         200,
         corsHeaders
@@ -8197,15 +8372,24 @@ async function handleRequest(request, env, _ctx) {
         ? url.searchParams.get('sort')
         : 'date';
       const sortDir = url.searchParams.get('dir') === 'asc' ? 'asc' : 'desc';
+      const compactRequested = url.searchParams.get('compact') === '1';
       const limit = Math.min(
-        Math.max(parseInt(url.searchParams.get('limit') || '20', 10) || 20, 1),
-        100
+        Math.max(
+          parseInt(url.searchParams.get('limit') || (compactRequested ? '2000' : '20'), 10) ||
+            (compactRequested ? 2000 : 20),
+          1
+        ),
+        compactRequested ? 2000 : 100
       );
       const offset = Math.max(parseInt(url.searchParams.get('offset') || '0', 10) || 0, 0);
       // Dashboard/customers read the full `orders`/`leads` lists when they call
       // the endpoint without `limit`; the paginated orders page always sends
       // `limit`, so it does not pay for those bulk arrays.
-      const wantsFull = !url.searchParams.has('limit') || url.searchParams.get('full') === '1';
+      // Customer/inquiry views only need the compact page window, not every
+      // hydrated child row (items, shipments, events) for 2,000 orders.
+      const compactFull = url.searchParams.get('compact') === '1';
+      const wantsFull =
+        compactFull || !url.searchParams.has('limit') || url.searchParams.get('full') === '1';
 
       const timeOf = (value) => {
         const parsed = new Date(String(value || '').replace(' ', 'T'));
@@ -8441,6 +8625,9 @@ async function handleRequest(request, env, _ctx) {
           const raw = await env.ORDERS.get(key.name);
           if (!raw) continue;
           const r = JSON.parse(raw);
+          const business = r.business || 'travel';
+          // A unit-scoped admin must never receive another unit's leads.
+          if (!seesAll && business !== scope) continue;
           leads.push({
             name: r.name,
             phone: r.phone,
@@ -8448,7 +8635,7 @@ async function handleRequest(request, env, _ctx) {
             dest: r.dest,
             notes: r.notes,
             marketing: r.marketing,
-            business: r.business || 'travel',
+            business,
             at: r.at,
             type: 'lead'
           });
@@ -8473,7 +8660,9 @@ async function handleRequest(request, env, _ctx) {
 
       // Optional bulk arrays for the dashboard/customers pages (old clients).
       let fullOrders = [];
-      if (wantsFull) {
+      if (wantsFull && compactFull) {
+        fullOrders = rows.filter((r) => r.type === 'order' && r.order).map((r) => r.order);
+      } else if (wantsFull) {
         const fullRows = await env.ADMIN_DB.prepare(
           'SELECT * FROM orders' +
             (seesAll ? '' : ' WHERE business = ?') +
@@ -9233,6 +9422,21 @@ async function handleRequest(request, env, _ctx) {
         }
       }
       const leadList = await listAll(env.ORDERS, 'lead:');
+      let leadsCount = 0;
+      for (const key of leadList.keys) {
+        if (statsSeeAll) {
+          leadsCount += 1;
+          continue;
+        }
+        const raw = await env.ORDERS.get(key.name);
+        if (!raw) continue;
+        try {
+          const r = JSON.parse(raw);
+          if ((r.business || 'travel') === statsScope) leadsCount += 1;
+        } catch {
+          /* skip malformed record */
+        }
+      }
       let stockItems = 0;
       let lowStock = 0;
       try {
@@ -9248,7 +9452,7 @@ async function handleRequest(request, env, _ctx) {
       return json(
         {
           orders: ordersCount,
-          leads: leadList.keys.length,
+          leads: leadsCount,
           revenue,
           stockItems,
           lowStock
@@ -9267,6 +9471,8 @@ async function handleRequest(request, env, _ctx) {
       );
       const series = new Map();
       const today = Date.now();
+      const seriesScope = sessionUser.business || 'group';
+      const seriesSeeAll = sessionUser.role === 'super_admin' || seriesScope === 'group';
       for (let i = days - 1; i >= 0; i--) {
         const date = new Date(today - i * 86400000).toISOString().slice(0, 10);
         series.set(date, { date, amount: 0, orders: 0 });
@@ -9277,6 +9483,7 @@ async function handleRequest(request, env, _ctx) {
         if (!raw) continue;
         try {
           const record = JSON.parse(raw);
+          if (!seriesSeeAll && (record.business || 'travel') !== seriesScope) continue;
           const entry = series.get(String(record.at || '').slice(0, 10));
           if (!entry) continue;
           entry.amount += Number(record.amount) || 0;
@@ -9831,16 +10038,41 @@ async function handleRequest(request, env, _ctx) {
         }
         refundForm.set('amount', String(amount));
       }
+      // Atomically claim this order before calling Stripe. Without this, two
+      // concurrent requests can both pass the refund_id guard above and create
+      // two real Stripe refunds.
+      const refundClaimId = makeId();
+      const releaseRefundClaim = () =>
+        env.ADMIN_DB.prepare('DELETE FROM refund_claims WHERE ref = ? AND claim_id = ?')
+          .bind(ref, refundClaimId)
+          .run()
+          .catch(() => {});
+      await env.ADMIN_DB.prepare(
+        "DELETE FROM refund_claims WHERE ref = ? AND claimed_at < datetime('now', '-10 minutes')"
+      )
+        .bind(ref)
+        .run()
+        .catch(() => {});
+      const claim = await env.ADMIN_DB.prepare(
+        'INSERT OR IGNORE INTO refund_claims (ref, claim_id, claimed_by) VALUES (?, ?, ?)'
+      )
+        .bind(ref, refundClaimId, sessionUser.email)
+        .run();
+      if (!claim.meta || claim.meta.changes !== 1) {
+        return json({ error: 'refund_in_progress' }, 409, corsHeaders);
+      }
       const refundRes = await fetchT('https://api.stripe.com/v1/refunds', {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + stripeKey,
-          'Content-Type': 'application/x-www-form-urlencoded'
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Idempotency-Key': 'refund-' + ref + '-' + refundClaimId
         },
         body: refundForm.toString()
       });
       const refundData = await refundRes.json().catch(() => ({}));
       if (!refundRes.ok) {
+        await releaseRefundClaim();
         return json(
           {
             error: 'refund_failed',
@@ -9970,6 +10202,7 @@ async function handleRequest(request, env, _ctx) {
         'Stripe refund ' + refundData.id + ' (' + refundData.amount + ' cents)',
         clientIP(request)
       );
+      await releaseRefundClaim();
       return json(
         {
           ok: true,
@@ -10256,9 +10489,18 @@ async function handleRequest(request, env, _ctx) {
         .bind(userId)
         .first();
       if (!target) return json({ error: 'user_not_found' }, 404, corsHeaders);
-      // Only a Supreme Leader may modify another Supreme Leader.
+      // Only a Supreme Leader may modify another Supreme Leader. A delegated
+      // manager may only edit lower-role users inside their own business unit.
       if (target.role === 'super_admin' && sessionUser.role !== 'super_admin') {
         return json({ error: 'cannot_modify_supreme_leader' }, 403, corsHeaders);
+      }
+      if (sessionUser.role !== 'super_admin') {
+        if (!canSeeBusiness(sessionUser, target.business)) {
+          return json({ error: 'forbidden' }, 403, corsHeaders);
+        }
+        if (roleLevel(target.role) >= roleLevel(sessionUser.role)) {
+          return json({ error: 'cannot_modify_higher_role' }, 403, corsHeaders);
+        }
       }
       const body = await readBody(request);
       const fields = [];

@@ -1,5 +1,9 @@
-// Display helpers for store products: locale fallback and future detail links.
+// Display helpers for store products: locale fallback and detail links.
 import type { Locale } from '@northstars/i18n';
+
+import { STORE_PRODUCTS } from '@/data/storeProducts';
+
+const BUILT_PRODUCT_SLUGS = new Set(STORE_PRODUCTS.map((product) => product.slug));
 
 /** The subset of a product needed to render its name/description. */
 export interface LocalizableProductText {
@@ -36,10 +40,11 @@ export function getLocalizedProductText(
 }
 
 /**
- * Detail-page link for a product. The pages themselves wait for the D3 deploy
- * hook (see docs/ecommerce-roadmap.md §10) – this helper is the single place
- * that knows the URL shape, so wiring it later is a one-line change per card.
+ * Detail-page link for a product. Products present in the build snapshot keep
+ * their SEO-friendly static page. Products added later through the admin panel
+ * use the generic /product/?slug= page, which loads live data without a rebuild.
  */
 export function getProductHref(product: { slug: string }): string {
-  return '/products/' + product.slug + '/';
+  if (BUILT_PRODUCT_SLUGS.has(product.slug)) return '/products/' + product.slug + '/';
+  return '/product/?slug=' + encodeURIComponent(product.slug);
 }

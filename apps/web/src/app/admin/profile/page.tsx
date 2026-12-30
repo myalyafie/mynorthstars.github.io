@@ -168,7 +168,7 @@ export default function AdminProfile() {
     try {
       const res = await adminFetch('/auth/me', {
         method: 'PUT',
-        body: JSON.stringify({ name, email, profile_photo_url: photo })
+        body: JSON.stringify({ name, profile_photo_url: photo })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -272,9 +272,10 @@ export default function AdminProfile() {
                   id="profileEmail"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  readOnly
+                  aria-readonly="true"
                   dir="ltr"
-                  className="w-full rounded-xl border border-line px-4 py-3 text-sm focus:border-emerald-600 focus:outline-none"
+                  className="w-full rounded-xl border border-line bg-sand-50 px-4 py-3 text-sm text-ocean-500 focus:border-emerald-600 focus:outline-none"
                 />
                 <p className="mt-1.5 text-xs text-ocean-400">{t('emailHint')}</p>
               </div>

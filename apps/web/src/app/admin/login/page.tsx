@@ -169,12 +169,15 @@ export default function AdminLogin() {
       const timer = setInterval(() => setResendCountdown((c) => (c > 0 ? c - 1 : 0)), 1000);
       return () => clearInterval(timer);
     }
+    // The countdown reached zero: allow another resend.
+    setResendDisabled(false);
   }, [resendCountdown]);
 
-  // Initialize Turnstile widget after mount (skipped when no site key is configured)
+  // Initialize Turnstile whenever the email step is visible. The widget lives
+  // only in that step, so returning from the OTP step needs a fresh render.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (!TURNSTILE_SITE_KEY) return;
+    if (typeof window === 'undefined' || step !== 'email' || !TURNSTILE_SITE_KEY) return;
+    setTurnstileToken(null);
     if (window.turnstile) {
       renderTurnstile();
     } else {
@@ -185,7 +188,7 @@ export default function AdminLogin() {
       script.onload = () => renderTurnstile();
       document.head.appendChild(script);
     }
-  }, []);
+  }, [step]);
 
   const renderTurnstile = () => {
     if (!TURNSTILE_SITE_KEY || !turnstileRef.current || !window.turnstile) return;
@@ -546,7 +549,10 @@ function LockCountdown({ until, lang }: { until: string; lang: 'ar' | 'en' }) {
     const timer = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(timer);
   }, []);
-  const ms = now && until ? new Date(until).getTime() - now : 0;
+  const untilMs = until
+    ? Date.parse(until.includes('T') ? until : until.replace(' ', 'T') + 'Z')
+    : NaN;
+  const ms = now && Number.isFinite(untilMs) ? untilMs - now : 0;
   if (!until || ms <= 0) return null;
   const minutes = Math.ceil(ms / 60000);
   return (

@@ -8,6 +8,8 @@ import { localizePath } from '@northstars/i18n';
 import { useLanguage } from '@northstars/i18n/react';
 import { Container } from '@northstars/ui';
 
+import { CookieSettingsButton } from './cookie-settings-button';
+
 export function CorporateFooter() {
   const { locale, t } = useLanguage();
   const year = new Date().getFullYear();
@@ -70,6 +72,25 @@ export function CorporateFooter() {
                 <Link href={localizePath('/ecommerce/', locale)} className="hover:text-emerald-600">
                   {t('زيارة المتجر')}
                 </Link>
+              </li>
+              <li>
+                <Link
+                  href={localizePath('/ecommerce/account/', locale)}
+                  className="hover:text-emerald-600"
+                >
+                  {t('طلباتي')}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={localizePath('/ecommerce/order/', locale)}
+                  className="hover:text-emerald-600"
+                >
+                  {t('تتبع الطلب')}
+                </Link>
+              </li>
+              <li>
+                <CookieSettingsButton className="hover:text-emerald-600" />
               </li>
             </ul>
           </nav>

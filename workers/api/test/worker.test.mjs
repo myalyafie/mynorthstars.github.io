@@ -263,7 +263,11 @@ test('Stripe webhook rejects an invalid signature', async () => {
 });
 
 test('Stripe webhook stores a paid order that the order endpoint can verify', async () => {
-  const { dispatch, kv } = await setup();
+  const { dispatch, kv } = await setup({
+    kv: createMockKV({
+      'config:price_map': JSON.stringify({ packages: { malaysia: 4900 } })
+    })
+  });
   const payload = jsonBody({
     type: 'checkout.session.completed',
     data: {
@@ -274,6 +278,7 @@ test('Stripe webhook stores a paid order that the order endpoint can verify', as
         client_reference_id: 'NS-REF-1',
         amount_total: 490000,
         currency: 'myr',
+        metadata: { package_id: 'malaysia:full' },
         customer_details: { email: 'buyer@example.com' }
       }
     }
@@ -809,7 +814,7 @@ test('a delegated manager cannot grant a permission they do not hold', async () 
       return { results: [{ permission: 'users.permissions', allowed: 1 }] };
     }
     if (sql.includes('SELECT id, email, role, business FROM admin_users WHERE id = ?')) {
-      return { id: args[0], email: 'staff@northstars.my', role: 'staff' };
+      return { id: args[0], email: 'staff@northstars.my', role: 'staff', business: 'travel' };
     }
     return undefined;
   });

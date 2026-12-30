@@ -6,6 +6,7 @@ export const API = process.env.NEXT_PUBLIC_STORE_API || '';
 
 /** Fired on window whenever the signed-in customer changes (login/logout). */
 export const CUSTOMER_SESSION_EVENT = 'ns-customer-session';
+export const CUSTOMER_AUTH_OPEN_EVENT = 'ns-customer-auth-open';
 
 export interface CustomerProfile {
   id: string;
@@ -303,6 +304,57 @@ export async function uploadProfilePhoto(file: File): Promise<{
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, error: data.error || 'upload_failed' };
     return { ok: true, photoUrl: data.photoUrl };
+  } catch {
+    return { ok: false, error: 'network' };
+  }
+}
+
+export interface CustomerInquiry {
+  id: string;
+  packageSlug: string;
+  message: string;
+  at: string;
+}
+
+export async function fetchMyInquiries(): Promise<CustomerInquiry[]> {
+  try {
+    const res = await fetch(API + '/api/profile/inquiries');
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => ({}));
+    return Array.isArray(data.inquiries) ? (data.inquiries as CustomerInquiry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface CustomerBooking {
+  ref: string;
+  packageId: string;
+  status: string;
+  amount: number;
+  currency: string;
+  mode: string;
+  travelDate: string;
+  at: string;
+}
+
+export async function fetchMyBookings(): Promise<CustomerBooking[]> {
+  try {
+    const res = await fetch(API + '/api/profile/bookings');
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => ({}));
+    return Array.isArray(data.bookings) ? (data.bookings as CustomerBooking[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function deleteProfilePhoto(): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(API + '/api/profile/photo', { method: 'DELETE' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || 'delete_failed' };
+    return { ok: true };
   } catch {
     return { ok: false, error: 'network' };
   }

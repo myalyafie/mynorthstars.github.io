@@ -13,6 +13,7 @@ import {
   useAdminLang,
   useRequireAdmin
 } from '@/components/admin/admin-shell';
+import { downloadCsv } from '@/lib/csv';
 
 // Same number the public site uses for WhatsApp.
 const WHATSAPP_NUMBER = '601157829925';
@@ -131,7 +132,8 @@ export default function AdminReports() {
 
   const t = (key: keyof typeof TR.ar) => TR[lang][key];
   const canDelete = can(user, 'reports.delete');
-  const canManage = Boolean(user) && user?.role !== 'staff';
+  const canRun = can(user, 'reports.run');
+  const canManage = can(user, 'reports.settings');
 
   const fetchReports = () => {
     setLoading(true);
@@ -308,8 +310,7 @@ export default function AdminReports() {
   };
 
   const handleExport = () => {
-    const esc = (v: unknown) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const rows = [
+    const rows: unknown[][] = [
       [
         'date',
         'visits',
@@ -339,16 +340,7 @@ export default function AdminReports() {
         r.sent ? 'yes' : 'no'
       ]);
     });
-    const BOM = String.fromCharCode(0xfeff);
-    const NEWLINE = String.fromCharCode(13, 10);
-    const csv = BOM + rows.map((r) => r.map(esc).join(',')).join(NEWLINE);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'northstar-reports-' + new Date().toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
+    downloadCsv('alyafie-reports-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
   };
 
   const handleLogout = async () => {
@@ -371,14 +363,16 @@ export default function AdminReports() {
             <p className="text-sm text-ocean-500">{t('subtitle')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
-            <button
-              onClick={generateReport}
-              disabled={generating}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors disabled:opacity-60"
-            >
-              <Clock className="h-4 w-4" aria-hidden="true" />
-              {generating ? t('loading') : t('generateReport')}
-            </button>
+            {canRun && (
+              <button
+                onClick={generateReport}
+                disabled={generating}
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors disabled:opacity-60"
+              >
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                {generating ? t('loading') : t('generateReport')}
+              </button>
+            )}
             <button
               onClick={shareLatest}
               disabled={!reports.length}

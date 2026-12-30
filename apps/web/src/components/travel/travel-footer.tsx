@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { BUSINESSES, EMAILS } from '@northstars/branding';
 import { localizePath, translate, type Locale } from '@northstars/i18n';
 
+import { CookieSettingsButton } from '@/components/corporate/cookie-settings-button';
+
 const WHATSAPP = 'https://wa.me/601157829925';
 const INSTAGRAM = 'https://instagram.com/northstar1_travel';
 const TRAVEL_EMAILS = EMAILS.travel;
 
 const QUICK_LINKS = [
-  { label: 'الرئيسية', href: '/' },
+  { label: 'الرئيسية', href: '/travel/' },
   { label: 'وجهاتنا', href: '/destinations/' },
   { label: 'العروض السياحية', href: '/offers/' },
   { label: 'باقات السفر', href: '/#packages' },
@@ -19,6 +21,8 @@ const QUICK_LINKS = [
   { label: 'التراخيص والوثائق', href: '/credentials/' },
   { label: 'دليل السفر', href: '/travel-guide/' },
   { label: 'المنتجات', href: '/ecommerce/' },
+  { label: 'طلباتي', href: '/ecommerce/account/' },
+  { label: 'تتبع الطلب', href: '/ecommerce/order/' },
   { label: 'شراكات الأعمال', href: '/ventures/' },
   { label: 'عن المجموعة', href: '/group/' }
 ] as const;
@@ -243,6 +247,7 @@ export function TravelFooter({ locale }: { locale: Locale }) {
             <Link href={href('/terms/')} className="transition-colors hover:text-gold-300">
               {t('الشروط والأحكام')}
             </Link>
+            <CookieSettingsButton className="transition-colors hover:text-gold-300" />
           </div>
         </div>
       </div>

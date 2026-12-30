@@ -9,9 +9,11 @@ import {
   AdminShell,
   adminFetch,
   adminLogout,
+  can,
   useAdminLang,
   useRequireAdmin
 } from '@/components/admin/admin-shell';
+import { downloadCsv } from '@/lib/csv';
 
 const TR = {
   ar: {
@@ -127,6 +129,7 @@ export default function AdminCustomers() {
   const router = useRouter();
   const [lang, setLang] = useAdminLang();
   const user = useRequireAdmin();
+  const canEditFlags = can(user, 'settings.manage');
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -165,7 +168,17 @@ export default function AdminCustomers() {
   };
 
   const saveFlag = async (email: string) => {
-    if (!email || flagBusy) return;
+    if (!email || flagBusy || !canEditFlags) return;
+    if (
+      blockedDraft &&
+      !window.confirm(
+        lang === 'ar'
+          ? 'حظر هذا العميل؟ لن تتمكن من إلغاء الحظر إلا من نفس الصفحة.'
+          : 'Block this customer? You can only undo this from the same page.'
+      )
+    ) {
+      return;
+    }
     setFlagBusy(true);
     try {
       const res = await adminFetch('/customer-flags/' + encodeURIComponent(email), {
@@ -194,7 +207,7 @@ export default function AdminCustomers() {
 
   useEffect(() => {
     if (!user) return;
-    adminFetch('/orders')
+    adminFetch('/orders?compact=1&limit=2000')
       .then((res) => {
         if (res.status === 401) {
           router.replace('/admin/login/');
@@ -325,8 +338,7 @@ export default function AdminCustomers() {
   }, [customers, search]);
 
   const exportCsv = () => {
-    const esc = (v: unknown) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const rows = [
+    const rows: unknown[][] = [
       [
         'customer',
         'email',
@@ -348,16 +360,7 @@ export default function AdminCustomers() {
         c.lastSeen
       ])
     );
-    const BOM = String.fromCharCode(0xfeff);
-    const NEWLINE = String.fromCharCode(13, 10);
-    const csv = BOM + rows.map((r) => r.map(esc).join(',')).join(NEWLINE);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'northstar-customers-' + new Date().toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
+    downloadCsv('alyafie-customers-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
   };
 
   const exportCustomer = async (email: string) => {
@@ -615,7 +618,7 @@ export default function AdminCustomers() {
                                 </li>
                               ))}
                             </ul>
-                            {c.email && (
+                            {c.email && canEditFlags && (
                               <div className="mt-4 rounded-xl border border-line-soft bg-white p-3">
                                 <label
                                   className="mb-1 block text-xs font-bold text-ocean-400"

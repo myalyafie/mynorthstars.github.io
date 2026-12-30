@@ -12,6 +12,7 @@ import {
   useAdminLang,
   useRequireAdmin
 } from '@/components/admin/admin-shell';
+import { downloadCsv } from '@/lib/csv';
 
 const TR = {
   ar: {
@@ -167,10 +168,41 @@ export default function AdminAudit() {
     );
   });
 
-  const handleExport = () => {
-    const esc = (v: unknown) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const rows = [['date', 'actor', 'action', 'resource_type', 'resource_id', 'details', 'ip']];
-    filtered.forEach((l) =>
+  const handleExport = async () => {
+    // Export every matching audit row, not only the currently loaded page.
+    const all: AuditLog[] = [];
+    try {
+      for (let offset = 0; offset < 100000; offset += 500) {
+        const params = new URLSearchParams({ limit: '500', offset: String(offset) });
+        if (fromDate) params.set('from', fromDate);
+        if (toDate) params.set('to', toDate);
+        if (userId) params.set('user_id', userId);
+        if (action) params.set('action', action);
+        if (resourceType) params.set('resource_type', resourceType);
+        const res = await adminFetch(`/audit?${params.toString()}`);
+        if (!res.ok) throw new Error('audit_export');
+        const data = await res.json();
+        const page = (data.logs || []) as AuditLog[];
+        all.push(...page);
+        if (page.length < 500 || all.length >= Number(data.total || 0)) break;
+      }
+    } catch {
+      setError(t('error'));
+      return;
+    }
+    const q = search.toLowerCase();
+    const matches = all.filter(
+      (l) =>
+        !q ||
+        l.action.toLowerCase().includes(q) ||
+        (l.details || '').toLowerCase().includes(q) ||
+        (l.actor_email || '').toLowerCase().includes(q) ||
+        (l.resource_type || '').toLowerCase().includes(q)
+    );
+    const rows: unknown[][] = [
+      ['date', 'actor', 'action', 'resource_type', 'resource_id', 'details', 'ip']
+    ];
+    matches.forEach((l) =>
       rows.push([
         l.created_at,
         l.actor_email || '',
@@ -181,16 +213,7 @@ export default function AdminAudit() {
         l.ip || ''
       ])
     );
-    const BOM = String.fromCharCode(0xfeff);
-    const NEWLINE = String.fromCharCode(13, 10);
-    const csv = BOM + rows.map((r) => r.map(esc).join(',')).join(NEWLINE);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'northstar-audit-' + new Date().toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(a.href);
+    downloadCsv('alyafie-audit-' + new Date().toISOString().slice(0, 10) + '.csv', rows);
   };
 
   return (

@@ -153,12 +153,34 @@ const TR = {
     payDeposit: 'Pay deposit (20%)',
     whatsappInfo: 'Or contact us on WhatsApp:',
     poweredBy: 'Alyafie Group'
+  },
+  ms: {
+    title: 'Khadem Zurbian',
+    subtitle: 'Pembantu pakej, produk & perkhidmatan',
+    start: 'Mulakan sembang',
+    loadingTitle: 'Menyediakan…',
+    greeting:
+      'Helo! Saya Khadem Zurbian, pembantu khusus anda. Sama ada anda mencari produk, perkhidmatan atau pakej pelancongan, beritahu saya apa yang anda perlukan — produk, perkhidmatan atau destinasi, bilangan hari, bilangan pengembara dan bajet anda — dan saya akan cadangkan pilihan yang sesuai.',
+    placeholder: 'Tulis mesej anda...',
+    send: 'Hantar',
+    thinking: 'Sedang menaip…',
+    replyFailed: 'Tidak dapat menjana balasan. Sila cuba lagi.',
+    retry: 'Cuba lagi',
+    serverMode: 'Melalui pelayan',
+    close: 'Tutup',
+    open: 'Buka Khadem Zurbian',
+    bookWhatsapp: 'Tempah melalui WhatsApp',
+    payNow: 'Bayar sekarang',
+    payDeposit: 'Bayar deposit (20%)',
+    whatsappInfo: 'Atau hubungi kami di WhatsApp:',
+    poweredBy: 'Alyafie Group'
   }
 };
 
 const GREETING_REPLY = {
   ar: 'أهلاً بك! كيف أساعدك؟ أخبرني بالمنتج أو الخدمة أو الباقة التي تبحث عنها.',
-  en: 'Welcome! How can I help? Tell me the product, service or package you are looking for.'
+  en: 'Welcome! How can I help? Tell me the product, service or package you are looking for.',
+  ms: 'Selamat datang! Bagaimana saya boleh membantu? Beritahu saya produk, perkhidmatan atau pakej yang anda cari.'
 };
 
 const LEADER_REPLY = {
@@ -173,12 +195,17 @@ const LEADER_REPLY = {
       'Yusof Nasir Al-Gharamah is the Founder & CEO of Alyafie Group. Email: yusof@northstars.my',
     maryam:
       'Maryam Nasir is a Supreme Leader (Super Admin) at Alyafie Group. Email: maryam@northstars.my'
+  },
+  ms: {
+    yusof: 'Yusof Nasir Al-Gharamah ialah Pengasas & CEO Alyafie Group. E-mel: yusof@northstars.my',
+    maryam:
+      'Maryam Nasir ialah Pemimpin Tertinggi (Super Admin) di Alyafie Group. E-mel: maryam@northstars.my'
   }
 };
 
 export function ChinChaoChat() {
   const [open, setOpen] = useState(false);
-  const [uiLang, setUiLang] = useState<'ar' | 'en'>('ar');
+  const [uiLang, setUiLang] = useState<'ar' | 'en' | 'ms'>('ar');
   const [routeLocale, setRouteLocale] = useState<'ar' | 'en' | 'ms'>('ar');
   const [status, setStatus] = useState<Status>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -200,7 +227,7 @@ export function ChinChaoChat() {
     const docLang = document.documentElement.lang || '';
     const locale = docLang.startsWith('ms') ? 'ms' : docLang.startsWith('en') ? 'en' : 'ar';
     setRouteLocale(locale);
-    setUiLang(locale === 'ar' ? 'ar' : 'en');
+    setUiLang(locale === 'ar' ? 'ar' : locale === 'ms' ? 'ms' : 'en');
   }, []);
 
   // Keep the message list scrolled to the newest message.
@@ -251,7 +278,7 @@ export function ChinChaoChat() {
               {
                 role: 'system',
                 content:
-                  buildSystemPrompt(uiLang === 'ar' ? 'ar' : 'en') +
+                  buildSystemPrompt(uiLang) +
                   (knowledgeBlock
                     ? '\n\n' +
                       (uiLang === 'ar'
@@ -371,7 +398,10 @@ export function ChinChaoChat() {
     const faq = matchFaq(content);
     if (faq) {
       setSuggestedPackages([]);
-      setMessages([...next, { role: 'assistant', content: faq.answer[uiLang] }]);
+      setMessages([
+        ...next,
+        { role: 'assistant', content: faq.answer[uiLang === 'ar' ? 'ar' : 'en'] }
+      ]);
       return;
     }
     setGenerating(true);

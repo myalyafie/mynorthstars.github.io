@@ -9,6 +9,7 @@ import {
   AdminShell,
   adminFetch,
   adminLogout,
+  can,
   useAdminLang,
   useRequireAdmin
 } from '@/components/admin/admin-shell';
@@ -98,13 +99,13 @@ export default function AdminInquiries() {
   const replyDialogRef = useRef<HTMLDivElement | null>(null);
 
   const t = (key: keyof typeof TR.ar) => TR[lang][key];
-  const canReply = Boolean(user) && user?.role !== 'staff';
+  const canReply = can(user, 'chat.reply_inquiry');
 
   useFocusTrap(Boolean(selected), replyDialogRef, () => setSelected(null));
 
   useEffect(() => {
     if (!user) return;
-    adminFetch('/orders')
+    adminFetch('/orders?compact=1&limit=2000')
       .then((res) => {
         if (res.status === 401) {
           router.replace('/admin/login/');

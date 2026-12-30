@@ -16,6 +16,7 @@ import {
 
 import {
   AdminBadge,
+  AdminForbidden,
   AdminShell,
   adminFetch,
   adminLogout,
@@ -285,6 +286,7 @@ export default function AdminEcommerce() {
   const [socialApiConfigured, setSocialApiConfigured] = useState(false);
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [settingsFlash, setSettingsFlash] = useState('');
+  const [forbidden, setForbidden] = useState(false);
 
   const t = (key: keyof typeof TR.ar) => TR[lang][key];
 
@@ -292,15 +294,23 @@ export default function AdminEcommerce() {
     setLoading(true);
     setError('');
     adminFetch('/analytics/ecommerce?days=' + range)
-      .then((res) => {
+      .then(async (res) => {
         if (res.status === 401) {
           router.replace('/admin/login/');
           return null;
         }
+        if (res.status === 403) {
+          setForbidden(true);
+          return null;
+        }
+        if (!res.ok) throw new Error('analytics');
         return res.json();
       })
       .then((result) => {
-        if (result) setData(result);
+        if (result) {
+          setForbidden(false);
+          setData(result);
+        }
       })
       .catch(() => setError(t('error')))
       .finally(() => setLoading(false));
@@ -332,7 +342,8 @@ export default function AdminEcommerce() {
         if (!data) return;
         setGa4Input(data.ga4 || '');
         setMetaInput(data.metaPixel || '');
-        setHookInput(data.deployHook || '');
+        // Deploy-hook URL is write-only; never preload the secret into the page.
+        setHookInput('');
         setMediaInput(data.mediaBase || '');
         setTaxInput(data.taxRate || '');
         setVideosInput(data.venturesVideos || '');
@@ -355,7 +366,7 @@ export default function AdminEcommerce() {
         body: JSON.stringify({
           ga4: ga4Input,
           metaPixel: metaInput,
-          deployHook: hookInput,
+          ...(hookInput.trim() ? { deployHook: hookInput.trim() } : {}),
           mediaBase: mediaInput,
           taxRate: taxInput,
           venturesVideos: videosInput,
@@ -436,7 +447,7 @@ export default function AdminEcommerce() {
     const blob = new Blob([svg], { type: 'image/svg+xml' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'northstar-qr.svg';
+    a.download = 'alyafie-qr.svg';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -451,12 +462,26 @@ export default function AdminEcommerce() {
   const maxSeries = Math.max(...(data?.series || []).map((d) => d.amount), 1);
   const funnelStages = data
     ? [
-        { key: 'views', label: t('productViews'), value: data.funnel.productViews },
-        { key: 'checkouts', label: t('checkouts'), value: data.funnel.checkouts },
-        { key: 'paid', label: t('paid'), value: data.funnel.paid }
+        { key: 'views', label: t('productViews'), value: data.funnel?.productViews || 0 },
+        { key: 'checkouts', label: t('checkouts'), value: data.funnel?.checkouts || 0 },
+        { key: 'paid', label: t('paid'), value: data.funnel?.paid || 0 }
       ]
     : [];
   const funnelMax = Math.max(...funnelStages.map((s) => s.value), 1);
+
+  if (forbidden) {
+    return (
+      <AdminShell
+        title={t('title')}
+        icon={ShoppingBag}
+        lang={lang}
+        onLangChange={setLang}
+        onLogout={handleLogout}
+      >
+        <AdminForbidden lang={lang} />
+      </AdminShell>
+    );
+  }
 
   return (
     <AdminShell

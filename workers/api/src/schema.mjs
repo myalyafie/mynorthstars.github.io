@@ -569,4 +569,11 @@ CREATE TABLE IF NOT EXISTS report_recipients (
   UNIQUE (business, email)
 );
 CREATE INDEX IF NOT EXISTS idx_report_recipients_business ON report_recipients (business);
+-- Short-lived atomic claims so concurrent refund requests cannot double-refund.
+CREATE TABLE IF NOT EXISTS refund_claims (
+  ref TEXT PRIMARY KEY,
+  claim_id TEXT NOT NULL,
+  claimed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  claimed_by TEXT
+);
 `;

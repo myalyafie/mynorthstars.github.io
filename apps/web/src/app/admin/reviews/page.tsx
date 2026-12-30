@@ -126,6 +126,7 @@ export default function AdminReviewsPage() {
 
   async function moderate(id: string, next: 'approved' | 'rejected') {
     setBusyId(id);
+    setError('');
     try {
       const res = await adminFetch(`/travel-reviews/${encodeURIComponent(id)}`, {
         method: 'PUT',
@@ -133,7 +134,11 @@ export default function AdminReviewsPage() {
       });
       if (res.ok) {
         setReviews((list) => list.filter((r) => r.id !== id));
+      } else {
+        setError(t.error);
       }
+    } catch {
+      setError(t.error);
     } finally {
       setBusyId('');
     }
@@ -142,11 +147,15 @@ export default function AdminReviewsPage() {
   async function remove(id: string) {
     if (!window.confirm(t.confirmDelete)) return;
     setBusyId(id);
+    setError('');
     try {
       const res = await adminFetch(`/travel-reviews/${encodeURIComponent(id)}`, {
         method: 'DELETE'
       });
       if (res.ok) setReviews((list) => list.filter((r) => r.id !== id));
+      else setError(t.error);
+    } catch {
+      setError(t.error);
     } finally {
       setBusyId('');
     }

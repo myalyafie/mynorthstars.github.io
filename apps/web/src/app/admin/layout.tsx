@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 
 /**
  * Admin shell layout. Wraps all /admin/* pages.
- * Authentication state is managed client-side via session token in localStorage.
- * The layout itself is public; individual pages guard their own data.
+ * Authentication uses the HttpOnly ns_admin_session cookie; the layout itself
+ * is public and individual pages revalidate the session before showing data.
  */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (

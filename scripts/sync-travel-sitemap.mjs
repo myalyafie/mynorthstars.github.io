@@ -35,12 +35,14 @@ const articleSlugs = [...(articlesBlock || '').matchAll(/^\s{4}slug: '([^']+)'/g
 );
 
 const paths = new Set([
+  '/travel/',
   '/destinations/',
   '/offers/',
   '/blog/',
   '/travel-info/',
   '/booking-terms/',
-  '/credentials/'
+  '/credentials/',
+  '/restaurant/'
 ]);
 for (const slug of destSlugs) {
   paths.add(`/destinations/${slug}/`);

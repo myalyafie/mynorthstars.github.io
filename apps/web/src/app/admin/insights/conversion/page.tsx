@@ -135,6 +135,7 @@ export default function AdminInsightsConversion() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [rows, setRows] = useState<RawRow[]>([]);
+  const [realVisits, setRealVisits] = useState<number | null>(null);
 
   const analysis = useMemo(() => {
     const base = defaultConversionAnalysis(lang);
@@ -146,10 +147,9 @@ export default function AdminInsightsConversion() {
     const totalLeads = leads.length;
     const totalRevenueCents = orders.reduce((sum, r) => sum + Number(r.order?.amount || 0), 0);
 
-    // Visitor estimate: we don't have raw pageview counts in /orders, so we derive
-    // a proxy from leads + bookings with a typical visitor-to-lead ratio assumption.
-    // If analytics pageview data is available it would replace this.
-    const estimatedVisits = Math.max(totalLeads * 4, totalBookings * 10);
+    // Real pageviews come from the first-party analytics overview endpoint.
+    // Never fabricate a visitor count from leads/bookings.
+    const estimatedVisits = realVisits ?? 0;
 
     const visitorToLeadRate = estimatedVisits > 0 ? (totalLeads / estimatedVisits) * 100 : 0;
     const leadToBookingRate = totalLeads > 0 ? (totalBookings / totalLeads) * 100 : 0;
@@ -203,14 +203,24 @@ export default function AdminInsightsConversion() {
       channel,
       label:
         channel === 'online'
-          ? 'الدفع الإلكتروني'
+          ? lang === 'ar'
+            ? 'الدفع الإلكتروني'
+            : 'Online payment'
           : channel === 'transfer'
-            ? 'التحويل البنكي'
+            ? lang === 'ar'
+              ? 'التحويل البنكي'
+              : 'Bank transfer'
             : channel === 'call'
-              ? 'هاتف / مكتب'
+              ? lang === 'ar'
+                ? 'هاتف / مكتب'
+                : 'Phone / office'
               : channel === 'email'
-                ? 'بريد إلكتروني'
-                : 'واتساب',
+                ? lang === 'ar'
+                  ? 'بريد إلكتروني'
+                  : 'Email'
+                : lang === 'ar'
+                  ? 'واتساب'
+                  : 'WhatsApp',
       leads: v.leads,
       bookings: v.bookings,
       revenueCents: v.revenueCents
@@ -222,20 +232,21 @@ export default function AdminInsightsConversion() {
       { sessions: number; leads: number; bookings: number; revenueCents: number }
     >();
     const phoneToCountry = (phone: string | undefined): string => {
-      if (!phone) return 'غير معروف';
+      if (!phone) return lang === 'ar' ? 'غير معروف' : 'Unknown';
       const p = phone.replace(/[^0-9+]/g, '');
-      if (p.startsWith('+966') || p.startsWith('966')) return 'السعودية';
-      if (p.startsWith('+971') || p.startsWith('971')) return 'الإمارات';
-      if (p.startsWith('+60') || p.startsWith('60')) return 'ماليزيا';
-      if (p.startsWith('+974') || p.startsWith('974')) return 'قطر';
-      if (p.startsWith('+973') || p.startsWith('973')) return 'البحرين';
-      if (p.startsWith('+965') || p.startsWith('965')) return 'الكويت';
-      if (p.startsWith('+968') || p.startsWith('968')) return 'عُمان';
-      if (p.startsWith('+962') || p.startsWith('962')) return 'الأردن';
-      if (p.startsWith('+972') || p.startsWith('972')) return 'فلسطين';
-      if (p.startsWith('+975') || p.startsWith('975')) return 'بوتان';
-      if (p.startsWith('+1')) return 'الولايات المتحدة وكندا';
-      return 'أخرى';
+      const ar = lang === 'ar';
+      if (p.startsWith('+966') || p.startsWith('966')) return ar ? 'السعودية' : 'Saudi Arabia';
+      if (p.startsWith('+971') || p.startsWith('971')) return ar ? 'الإمارات' : 'UAE';
+      if (p.startsWith('+60') || p.startsWith('60')) return ar ? 'ماليزيا' : 'Malaysia';
+      if (p.startsWith('+974') || p.startsWith('974')) return ar ? 'قطر' : 'Qatar';
+      if (p.startsWith('+973') || p.startsWith('973')) return ar ? 'البحرين' : 'Bahrain';
+      if (p.startsWith('+965') || p.startsWith('965')) return ar ? 'الكويت' : 'Kuwait';
+      if (p.startsWith('+968') || p.startsWith('968')) return ar ? 'عُمان' : 'Oman';
+      if (p.startsWith('+962') || p.startsWith('962')) return ar ? 'الأردن' : 'Jordan';
+      if (p.startsWith('+972') || p.startsWith('972')) return ar ? 'فلسطين' : 'Palestine';
+      if (p.startsWith('+975') || p.startsWith('975')) return ar ? 'بوتان' : 'Bhutan';
+      if (p.startsWith('+1')) return ar ? 'الولايات المتحدة وكندا' : 'US & Canada';
+      return ar ? 'أخرى' : 'Other';
     };
     orders.forEach((r) => {
       const c = phoneToCountry(r.order?.phone);
@@ -329,29 +340,34 @@ export default function AdminInsightsConversion() {
       monthly,
       funnel
     };
-  }, [rows, lang]);
+  }, [rows, lang, realVisits]);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const [bRes, iRes] = await Promise.all([
-        adminFetch('/orders?type=order&limit=500'),
-        adminFetch('/orders?type=lead&limit=500')
+      const from = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+      const range = '&from=' + encodeURIComponent(from);
+      const [bRes, iRes, aRes] = await Promise.all([
+        adminFetch('/orders?type=order&limit=500' + range),
+        adminFetch('/orders?type=lead&limit=500' + range),
+        adminFetch('/analytics/overview?days=' + days)
       ]);
       const bData = bRes.ok ? await bRes.json() : {};
       const iData = iRes.ok ? await iRes.json() : {};
+      const aData = aRes.ok ? await aRes.json() : {};
       const all: RawRow[] = [
         ...((bData.rows || []) as RawRow[]).filter((r) => r.type === 'order'),
         ...((iData.rows || []) as RawRow[]).filter((r) => r.type === 'lead')
       ];
       setRows(all);
+      setRealVisits(typeof aData?.totals?.pageviews === 'number' ? aData.totals.pageviews : null);
     } catch {
-      setError(t('error'));
+      setError(TR[lang].error);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [days, lang]);
 
   useEffect(() => {
     if (!user) return;
@@ -359,7 +375,11 @@ export default function AdminInsightsConversion() {
   }, [user, load]);
 
   const exportCsv = () => {
-    const esc = (v: unknown) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const esc = (v: unknown) => {
+      const text = String(v == null ? '' : v);
+      const safe = /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
     const rowsCsv = [
       ['metric', 'value'],
       ['total_visits', analysis.totalVisits],
@@ -387,7 +407,7 @@ export default function AdminInsightsConversion() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `northstars-conversion-${days}d.csv`;
+    a.download = `alyafie-conversion-${days}d.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

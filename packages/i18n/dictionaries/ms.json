@@ -1,4 +1,13 @@
 {
+  "المنتج": "Produk",
+  "تفاصيل المنتج والأسعار والتوفر في متجر Alyafie.": "Butiran produk, harga dan ketersediaan di kedai Alyafie.",
+  "بيانات ترسلونها بأنفسكم عبر نماذج الموقع أو الحساب: الاسم، رقم الجوال، البريد الإلكتروني، عنوان الشحن عند الطلب، الباقة المفضلة والملاحظات.": "Data yang anda hantar melalui borang laman web atau akaun: nama, nombor telefon, alamat e-mel, alamat penghantaran semasa membuat pesanan, pakej pilihan dan catatan.",
+  "تُحفظ الطلبات والاستفسارات في أنظمتنا لتمكين الفريق من متابعتها، ويمكن أن تُفتح محادثة واتساب لإكمال التواصل معكم.": "Pesanan dan pertanyaan disimpan dalam sistem kami supaya pasukan dapat membuat susulan, dan perbualan WhatsApp boleh dibuka untuk melengkapkan komunikasi dengan anda.",
+  "نستخدم تحليلات زيارات مجهولة الهوية على نطاقنا، ولا نستخدم ملفات تعريف ارتباط إعلانية إلا بعد موافقتكم. يمكن تغيير اختياركم في أي وقت من إعدادات ملفات تعريف الارتباط.": "Kami menggunakan analitik lawatan tanpa nama di domain kami, dan kami tidak menggunakan kuki pengiklanan kecuali dengan persetujuan anda. Anda boleh menukar pilihan anda pada bila-bila masa melalui tetapan kuki.",
+  "بيانات الحساب (البريد الإلكتروني وكلمة المرور المشفّرة) اختيارية، وتُستخدم فقط لتسجيل الدخول وعرض طلباتكم وملفكم الشخصي.": "Data akaun (e-mel dan kata laluan yang disulitkan) adalah pilihan dan hanya digunakan untuk log masuk serta melihat pesanan dan profil anda.",
+  "يستعين الموقع بخدمات خارجية للتشغيل والتحليلات والدفع (مثل Cloudflare و Google Analytics و Meta Pixel عند تفعيلهما و Stripe وخدمة البريد الإلكتروني) وبروابط إلى واتساب وإنستغرام. لكل من هذه الخدمات سياسة خصوصية خاصة بها، ولا تُرسل بيانات البطاقات إلينا إطلاقًا.": "Laman ini menggunakan perkhidmatan luaran untuk hosting, analitik dan pembayaran (seperti Cloudflare, Google Analytics dan Meta Pixel apabila diaktifkan, Stripe dan penghantaran e-mel) serta pautan ke WhatsApp dan Instagram. Setiap satu mempunyai dasar privasi sendiri, dan butiran kad tidak pernah dihantar kepada kami.",
+  "موقع alyafie.my يعرض خدمات Alyafie Travel والمجموعة. يمكن إتمام الحجز والدفع إلكترونيًا عبر Stripe، أو عبر التحويل البنكي أو مستشار السفر (واتساب، هاتف أو بريد إلكتروني)، وبموجب تأكيد كتابي من الطرفين.": "alyafie.my memaparkan perkhidmatan Alyafie Travel dan Kumpulan. Tempahan dan pembayaran boleh dibuat dalam talian melalui Stripe, atau melalui pindahan bank atau perunding pelancongan (WhatsApp, telefon atau e-mel), tertakluk kepada pengesahan bertulis oleh kedua-dua pihak.",
+  "تتبع الطلب": "Jejak pesanan",
   "21": "21",
   "25": "25",
   "الرئيسية": "Utama",

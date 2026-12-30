@@ -131,8 +131,12 @@ export default function AdminPackagePrices() {
     }
   };
 
-  const packages = products.filter((product) => product.kind === 'package' && Object.hasOwn(prices, product.id));
-  const services = products.filter((product) => product.kind === 'service' && Object.hasOwn(prices, product.id));
+  const packages = products.filter(
+    (product) => product.kind === 'package' && Object.hasOwn(prices, product.id)
+  );
+  const services = products.filter(
+    (product) => product.kind === 'service' && Object.hasOwn(prices, product.id)
+  );
 
   return (
     <AdminShell

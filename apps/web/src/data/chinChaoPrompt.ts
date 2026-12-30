@@ -175,6 +175,9 @@ const ENGLISH_PROMPT = [
   navigationPrompt('en')
 ];
 
-export function buildSystemPrompt(locale: 'ar' | 'en' = 'ar'): string {
+export function buildSystemPrompt(locale: 'ar' | 'en' | 'ms' = 'ar'): string {
+  if (locale === 'ms') {
+    return [...ENGLISH_PROMPT, '', 'IMPORTANT: Always reply in Bahasa Melayu (Malay).'].join('\n');
+  }
   return (locale === 'ar' ? ARABIC_PROMPT : ENGLISH_PROMPT).join('\n');
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -195,39 +195,86 @@ export default function AdminInsights() {
     return counts;
   }, [customerProfiles]);
 
-  useEffect(() => {
+  const loadInsights = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     setError('');
-    // Pull from existing admin API endpoints.
-    Promise.all([
-      adminFetch('/orders?type=order&limit=500'),
-      adminFetch('/orders?type=lead&limit=500'),
-      adminFetch('/analytics/ecommerce?days=90') // store orders summary
-    ])
-      .then(async ([bRes, iRes, sRes]) => {
-        const bData = bRes.ok ? await bRes.json() : {};
-        const iData = iRes.ok ? await iRes.json() : {};
-        const sData = sRes.ok ? await sRes.json() : {};
-        const bRows: AdminOrderRow[] = Array.isArray(bData.rows) ? bData.rows : [];
-        const iRows: AdminOrderRow[] = Array.isArray(iData.rows) ? iData.rows : [];
-
-        setBookings(
-          bRows.filter((r) => r.type === 'order' && r.order).map((r) => r.order as RawBooking)
-        );
-        setInquiries(
-          iRows.filter((r) => r.type === 'lead' && r.lead).map((r) => r.lead as RawInquiry)
-        );
-        // Store orders come from ecommerce analytics; we keep a best-effort fetch below.
-        setStoreOrders(Array.isArray(sData.orders) ? sData.orders : []);
-        setProfiles([]);
-        setLoading(false);
-      })
-      .catch(() => {
+    try {
+      const [bRes, iRes, sRes, pRes] = await Promise.all([
+        adminFetch('/orders?type=order&limit=500'),
+        adminFetch('/orders?type=lead&limit=500'),
+        adminFetch('/analytics/ecommerce?days=90'),
+        adminFetch('/customers/profiles?limit=500')
+      ]);
+      if ([bRes, iRes, sRes, pRes].some((res) => res.status === 401)) {
+        router.replace('/admin/login/');
+        return;
+      }
+      const bData = bRes.ok ? await bRes.json() : {};
+      const iData = iRes.ok ? await iRes.json() : {};
+      const sData = sRes.ok ? await sRes.json() : {};
+      const pData = pRes.ok ? await pRes.json() : {};
+      if (
+        bRes.status === 403 ||
+        iRes.status === 403 ||
+        sRes.status === 403 ||
+        pRes.status === 403
+      ) {
         setError(t('error'));
-        setLoading(false);
-      });
-  }, [user]);
+        return;
+      }
+      const bRows: AdminOrderRow[] = Array.isArray(bData.rows) ? bData.rows : [];
+      const iRows: AdminOrderRow[] = Array.isArray(iData.rows) ? iData.rows : [];
+
+      setBookings(
+        bRows.filter((r) => r.type === 'order' && r.order).map((r) => r.order as RawBooking)
+      );
+      setInquiries(
+        iRows.filter((r) => r.type === 'lead' && r.lead).map((r) => r.lead as RawInquiry)
+      );
+      setStoreOrders(Array.isArray(sData.recentOrders) ? sData.recentOrders : []);
+      setProfiles(Array.isArray(pData.profiles) ? pData.profiles : []);
+    } catch {
+      setError(t('error'));
+    } finally {
+      setLoading(false);
+    }
+  }, [user, router]);
+
+  useEffect(() => {
+    void loadInsights();
+  }, [loadInsights]);
+
+  const exportInsights = () => {
+    const esc = (v: unknown) => {
+      const text = String(v == null ? '' : v);
+      const safe = /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const rows: unknown[][] = [
+      ['name', 'email', 'phone', 'segment', 'bookings', 'inquiries', 'orders', 'spent_myr']
+    ];
+    customerProfiles.forEach((c) => {
+      rows.push([
+        c.name,
+        c.email,
+        c.phone,
+        c.segment.label,
+        c.totalBookings,
+        c.totalInquiries,
+        c.totalOrders,
+        (c.totalSpentCents / 100).toFixed(2)
+      ]);
+    });
+    const csv = '\uFEFF' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'alyafie-insights-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  };
 
   return (
     <AdminShell
@@ -250,12 +297,9 @@ export default function AdminInsights() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
-              onClick={() => {
-                setLoading(true);
-                setError('');
-                router.refresh();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-line-soft bg-white px-3 py-2 text-xs font-bold text-ocean-600 transition-colors hover:bg-sand-50"
+              onClick={() => void loadInsights()}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line-soft bg-white px-3 py-2 text-xs font-bold text-ocean-600 transition-colors hover:bg-sand-50 disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -264,6 +308,7 @@ export default function AdminInsights() {
               {t('refresh')}
             </button>
             <button
+              onClick={exportInsights}
               disabled={loading || totalCustomers === 0}
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
             >
@@ -429,8 +474,8 @@ export default function AdminInsights() {
                             ? t('medium')
                             : t('low')}
                       </AdminBadge>
-                      <button
-                        onClick={() => {}}
+                      <Link
+                        href="/admin/customers/"
                         className="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
                       >
                         {a.type === 'follow-up'
@@ -440,7 +485,7 @@ export default function AdminInsights() {
                             : a.type === 'flag'
                               ? t('flag')
                               : t('review')}
-                      </button>
+                      </Link>
                       {a.customer.phone ? (
                         <a
                           href={`https://wa.me/${normalizePhone(a.customer.phone || '')}`}

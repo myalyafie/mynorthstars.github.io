@@ -132,14 +132,11 @@ export function useRequireAdmin(): AdminUser | null {
   const router = useRouter();
   const [user, setUser] = useState<AdminUser | null>(null);
   useEffect(() => {
+    // Paint immediately from the non-sensitive cache, but always revalidate
+    // against the server so revocations, deactivations and permission changes
+    // take effect even while a tab still holds an old localStorage copy.
     const stored = getStoredAdminUser();
-    if (stored) {
-      setUser(stored);
-      return;
-    }
-    // No cached user – ask the server (the HttpOnly cookie is the session).
-    // Retry once on transient failures, then fall back to the login page so
-    // the page can never sit in a permanent loading state.
+    if (stored) setUser(stored);
     let cancelled = false;
     const hydrate = async (attempt = 0): Promise<void> => {
       try {
@@ -160,7 +157,7 @@ export function useRequireAdmin(): AdminUser | null {
           setTimeout(() => void hydrate(attempt + 1), 2000);
           return;
         }
-        router.replace('/admin/login/');
+        if (!stored) router.replace('/admin/login/');
       }
     };
     void hydrate();
@@ -214,9 +211,27 @@ const NAV_GROUPS: Array<{ id: string; labelAr: string; labelEn: string; items: N
         icon: ShoppingCart,
         permission: 'orders.view'
       },
-      { href: '/admin/customers/', labelAr: 'العملاء', labelEn: 'Customers', icon: Users2 },
-      { href: '/admin/inquiries/', labelAr: 'الاستفسارات', labelEn: 'Inquiries', icon: Inbox },
-      { href: '/admin/ecommerce/', labelAr: 'المتجر', labelEn: 'Store', icon: Store },
+      {
+        href: '/admin/customers/',
+        labelAr: 'العملاء',
+        labelEn: 'Customers',
+        icon: Users2,
+        permission: 'orders.view'
+      },
+      {
+        href: '/admin/inquiries/',
+        labelAr: 'الاستفسارات',
+        labelEn: 'Inquiries',
+        icon: Inbox,
+        permission: 'orders.view'
+      },
+      {
+        href: '/admin/ecommerce/',
+        labelAr: 'المتجر',
+        labelEn: 'Store',
+        icon: Store,
+        permission: 'reports.view'
+      },
       {
         href: '/admin/packages/',
         labelAr: 'أسعار الباقات',
@@ -563,7 +578,15 @@ export function AdminShell({
     });
   };
 
-  const isActive = (href: string) => pathname.startsWith(href) || pathname + '/' === href;
+  // Highlight only the deepest matching entry so nested Insights pages do not
+  // mark both the section and its child as the current page.
+  const activeNavHref = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href))
+    .filter(
+      (href) =>
+        pathname === href || pathname === href.replace(/\/$/, '') || pathname.startsWith(href)
+    )
+    .sort((a, b) => b.length - a.length)[0];
+  const isActive = (href: string) => href === activeNavHref;
 
   const sidebarInner = (isMobile: boolean) => (
     <div className="flex h-full min-h-0 flex-col">

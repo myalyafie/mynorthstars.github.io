@@ -131,6 +131,7 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
 
 | Date | Item |
 |------|------|
+| 2026-12-30 | Security & platform hardening: removed hard-coded super-admin seeding (use optional `ADMIN_BOOTSTRAP_USERS` secret for a fresh DB), Stripe webhook now fails closed on unresolved prices, atomic refund claims + Stripe idempotency, rate limits for `/api/checkout` and `/api/inquiries`, bounded inquiry fields and event allowlist, business-unit lead/stats scoping, deploy-hook secret is write-only, admin session age cap, admin email changes disabled, Turnstile required when configured, customer photo delete + `/api/profile/bookings` + `/api/profile/inquiries`, `/travel/` route + sitemap fixes, Malay chat UI, safer CSV exports and permission-aligned admin controls. |
 | 2026-12-21 | Email sending live: domain verified on Resend; reports + every inquiry reach all 9 recipients from reports@northstars.my (tested end-to-end) |
 | 2026-12-21 | Cron trigger `0 13 * * *` (21:00 MYT) configured via API |
 | 2026-12-21 | Funnel tracking + daily reports + admin reports table |

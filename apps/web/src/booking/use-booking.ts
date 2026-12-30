@@ -149,7 +149,10 @@ export function useBooking(): UseBooking {
     if (!hydrated) return;
     setState((current) => {
       const base = productById(current.packageId);
-      const next = normalizePaymentPlan(current, base ? withLivePrice(base, livePrices) : undefined);
+      const next = normalizePaymentPlan(
+        current,
+        base ? withLivePrice(base, livePrices) : undefined
+      );
       return next === current ? current : next;
     });
   }, [hydrated, state.packageId, state.date, state.guestsIndex, state.addons, livePrices]);
@@ -267,6 +270,39 @@ export function useBooking(): UseBooking {
         else window.open(target, '_blank', 'noopener');
       } else {
         window.open(handoff.url, '_blank', 'noopener');
+        // WhatsApp / bank-transfer / phone / installment handoffs do not go
+        // through Stripe, so persist the request server-side before the tab
+        // navigates. Otherwise it exists only in the WhatsApp message and
+        // browser localStorage.
+        if (handoff.kind === 'whatsapp') {
+          try {
+            const leadRes = await fetch('/api/lead', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: state.name,
+                phone: state.phone,
+                email: state.email,
+                dest: currentProduct?.title || state.packageId,
+                marketing: state.marketing,
+                business: 'travel',
+                notes: [
+                  'Booking request ' + reference,
+                  'Date: ' + (state.date || '-'),
+                  'Guests: ' + state.guestsIndex,
+                  'Payment: ' + state.payMode + ' / ' + state.payChannel,
+                  state.notes ? 'Notes: ' + state.notes : ''
+                ]
+                  .filter(Boolean)
+                  .join(' | ')
+                  .slice(0, 2000)
+              })
+            });
+            if (!leadRes.ok) setError('تعذّر حفظ الطلب، يرجى المحاولة مرة أخرى.');
+          } catch {
+            setError('تعذّر حفظ الطلب، يرجى المحاولة مرة أخرى.');
+          }
+        }
       }
 
       // Local order history – same key and shape as the legacy site

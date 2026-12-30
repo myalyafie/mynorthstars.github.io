@@ -4,13 +4,20 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Camera } from 'lucide-react';
 
-import { translate, type Locale } from '@northstars/i18n';
+import { localizePath, translate, type Locale } from '@northstars/i18n';
 
 import {
+  CUSTOMER_AUTH_OPEN_EVENT,
+  CUSTOMER_SESSION_EVENT,
   changePassword,
+  deleteProfilePhoto,
+  fetchMyBookings,
+  fetchMyInquiries,
   fetchProfile,
   updateProfile,
-  uploadProfilePhoto
+  uploadProfilePhoto,
+  type CustomerBooking,
+  type CustomerInquiry
 } from '@/lib/customer-api';
 
 const INPUT =
@@ -45,6 +52,8 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [inquiries, setInquiries] = useState<CustomerInquiry[]>([]);
+  const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const photoPreview = useRef<HTMLImageElement | null>(null);
 
   const interestedSecondHome = profile?.interestedInSecondHome ?? '';
@@ -53,20 +62,31 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    fetchProfile().then((p) => {
-      if (!active) return;
-      setLoading(false);
-      if (!p) {
-        setProfile(null);
-        setEmail('');
-        return;
-      }
-      setEmail(p.email || '');
-      setProfile(p.profile ?? null);
-    });
+    const loadProfile = () => {
+      setLoading(true);
+      fetchProfile().then((p) => {
+        if (!active) return;
+        setLoading(false);
+        if (!p) {
+          setProfile(null);
+          setEmail('');
+          return;
+        }
+        setEmail(p.email || '');
+        setProfile(p.profile ?? null);
+        void fetchMyInquiries().then((list) => {
+          if (active) setInquiries(list);
+        });
+        void fetchMyBookings().then((list) => {
+          if (active) setBookings(list);
+        });
+      });
+    };
+    loadProfile();
+    window.addEventListener(CUSTOMER_SESSION_EVENT, loadProfile);
     return () => {
       active = false;
+      window.removeEventListener(CUSTOMER_SESSION_EVENT, loadProfile);
     };
   }, [locale]);
 
@@ -112,9 +132,24 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
     }
   };
 
-  const handleRemovePhoto = () => {
-    setPhotoFile(null);
-    setProfile((prev) => (prev ? { ...prev, profilePhotoUrl: undefined } : null));
+  const handleRemovePhoto = async () => {
+    if (photoFile) {
+      setPhotoFile(null);
+      return;
+    }
+    if (!profile?.profilePhotoUrl) return;
+    setUploading(true);
+    setError('');
+    try {
+      const result = await deleteProfilePhoto();
+      if (!result.ok) {
+        setError(result.error || t('فشل رفع الصورة.'));
+        return;
+      }
+      setProfile((prev) => (prev ? { ...prev, profilePhotoUrl: undefined } : null));
+    } finally {
+      setUploading(false);
+    }
   };
 
   const handleSave = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -164,8 +199,10 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
         id={id}
         type={type}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={INPUT}
+        readOnly={id === 'email'}
+        aria-readonly={id === 'email' || undefined}
+        onChange={id === 'email' ? undefined : (e) => onChange(e.target.value)}
+        className={id === 'email' ? INPUT + ' bg-sand-50 text-ocean-500' : INPUT}
         dir="ltr"
       />
       {hint ? <p className={HINT}>{hint}</p> : null}
@@ -188,6 +225,13 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
             'الرجاء تسجيل الدخول عبر زر "دخول العملاء" في الرأس الأعلى، ثم افتح هذه الصفحة مرة أخرى.'
           )}
         </p>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(CUSTOMER_AUTH_OPEN_EVENT))}
+          className="rounded-full bg-emerald-600 px-6 py-2.5 font-display text-sm font-bold text-white transition-colors hover:bg-emerald-700"
+        >
+          {t('دخول العملاء')}
+        </button>
       </div>
     );
   }
@@ -252,7 +296,7 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
                   disabled={uploading}
                 />
               </label>
-              {photoFile && !profile.profilePhotoUrl && (
+              {photoFile && (
                 <button
                   type="button"
                   onClick={handleUploadPhoto}
@@ -260,6 +304,16 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
                   className="mt-2 w-full rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
                 >
                   {t('رفع الصورة')}
+                </button>
+              )}
+              {!photoFile && profile.profilePhotoUrl && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  disabled={uploading}
+                  className="mt-2 w-full rounded-full border border-red-200 px-4 py-2 text-xs font-bold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-60"
+                >
+                  {t('إزالة الصورة')}
                 </button>
               )}
               <p className={HINT}>
@@ -438,6 +492,58 @@ export function CustomerProfileForm({ locale }: CustomerProfileFormProps) {
             {success}
           </p>
         ) : null}
+      </div>
+
+      {/* My requests + store order shortcuts */}
+      <div className="rounded-xl border border-line bg-white p-6 md:p-8">
+        <h3 className="mb-4 font-display text-lg font-bold text-ocean-700">{t('طلباتي')}</h3>
+        {bookings.length === 0 && inquiries.length === 0 ? (
+          <p className="text-sm text-ocean-500">{t('لا توجد طلبات لهذا البريد.')}</p>
+        ) : (
+          <ul className="mb-4 divide-y divide-line-soft text-sm">
+            {bookings.map((item) => (
+              <li key={item.ref} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div>
+                  <p className="font-bold text-ocean-700" dir="ltr">
+                    {item.ref}
+                  </p>
+                  <p className="mt-1 text-xs text-ocean-500">
+                    {item.packageId || '-'}
+                    {item.travelDate ? ' · ' + item.travelDate : ''}
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-ocean-600">
+                  {(item.amount / 100).toFixed(2)} {item.currency.toUpperCase()} · {item.status}
+                </span>
+              </li>
+            ))}
+            {inquiries.map((item) => (
+              <li key={item.id} className="py-3">
+                <p className="font-bold text-ocean-700">{item.packageSlug || '-'}</p>
+                {item.message ? <p className="mt-1 text-ocean-600">{item.message}</p> : null}
+                <p className="mt-1 text-xs text-ocean-400" dir="ltr">
+                  {item.at
+                    ? new Date(item.at).toLocaleString(locale === 'ar' ? 'ar-SA' : 'en-US')
+                    : ''}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={localizePath('/ecommerce/account/', locale)}
+            className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ocean-700 transition-colors hover:bg-sand-50"
+          >
+            {t('طلباتي')}
+          </a>
+          <a
+            href={localizePath('/ecommerce/order/', locale)}
+            className="rounded-full border border-line px-4 py-2 text-xs font-bold text-ocean-700 transition-colors hover:bg-sand-50"
+          >
+            {t('تتبع الطلب')}
+          </a>
+        </div>
       </div>
 
       {/* Change password */}

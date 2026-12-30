@@ -24,6 +24,10 @@ export const PAGES = {
     title: 'Alyafie Travel',
     description: 'السياحة والسفر: باقات، مرشدون ناطقون بالعربية، وحجز مباشر.'
   },
+  travel: {
+    title: 'Alyafie Travel',
+    description: 'السياحة والسفر: باقات، مرشدون ناطقون بالعربية، وحجز مباشر.'
+  },
   medical: {
     title: 'Al-Gharamah Medical Tourism',
     description:
@@ -79,6 +83,11 @@ export const PAGES = {
   restaurant: {
     title: 'مطعم الغرامة العربي',
     description: 'مأكولات عربية طازجة في كوالالمبور مع توصيل لبعض المناطق وطلب عبر واتساب.'
+  },
+  product: {
+    title: 'المنتج',
+    description: 'تفاصيل المنتج والأسعار والتوفر في متجر Alyafie.',
+    noindex: true
   },
   'customer-profile': {
     title: 'ملف التعريف الشخصي',

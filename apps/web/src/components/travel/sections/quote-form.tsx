@@ -1,7 +1,7 @@
 'use client';
 
 import { Send, User, Lock, Info } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { translate, type Locale } from '@northstars/i18n';
 
@@ -13,10 +13,10 @@ import {
   CUSTOMER_SESSION_EVENT,
   fetchProfile,
   logoutCustomer,
-  submitCustomerInquiry,
   updateProfile
 } from '@/lib/customer-api';
 import { CustomerAuthModal } from '@/components/customer/CustomerAuthModal';
+import { useFocusTrap } from '@/lib/use-focus-trap';
 
 const DESTINATIONS = [
   'كوالالمبور',
@@ -61,6 +61,8 @@ export function QuoteForm({ locale }: { locale: Locale }) {
   const [sending, setSending] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const changePasswordRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(changePasswordOpen, changePasswordRef, () => setChangePasswordOpen(false));
   const [cpCurrent, setCpCurrent] = useState('');
   const [cpNew, setCpNew] = useState('');
   const [cpLoading, setCpLoading] = useState(false);
@@ -177,38 +179,39 @@ export function QuoteForm({ locale }: { locale: Locale }) {
       .join('\n');
 
     const waWindow = window.open('about:blank', '_blank');
+    let leadSaved: boolean;
     try {
-      await submitCustomerInquiry({
-        contactEmail: cleanEmail,
-        packageSlug: destination,
-        message: [
-          payload.name ? 'الاسم: ' + payload.name : '',
-          payload.phone ? 'الجوال: ' + payload.phone : '',
-          payload.notes ? 'ملاحظات: ' + payload.notes : ''
-        ]
-          .filter(Boolean)
-          .join(' | ')
-      });
-      await fetch(STORE_API + '/api/lead', {
+      // /api/lead is the single source of truth for the admin lead pipeline.
+      // It also mirrors logged-in requests into the customer's inquiries.
+      const leadRes = await fetch(STORE_API + '/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
+      leadSaved = leadRes.ok;
     } catch {
-      /* the lead continues through WhatsApp */
+      leadSaved = false;
     }
-    trackEvent('generate_lead', {
-      form: 'travel_quote',
-      category: 'travel',
-      destination: payload.dest || ''
-    });
+    if (leadSaved) {
+      trackEvent('generate_lead', {
+        form: 'travel_quote',
+        category: 'travel',
+        destination: payload.dest || ''
+      });
+    } else {
+      setError(t('تعذّر حفظ الطلب، يرجى المحاولة مرة أخرى.'));
+    }
 
+    // Still hand the request to WhatsApp so the visitor can reach the team
+    // even when the API is unavailable.
     const waUrl = WHATSAPP + '?text=' + encodeURIComponent(whatsappMessage);
     if (waWindow) waWindow.location.href = waUrl;
     else window.open(waUrl, '_blank', 'noopener');
     setSending(false);
-    setSuccess(true);
-    reset();
+    if (leadSaved) {
+      setSuccess(true);
+      reset();
+    }
   }
 
   async function handleLogin(_email: string) {
@@ -450,12 +453,13 @@ export function QuoteForm({ locale }: { locale: Locale }) {
               <div className="mt-2 flex justify-end">
                 <button
                   type="button"
-                  onClick={() => {
-                    logoutCustomer();
+                  onClick={async () => {
+                    await logoutCustomer();
                     setProfile(null);
                     setChecking(false);
                     reset();
                     setAuthModalOpen(false);
+                    window.dispatchEvent(new Event(CUSTOMER_SESSION_EVENT));
                   }}
                   className="text-xs font-bold text-ocean-500 underline hover:text-ocean-700"
                 >
@@ -523,7 +527,11 @@ export function QuoteForm({ locale }: { locale: Locale }) {
             onClick={() => setChangePasswordOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative mx-auto w-full max-w-md rounded-2xl border border-line bg-white p-6 md:p-8 shadow-2xl">
+          <div
+            ref={changePasswordRef}
+            tabIndex={-1}
+            className="relative mx-auto w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl outline-none md:p-8"
+          >
             <h2 className="mb-6 font-display text-xl font-bold text-ocean-700">
               {t('تغيير كلمة المرور')}
             </h2>

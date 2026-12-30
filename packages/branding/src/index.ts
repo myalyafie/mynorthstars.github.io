@@ -118,7 +118,7 @@ export const BUSINESSES: Record<BusinessKey, Brand> = {
     name: 'Alyafie Travel',
     descriptor: 'السياحة والسفر',
     tagline: 'رحلات فاخرة حول العالم',
-    href: '/',
+    href: '/travel/',
     icon: 'plane',
     accent: '#29abe2',
     logo: '/brand/travel-mark.png'
@@ -177,7 +177,7 @@ export function brandFor(key: BrandKey): Brand {
 export function businessForPath(pathname: string): BusinessKey | null {
   const path = pathname.replace(/\/index\.html$/, '/');
   if (/^\/group(\.html)?(\/|$)/.test(path)) return null;
-  const match = (['medical', 'ecommerce', 'ventures'] as const).find(
+  const match = (['travel', 'medical', 'ecommerce', 'ventures'] as const).find(
     (key) => path === `/${key}` || path.startsWith(`/${key}/`)
   );
   if (match) return match;

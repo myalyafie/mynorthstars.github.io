@@ -172,7 +172,10 @@ export default function AdminStock() {
   const [alertsEnabled, setAlertsEnabled] = useState<boolean | null>(null);
 
   const t = (key: keyof typeof TR.ar) => TR[lang][key];
-  const canWrite = can(user, 'stock.create') || can(user, 'stock.update');
+  const canCreate = can(user, 'stock.create');
+  const canUpdate = can(user, 'stock.update');
+  const canHistory = can(user, 'stock.history');
+  const canAlerts = can(user, 'stock.alerts_manage');
   const canAdjust = can(user, 'stock.adjust');
   const canDelete = can(user, 'stock.delete');
 
@@ -182,7 +185,7 @@ export default function AdminStock() {
     Promise.all([
       adminFetch('/stock'),
       // Adjustment history is admin-only in the Worker.
-      canWrite ? adminFetch('/stock/history?limit=100') : Promise.resolve(null),
+      canHistory ? adminFetch('/stock/history?limit=100') : Promise.resolve(null),
       adminFetch('/alerts/low-stock')
     ])
       .then(async ([stockRes, historyRes, alertsRes]) => {
@@ -393,7 +396,7 @@ export default function AdminStock() {
     const csv = BOM + rows.map((r) => r.map(esc).join(',')).join(NEWLINE);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'northstar-stock-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.download = 'alyafie-stock-' + new Date().toISOString().slice(0, 10) + '.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -423,7 +426,7 @@ export default function AdminStock() {
             <p className="text-sm text-ocean-500">{t('subtitle')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {canWrite && (
+            {canCreate && (
               <button
                 onClick={() => setCreating(!creating)}
                 className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm px-5 py-2.5 transition-colors"
@@ -443,7 +446,7 @@ export default function AdminStock() {
             >
               <Download className="h-4 w-4" aria-hidden="true" /> {t('export')}
             </button>
-            {canWrite && (
+            {canAlerts && (
               <label className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-bold text-ocean-600">
                 <input
                   type="checkbox"
@@ -464,7 +467,7 @@ export default function AdminStock() {
           </div>
         )}
 
-        {creating && canWrite && (
+        {creating && canCreate && (
           <form
             onSubmit={submitCreate}
             className="mb-6 bg-white rounded-2xl shadow-sm border border-line-soft p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
@@ -803,7 +806,7 @@ export default function AdminStock() {
                                   <Edit className="h-3.5 w-3.5" aria-hidden="true" /> {t('adjust')}
                                 </button>
                               )}
-                              {canWrite && (
+                              {canUpdate && (
                                 <button
                                   onClick={() => startEdit(item)}
                                   className="inline-flex items-center gap-1.5 rounded-lg border border-line-soft bg-white px-3 py-2 text-xs font-bold text-ocean-600 hover:bg-ocean-50 transition-colors"
@@ -832,7 +835,7 @@ export default function AdminStock() {
           </div>
         </div>
 
-        {canWrite && (
+        {canHistory && (
           <div className="mt-8 bg-white rounded-2xl shadow-sm border border-line-soft overflow-hidden">
             <div className="p-6 border-b border-line-soft flex items-center gap-2">
               <History className="h-5 w-5 text-emerald-600" aria-hidden="true" />

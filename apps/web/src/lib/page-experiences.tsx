@@ -9,6 +9,7 @@ import { HeritageExperience } from '@/experiences/heritage-experience';
 import { PrivacyExperience, TermsExperience } from '@/experiences/legal-experience';
 import { MedicalExperience } from '@/experiences/medical-experience';
 import { RestaurantExperience } from '@/experiences/restaurant-experience';
+import { ProductQueryExperience } from '@/experiences/product-query-experience';
 import { StoreAccountExperience } from '@/experiences/store-account-experience';
 import { StoreOrderExperience } from '@/experiences/store-order-experience';
 import { TravelGuideExperience } from '@/experiences/travel-guide-experience';
@@ -24,6 +25,7 @@ import type { PageKey } from './pages';
  */
 export const PAGE_COMPONENTS: Record<PageKey, ComponentType<{ locale: Locale }>> = {
   '': TravelExperience,
+  travel: TravelExperience,
   medical: MedicalExperience,
   ecommerce: EcommerceExperience,
   ventures: VenturesExperience,
@@ -34,6 +36,7 @@ export const PAGE_COMPONENTS: Record<PageKey, ComponentType<{ locale: Locale }>>
   'travel-guide': TravelGuideExperience,
   'ecommerce/order': StoreOrderExperience,
   'ecommerce/account': StoreAccountExperience,
+  product: ProductQueryExperience,
   'ecommerce/heritage': HeritageExperience,
   restaurant: RestaurantExperience,
   'customer-profile': CustomerProfileExperience

@@ -2,10 +2,11 @@
 -- Discounts, returns/RMA and moderated product reviews.
 -- Kept in sync with ensureSchema() in src/worker.mjs (the Worker applies this
 -- schema idempotently at runtime; this file is the canonical reference).
--- Also adds two order columns (applied via the ALTER loop in ensureSchema):
---   orders.discount_code TEXT
---   orders.consent_marketing INTEGER NOT NULL DEFAULT 0
+-- Also adds two order columns (kept in sync with the ALTER loop in ensureSchema).
 -- See docs/ecommerce-roadmap.md.
+
+ALTER TABLE orders ADD COLUMN discount_code TEXT;
+ALTER TABLE orders ADD COLUMN consent_marketing INTEGER NOT NULL DEFAULT 0;
 
 CREATE TABLE IF NOT EXISTS discounts (
   id TEXT PRIMARY KEY,

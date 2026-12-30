@@ -1,4 +1,13 @@
 {
+  "المنتج": "Product",
+  "تفاصيل المنتج والأسعار والتوفر في متجر Alyafie.": "Product details, prices and availability in the Alyafie store.",
+  "بيانات ترسلونها بأنفسكم عبر نماذج الموقع أو الحساب: الاسم، رقم الجوال، البريد الإلكتروني، عنوان الشحن عند الطلب، الباقة المفضلة والملاحظات.": "Data you submit through website forms or your account: name, phone number, email address, shipping address when ordering, preferred package and notes.",
+  "تُحفظ الطلبات والاستفسارات في أنظمتنا لتمكين الفريق من متابعتها، ويمكن أن تُفتح محادثة واتساب لإكمال التواصل معكم.": "Orders and inquiries are stored in our systems so the team can follow up, and a WhatsApp conversation may be opened to complete communication with you.",
+  "نستخدم تحليلات زيارات مجهولة الهوية على نطاقنا، ولا نستخدم ملفات تعريف ارتباط إعلانية إلا بعد موافقتكم. يمكن تغيير اختياركم في أي وقت من إعدادات ملفات تعريف الارتباط.": "We use anonymous visit analytics on our domain, and we do not use advertising cookies unless you consent. You can change your choice at any time from the cookie settings.",
+  "بيانات الحساب (البريد الإلكتروني وكلمة المرور المشفّرة) اختيارية، وتُستخدم فقط لتسجيل الدخول وعرض طلباتكم وملفكم الشخصي.": "Account data (email and encrypted password) is optional and is used only for signing in and viewing your orders and profile.",
+  "يستعين الموقع بخدمات خارجية للتشغيل والتحليلات والدفع (مثل Cloudflare و Google Analytics و Meta Pixel عند تفعيلهما و Stripe وخدمة البريد الإلكتروني) وبروابط إلى واتساب وإنستغرام. لكل من هذه الخدمات سياسة خصوصية خاصة بها، ولا تُرسل بيانات البطاقات إلينا إطلاقًا.": "The site uses external services for hosting, analytics and payments (such as Cloudflare, Google Analytics and Meta Pixel when enabled, Stripe and email delivery) and links to WhatsApp and Instagram. Each has its own privacy policy, and card details are never sent to us.",
+  "موقع alyafie.my يعرض خدمات Alyafie Travel والمجموعة. يمكن إتمام الحجز والدفع إلكترونيًا عبر Stripe، أو عبر التحويل البنكي أو مستشار السفر (واتساب، هاتف أو بريد إلكتروني)، وبموجب تأكيد كتابي من الطرفين.": "alyafie.my presents Alyafie Travel and Group services. Bookings and payment can be completed online through Stripe, or by bank transfer or a travel consultant (WhatsApp, phone or email), subject to written confirmation by both parties.",
+  "تتبع الطلب": "Track order",
   "21": "21",
   "25": "25",
   "الرئيسية": "Home",

@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Info, X } from 'lucide-react';
 
 import { translate, type Locale } from '@northstars/i18n';
+
+import { useFocusTrap } from '@/lib/use-focus-trap';
 
 import {
   loginCustomer,
@@ -51,6 +53,23 @@ export function CustomerAuthModal({
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotCode, setForgotCode] = useState('');
   const [forgotNewPassword, setForgotNewPassword] = useState('');
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(open, dialogRef, onClose);
+
+  // Never reopen with stale passwords/errors from a previous visit.
+  useEffect(() => {
+    if (!open) return;
+    setMode('login');
+    setScreen('form');
+    setPassword('');
+    setRecoveryInput('');
+    setNewPassword('');
+    setRecoveryCode('');
+    setError('');
+    setForgotStep('email');
+    setForgotCode('');
+    setForgotNewPassword('');
+  }, [open]);
 
   const errorMessage = (code: string) => {
     switch (code) {
@@ -261,7 +280,8 @@ export function CustomerAuthModal({
         aria-hidden="true"
       />
       <div
-        className="relative mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl md:p-8"
+        ref={dialogRef}
+        className="relative mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl outline-none md:p-8"
         tabIndex={-1}
       >
         <div className="mb-6 flex items-center justify-between">

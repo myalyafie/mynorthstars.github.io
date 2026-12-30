@@ -150,6 +150,7 @@ function fromApi(product: StoreApiProduct): ProductView {
  */
 export function StoreProductExperience({ locale, slug }: { locale: Locale; slug: string }) {
   const [product, setProduct] = useState<ProductView | null>(() => snapshotProduct(slug));
+  const [loadingProduct, setLoadingProduct] = useState(() => snapshotProduct(slug) === null);
   const [related, setRelated] = useState<ProductView[]>([]);
   const [editorOpen, setEditorOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -196,19 +197,25 @@ export function StoreProductExperience({ locale, slug }: { locale: Locale; slug:
 
   useEffect(() => {
     let active = true;
-    fetchStoreProduct(slug).then((live) => {
-      if (!active || !live) return;
-      setProduct(fromApi(live));
-      fetchStoreProducts({ category: live.category, limit: 4 }).then((result) => {
-        if (!active || !result) return;
-        setRelated(
-          result.products
-            .filter((p) => p.slug !== slug)
-            .slice(0, 3)
-            .map(fromApi)
-        );
+    setLoadingProduct(true);
+    fetchStoreProduct(slug)
+      .then((live) => {
+        if (!active) return;
+        if (!live) return;
+        setProduct(fromApi(live));
+        fetchStoreProducts({ category: live.category, limit: 4 }).then((result) => {
+          if (!active || !result) return;
+          setRelated(
+            result.products
+              .filter((p) => p.slug !== slug)
+              .slice(0, 3)
+              .map(fromApi)
+          );
+        });
+      })
+      .finally(() => {
+        if (active) setLoadingProduct(false);
       });
-    });
     return () => {
       active = false;
     };
@@ -224,6 +231,14 @@ export function StoreProductExperience({ locale, slug }: { locale: Locale; slug:
 
   const text = product ? getLocalizedProductText(product, locale) : { name: '', description: '' };
   const relatedText = (item: ProductView) => getLocalizedProductText(item, locale);
+
+  if (!product && loadingProduct) {
+    return (
+      <div className="mx-auto max-w-3xl rounded-2xl border border-line-soft bg-white p-10 text-center">
+        <p className="text-sm text-ocean-500">{t('جاري التحميل...')}</p>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
