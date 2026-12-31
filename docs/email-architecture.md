@@ -55,21 +55,24 @@ Al-Gharamah Medical Tourism).
 
 The repo config is ready, but Cloudflare cannot be changed from the codebase:
 
-1. **Verify every destination address** in Email Service → Destination
-   addresses. On the Workers free plan, mail is only delivered to verified
-   addresses. Verify at least `group@`, and the `t.`/`e.`/`v.` `info`/`sales`/
-   `contact` addresses you want the Worker to be able to reach.
-2. **Enable the sending subdomain** (`northstars.my`) under Email Sending. This
-   creates the `cf-bounce` MX, SPF and DKIM records. Without it, sends are
-   accepted by the API and then bounce.
-3. **Merge Cloudflare into the root SPF**:
-   `v=spf1 include:zohomail.com include:_spf.mx.cloudflare.net ~all`
-   (keep the Zoho include – it authorizes inbound/outbound Zoho mail).
-4. **Deploy the Worker binding** with `wrangler deploy` from `workers/api/`
-   after the addresses are verified.
-5. Optional: set per-business sender overrides with
+1. **Verify every destination address** in Email Routing → Destination
+   addresses. On the Workers free plan, mail only reaches verified addresses.
+   Active destinations (2026-12-31): `group@`, `contact@`, `info@`, `sales@`,
+   `travel@`, `ecommerce@`, `ventures@` — all on `@alyafie.my`.
+2. **Brevo (transactional sending)** — the Worker uses the Brevo HTTP API for
+   customer-facing mail (via `BREVO_API_KEY` + `BREVO_SENDER_EMAIL`). Domain
+   `alyafie.my` is authenticated in Brevo: `brevo-code` TXT, DKIM CNAMEs
+   `brevo1._domainkey` / `brevo2._domainkey`, and branded CNAMEs `brevo`,
+   `r.brevo`, `img.brevo`. Active sender: `brevo@alyafie.my`.
+3. **Cloudflare Email Sending** — per-business `send_email` binding remains,
+   but no `cf-bounce` sending domain is configured on `alyafie.my` yet; sends
+   fall back to Brevo/Resend.
+4. **Deploy the Worker** with `wrangler deploy` from `workers/api/` after
+   changes. Worker secrets required: `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`,
+   `OTP_SECRET`, `EMAIL_FROM`.
+5. Optional: per-business sender overrides via
    `wrangler secret put EMAIL_FROM_TRAVEL` (same for `_ECOMMERCE`, `_VENTURES`).
-   Without them the Worker uses `<Business> <t.info@…>`.
+   Without them the Worker uses `<Business> <info@alyafie.my>`.
 
 `allowed_destination_addresses` is an allowlist, not a routing table: it only
 caps what the Worker may send to. Actual delivery and staff visibility are
@@ -77,24 +80,28 @@ controlled by Zoho group membership.
 
 ## Authentication (Cloudflare DNS)
 
-- **SPF:** `v=spf1 include:zohomail.com include:_spf.mx.cloudflare.net ~all`
-  (Zoho for mailbox mail, Cloudflare for Email Sending).
-- **DKIM:** Zoho (`northstars._domainkey`), Resend (`resend._domainkey`) and
-  Cloudflare Email Sending (`cf-bounce._domainkey`).
-- **DMARC:** `v=DMARC1; p=reject; sp=reject; rua=mailto:group@northstars.my; adkim=r; aspf=r; pct=100`.
-  Aggregate reports land in `group@`. If a legitimate sender is ever rejected,
-  relax the policy temporarily and check the reports first.
-- **Bounce return path:** `cf-bounce.northstars.my` (MX/SPF/DKIM managed by
-  Cloudflare Email Service).
+- **SPF:** `v=spf1 include:zohomail.com ~all` (Zoho only; add
+  `include:_spf.mx.cloudflare.net` / Brevo include once those sending paths
+  are enabled).
+- **DKIM:** Zoho (`alyafie._domainkey`), Brevo (`brevo1._domainkey`,
+  `brevo2._domainkey`). Resend/Cloudflare sending domains are not configured
+  on `@alyafie.my` yet.
+- **DMARC:** `v=DMARC1; p=none; rua=mailto:group@alyafie.my; ruf=mailto:maryam@alyafie.my; sp=none; adkim=r; aspf=r; pct=100`.
+  Aggregate reports land in `group@`. Tighten to `p=quarantine`/`p=reject` once
+  outbound sending is verified.
+- **Brevo domain authentication:** `brevo-code` TXT on root, DKIM CNAMEs
+  `brevo1`/`brevo2`, branded CNAMEs `brevo`, `r.brevo`, `img.brevo` (all
+  proxied = off).
 
-## Zoho setup (per business)
+## Zoho setup
 
-- Create/keep a group for each business and add only that business's admins and
-  staff.
-- Add the prefixed mailboxes (`t.`, `e.`, `v.` × `info`, `sales`, `contact`) as
-  members/aliases of the right group.
-- Two super admins (Maryam, Yusof) may belong to all groups; everyone else
-  belongs to one business group only.
+- `alyafie.my` is on Zoho Mail: MX `mx.zoho.com` (10), `mx2.zoho.com` (20),
+  `mx3.zoho.com` (50); Zoho DKIM (`alyafie._domainkey`); Zoho domain
+  verification TXT.
+- Shared mailboxes/aliases: `group@`, `info@`, `sales@`, `contact@` plus
+  `travel@`, `ecommerce@`, `ventures@` report recipients.
+- Add `medical@alyafie.my` later (re-add as Cloudflare destination + medical
+  report recipient once the mailbox exists).
 
 ## Automated replies
 
@@ -120,16 +127,17 @@ Two different flows:
   5-user Forever Free limit (up to 30 addresses per mailbox).
 - A **Zoho group** delivers to MANY members – use groups for team addresses so
   each business stays isolated.
-- Never host `t.`/`e.`/`v.` addresses as aliases on one shared mailbox: that
-  would merge the businesses' mail.
-- `contact@alyafie.my` is the shared contact inbox (Alyafie Contact) for every business. It
-  receives mail through Zoho and is registered as a Cloudflare destination
-  address; the owner must click its verification email before automated
-  Cloudflare sending can reach it. It is in the send allowlist.
+- Alyafie Group is one company now, so no per-business prefixes are used:
+  `info@`, `sales@` and `contact@` are shared by every business.
+- `contact@alyafie.my` is the shared contact inbox (Alyafie Contact) for every
+  business. It receives mail through Zoho and is a verified Cloudflare
+  destination address.
 
 ## Rollout checklist
 
-- [ ] Zoho: `info@`, `sales@`, `contact@` and `group@` exist and receive mail.
-- [ ] Cloudflare: destination addresses verified and Worker redeployed.
-- [ ] Website: deployed with the per-business addresses (this change).
-- [ ] Send one test message per business and confirm only that group receives it.
+- [x] Zoho: `info@`, `sales@`, `contact@` and `group@` exist and receive mail.
+- [x] Cloudflare: destination addresses verified and Worker redeployed.
+- [x] Website: deployed with `@alyafie.my` general addresses.
+- [ ] Brevo: activate SMTP account (support request) — domain authenticated,
+      sender `brevo@alyafie.my` active, IPs authorized.
+- [ ] Send one test message and confirm delivery.

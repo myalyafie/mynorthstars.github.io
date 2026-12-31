@@ -175,6 +175,7 @@ too.
 | --- | --- | --- |
 | GitHub | Windows Credential Manager `git:https://github.com` | used automatically by git |
 | Cloudflare | Windows Credential Manager `git:https://api.cloudflare.com` | username = Cloudflare account email, password = Global API Key |
+| Brevo | Windows Credential Manager `brevo_api` (API key, `xkeysib-…`) + `brevo_smtp` (SMTP key, `xsmtpsib-…`) | Worker secrets `BREVO_API_KEY`, `BREVO_SENDER_EMAIL=brevo@alyafie.my` |
 | Stripe | `C:\Users\fucha\AppData\Local\Temp\opencode\stripe.key` | LIVE secret key (`sk_live_...`) – handle with care |
 
 Safe retrieval pattern (capture into a variable, never echo):

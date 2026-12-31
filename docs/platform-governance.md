@@ -16,8 +16,8 @@ Two supreme leaders own the platform with ultimate authority. **Neither can remo
 
 | # | Name | Primary Email | Alias Email | Role | Business |
 |---|------|--------------|-------------|------|----------|
-| 1 | Maryam Nasir | maryam@northstars.my | maryam.alyafie01@gmail.com | **Super Admin / Supreme Leader** | `group` |
-| 2 | Yusof Nasir | yusof@northstars.my | *Ask at first login* | **Super Admin / Supreme Leader** | `group` |
+| 1 | Maryam Nasir | maryam@alyafie.my | maryam.alyafie01@gmail.com | **Super Admin / Supreme Leader** | `group` |
+| 2 | Yusof Nasir | yusof@alyafie.my | *Ask at first login* | **Super Admin / Supreme Leader** | `group` |
 
 ### Supreme Leader powers
 
@@ -162,8 +162,8 @@ The permission catalog and the full gate list are in `access-control.md` and
 
 | id | email | alias_email | name | role | business | is_active |
 |----|-------|-------------|------|------|----------|-----------|
-| `admin_maryam_001` | maryam@northstars.my | maryam.alyafie01@gmail.com | Maryam Nasir | super_admin | group | 1 |
-| `admin_yusof_001` | yusof@northstars.my | (ask at login) | Yusof Nasir | super_admin | group | 1 |
+| `admin_maryam_001` | maryam@alyafie.my | maryam.alyafie01@gmail.com | Maryam Nasir | super_admin | group | 1 |
+| `admin_yusof_001` | yusof@alyafie.my | (ask at login) | Yusof Nasir | super_admin | group | 1 |
 
 ---
 

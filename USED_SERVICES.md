@@ -28,7 +28,8 @@ Last updated: 2026-12-27
 
 | Service | What it does | Credentials stored in | Status | Cost |
 | --- | --- | --- | --- | --- |
-| **Resend** (resend.com) | Transactional email fallback: OTP delivery and business mail from the `t.`/`e.`/`v.` mailboxes (see `docs/email-architecture.md`) | Windows Credential Manager `resend_api` + KV `config:resend_key` | ✅ Active (domain verified) | Free tier 3,000/month |
+| **Resend** (resend.com) | Transactional email fallback: OTP delivery and business mail (see `docs/email-architecture.md`). Domain `@alyafie.my` not verified yet. | Windows Credential Manager `resend_api` + KV `config:resend_key` | ⚠️ Key set, domain pending | Free tier 3,000/month |
+| **Brevo** (brevo.com) | Transactional email via HTTP API for customer acknowledgements + password-reset OTPs. Domain `alyafie.my` authenticated (Brevo code, DKIM 1/2, branded CNAMEs); sender `brevo@alyafie.my`. | Windows Credential Manager `brevo_api` (API key) + `brevo_smtp` (SMTP key); Worker secrets `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | ⚠️ Account awaiting Brevo activation ("SMTP account is not yet activated") | Free tier 300/day |
 | **CallMeBot** | Personal WhatsApp gateway for the daily report (no Meta approval needed) | KV `config:callmebot_key` (pending) | ⏳ Pending key | Free |
 | **WhatsApp Cloud API** (Meta) | Official WhatsApp sending from the business number (reports + future customer notifications) | KV `config:whatsapp_token`, `config:phone_number_id`, `config:admin_phone`, `config:whatsapp_template` (pending) | ⏳ Pending credentials | Free tier |
 | **WhatsApp Business** (+60 11-5782 9925) | Main customer conversation channel, shown on the website | Owner's device | ✅ Active | Free |
