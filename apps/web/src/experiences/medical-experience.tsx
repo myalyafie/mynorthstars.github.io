@@ -203,7 +203,7 @@ export function MedicalExperience({ locale }: { locale: Locale }) {
             <div>
               <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-1.5 font-display text-xs font-black tracking-wide text-emerald-700 shadow-sm">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Al-Gharamah Medical Tourism · ماليزيا
+                Al-Gharamah Medical Tourism · {t('ماليزيا')}
               </p>
               <h1 className="mb-5 font-display text-4xl leading-tight text-ocean-800 md:text-5xl">
                 {t('سياحتكم العلاجية في ماليزيا — بيد أمينة')}

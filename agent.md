@@ -377,7 +377,7 @@ sessions are HttpOnly cookies (`sessions` table). Sign-in/out fires
 - `alyafie.my` + `*.alyafie.my` → Cloudflare Pages project `northstars-my` (Next.js static export)
 - `alyafie.my/api/*` → Cloudflare Worker `northstar-api`
 - Brand naming: **Alyafie-owned** copy uses **Alyafie Travel**; `northstars.my` static site keeps its NorthStar partner branding and must not get Alyafie branding.
-- Email domain is centralized: `NEXT_PUBLIC_EMAIL_DOMAIN` (site) and `EMAIL_DOMAIN` (`workers/api/wrangler.toml`), both default `alyafie.my`. All business contact links use the single shared `contact@alyafie.my`; info/sales keep their business prefixes (`t.`/`m.`/`e.`/`v.`).
+- Email domain is centralized: `NEXT_PUBLIC_EMAIL_DOMAIN` (site) and `EMAIL_DOMAIN` (`workers/api/wrangler.toml`), both default `alyafie.my`. Every business shares the single `info@alyafie.my`, `sales@alyafie.my` and `contact@alyafie.my` inboxes (`group@alyafie.my` for the Group); the old prefixed boxes (`t.`/`m.`/`e.`/`v.`) are retired.
 
 ### Deploy commands (verified 2026-12-24)
 

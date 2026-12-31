@@ -1316,5 +1316,9 @@
   "البحث": "Search",
   "مسار التنقل": "Breadcrumb",
   "الموقع على الخريطة": "View on map",
-  "اكتشف الوجهة": "Explore the destination"
+  "اكتشف الوجهة": "Explore the destination",
+  "يرجى إكمال التحقق الأمني أولًا.": "Please complete the security check first.",
+  "فشل التحقق الأمني، حاولوا مرة أخرى.": "Security verification failed. Please try again.",
+  "طعام": "Food",
+  "تراث": "Heritage"
 }

@@ -22,6 +22,7 @@ const TR = {
     hint: 'التغييرات تُحدّث السعر الفعلي في Stripe والحجز فورًا، وتظهر على الموقع مباشرة.',
     packageCol: 'الباقة',
     serviceCol: 'الخدمة',
+    nameCol: 'الاسم على Stripe',
     priceCol: 'السعر (RM)',
     save: 'حفظ الأسعار',
     saving: 'جارٍ الحفظ…',
@@ -36,6 +37,7 @@ const TR = {
     hint: 'Changes update the live Stripe checkout price immediately and appear on the site.',
     packageCol: 'Package',
     serviceCol: 'Service',
+    nameCol: 'Stripe display name',
     priceCol: 'Price (RM)',
     save: 'Save prices',
     saving: 'Saving…',
@@ -54,17 +56,22 @@ export default function AdminPackagePrices() {
 
   const [prices, setPrices] = useState<Record<string, number>>({});
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [nameDraft, setNameDraft] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState('');
   const [error, setError] = useState('');
 
   const products = useMemo(
     () =>
-      [...TRAVEL_PACKAGES, ...SERVICES].map((product) => ({
-        id: product.id,
-        title: translate(product.title, lang === 'ar' ? 'ar' : 'en'),
-        kind: product.kind === 'package' ? ('package' as const) : ('service' as const)
-      })),
+      [...TRAVEL_PACKAGES, ...SERVICES]
+        // Quote-only services have no online price and no checkout row.
+        .filter((product) => product.myr !== null)
+        .map((product) => ({
+          id: product.id,
+          title: translate(product.title, lang === 'ar' ? 'ar' : 'en'),
+          kind: product.kind === 'package' ? ('package' as const) : ('service' as const)
+        })),
     [lang]
   );
 
@@ -72,15 +79,25 @@ export default function AdminPackagePrices() {
     if (!user) return;
     adminFetch('/package-prices')
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { packages?: Record<string, number> } | null) => {
-        if (!data || !data.packages) return;
-        setPrices(data.packages);
-        setDraft(
-          Object.fromEntries(
-            Object.entries(data.packages).map(([id, value]) => [id, String(value)])
-          )
-        );
-      })
+      .then(
+        (
+          data: {
+            packages?: Record<string, number>;
+            names?: Record<string, string>;
+          } | null
+        ) => {
+          if (!data || !data.packages) return;
+          setPrices(data.packages);
+          setDraft(
+            Object.fromEntries(
+              Object.entries(data.packages).map(([id, value]) => [id, String(value)])
+            )
+          );
+          const nextNames = data.names || {};
+          setNames(nextNames);
+          setNameDraft({ ...nextNames });
+        }
+      )
       .catch(() => setError(t('error')));
   }, [user]);
 
@@ -91,9 +108,8 @@ export default function AdminPackagePrices() {
     setError('');
     const changed: Record<string, number> = {};
     for (const product of products) {
-      if (!Object.prototype.hasOwnProperty.call(prices, product.id)) continue;
       const raw = draft[product.id];
-      if (raw === undefined) continue;
+      if (raw === undefined || raw.trim() === '') continue;
       const value = Number(raw);
       if (!Number.isFinite(value) || value < 1) {
         setError(t('invalid'));
@@ -102,7 +118,13 @@ export default function AdminPackagePrices() {
       }
       if (Math.round(value) !== Number(prices[product.id])) changed[product.id] = Math.round(value);
     }
-    if (!Object.keys(changed).length) {
+    const nameChanges: Record<string, string> = {};
+    for (const product of products) {
+      const raw = (nameDraft[product.id] ?? '').trim();
+      if (!raw) continue;
+      if (raw !== (names[product.id] || '')) nameChanges[product.id] = raw;
+    }
+    if (!Object.keys(changed).length && !Object.keys(nameChanges).length) {
       setFlash(t('noChanges'));
       setBusy(false);
       return;
@@ -110,7 +132,7 @@ export default function AdminPackagePrices() {
     try {
       const res = await adminFetch('/package-prices', {
         method: 'PUT',
-        body: JSON.stringify({ prices: changed })
+        body: JSON.stringify({ prices: changed, names: nameChanges })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -123,6 +145,10 @@ export default function AdminPackagePrices() {
           Object.fromEntries(Object.entries(data.prices).map(([id, value]) => [id, String(value)]))
         );
       }
+      if (data.names) {
+        setNames(data.names);
+        setNameDraft({ ...data.names });
+      }
       setFlash(t('saved'));
     } catch {
       setError(t('error'));
@@ -131,11 +157,37 @@ export default function AdminPackagePrices() {
     }
   };
 
-  const packages = products.filter(
-    (product) => product.kind === 'package' && Object.hasOwn(prices, product.id)
-  );
-  const services = products.filter(
-    (product) => product.kind === 'service' && Object.hasOwn(prices, product.id)
+  const packages = products.filter((product) => product.kind === 'package');
+  const services = products.filter((product) => product.kind === 'service');
+
+  const row = (product: { id: string; title: string }) => (
+    <tr key={product.id}>
+      <td className="px-4 py-2 font-bold text-ocean-800">{product.title}</td>
+      <td className="px-4 py-2 text-xs text-ocean-400" dir="ltr">
+        {product.id}
+      </td>
+      <td className="px-4 py-2">
+        <input
+          type="text"
+          value={nameDraft[product.id] ?? ''}
+          onChange={(e) => setNameDraft((prev) => ({ ...prev, [product.id]: e.target.value }))}
+          aria-label={product.title + ' — ' + t('nameCol')}
+          placeholder={product.title}
+          className="w-full min-w-48 rounded-lg border border-line px-2 py-1.5 text-xs focus:border-emerald-600 focus:outline-none"
+        />
+      </td>
+      <td className="px-4 py-2 text-end">
+        <input
+          type="number"
+          min={1}
+          value={draft[product.id] ?? ''}
+          onChange={(e) => setDraft((prev) => ({ ...prev, [product.id]: e.target.value }))}
+          aria-label={product.title + ' — ' + t('priceCol')}
+          className="w-28 rounded-lg border border-line px-2 py-1.5 text-end text-sm focus:border-emerald-600 focus:outline-none"
+          dir="ltr"
+        />
+      </td>
+    </tr>
   );
 
   return (
@@ -149,7 +201,7 @@ export default function AdminPackagePrices() {
         router.replace('/admin/login/');
       }}
     >
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
         <h2 className="mb-1 font-display text-xl font-bold text-ocean-900">{t('title')}</h2>
         <p className="mb-1 text-sm text-ocean-500">{t('subtitle')}</p>
         <p className="mb-6 text-xs text-ocean-400">{t('hint')}</p>
@@ -171,64 +223,21 @@ export default function AdminPackagePrices() {
               <tr>
                 <th className="px-4 py-3 text-start">{t('packageCol')}</th>
                 <th className="px-4 py-3 text-start">ID</th>
+                <th className="px-4 py-3 text-start">{t('nameCol')}</th>
                 <th className="px-4 py-3 text-end">{t('priceCol')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line-soft">
-              {packages.map((product) => (
-                <tr key={product.id}>
-                  <td className="px-4 py-2 font-bold text-ocean-800">{product.title}</td>
-                  <td className="px-4 py-2 text-xs text-ocean-400" dir="ltr">
-                    {product.id}
-                  </td>
-                  <td className="px-4 py-2 text-end">
-                    <input
-                      type="number"
-                      min={1}
-                      value={draft[product.id] ?? ''}
-                      onChange={(e) =>
-                        setDraft((prev) => ({ ...prev, [product.id]: e.target.value }))
-                      }
-                      aria-label={product.title}
-                      className="w-28 rounded-lg border border-line px-2 py-1.5 text-end text-sm focus:border-emerald-600 focus:outline-none"
-                      dir="ltr"
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+            <tbody className="divide-y divide-line-soft">{packages.map(row)}</tbody>
             {services.length > 0 && (
               <>
                 <thead className="bg-sand-100 text-ocean-600">
                   <tr>
-                    <th className="px-4 py-3 text-start" colSpan={3}>
+                    <th className="px-4 py-3 text-start" colSpan={4}>
                       {t('serviceCol')}
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line-soft">
-                  {services.map((product) => (
-                    <tr key={product.id}>
-                      <td className="px-4 py-2 font-bold text-ocean-800">{product.title}</td>
-                      <td className="px-4 py-2 text-xs text-ocean-400" dir="ltr">
-                        {product.id}
-                      </td>
-                      <td className="px-4 py-2 text-end">
-                        <input
-                          type="number"
-                          min={1}
-                          value={draft[product.id] ?? ''}
-                          onChange={(e) =>
-                            setDraft((prev) => ({ ...prev, [product.id]: e.target.value }))
-                          }
-                          aria-label={product.title}
-                          className="w-28 rounded-lg border border-line px-2 py-1.5 text-end text-sm focus:border-emerald-600 focus:outline-none"
-                          dir="ltr"
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
+                <tbody className="divide-y divide-line-soft">{services.map(row)}</tbody>
               </>
             )}
           </table>

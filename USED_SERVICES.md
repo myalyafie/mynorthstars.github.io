@@ -47,7 +47,7 @@ Last updated: 2026-12-27
 | Service | What it does | Credentials stored in | Status |
 | --- | --- | --- | --- |
 | **Google Business Profile** | Maps listing + reviews | Owner's Google account | ⏳ To create |
-| **Meta Pixel / Google Tag** | Ad tracking + retargeting | Not installed in the Next.js app | ⏳ To configure |
+| **Meta Pixel / Google Tag** | Ad tracking + retargeting | Implemented (GA4 + Meta Pixel loaded from `/api/site-config`; IDs set in Site settings) | ⏳ IDs pending |
 | **Instagram** (@northstar1_travel) | Social presence | Owner's account | ✅ Active |
 | **Booking.com / Klook / Agoda affiliates** | Commission links on `/travel-guide/` | Not yet registered | ⏳ Pending IDs |
 

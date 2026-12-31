@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 
 import { EMAILS } from '@northstars/branding';
@@ -7,6 +9,7 @@ import { useLanguage } from '@northstars/i18n/react';
 
 import { useBooking } from '@/booking/use-booking';
 import { PaymentMethods } from '@/components/payment-methods';
+import { TurnstileWidget } from '@/components/turnstile-widget';
 
 import { BookingStepper } from './booking-stepper';
 import { StepContact } from './step-contact';
@@ -41,6 +44,10 @@ export function BookingWizard() {
   const { t } = useLanguage();
   const booking = useBooking();
   const { state, success } = booking;
+  // Turnstile token for the dynamic Stripe checkout (single-use → remount the
+  // widget after every attempt with a fresh key).
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileRound, setTurnstileRound] = useState(0);
 
   const canPayNow = state.payChannel === 'online' && state.payMode !== 'installments';
   const submitLabel = canPayNow ? 'ادفع الآن' : 'تأكيد الطلب';
@@ -87,13 +94,21 @@ export function BookingWizard() {
                 aria-label={t('نموذج الحجز')}
                 onSubmit={(event) => {
                   event.preventDefault();
-                  void booking.submit();
+                  void booking.submit(turnstileToken || '').finally(() => {
+                    setTurnstileToken(null);
+                    setTurnstileRound((n) => n + 1);
+                  });
                 }}
               >
                 {state.step === 1 ? <StepPackage booking={booking} /> : null}
                 {state.step === 2 ? <StepDetails booking={booking} /> : null}
                 {state.step === 3 ? <StepContact booking={booking} /> : null}
                 {state.step === 4 ? <StepReview booking={booking} /> : null}
+                {state.step === 4 && canPayNow ? (
+                  <div className="mt-4 flex justify-center">
+                    <TurnstileWidget key={turnstileRound} onToken={setTurnstileToken} />
+                  </div>
+                ) : null}
 
                 {booking.error ? (
                   <p role="alert" className="mt-4 text-sm font-bold text-red-600">

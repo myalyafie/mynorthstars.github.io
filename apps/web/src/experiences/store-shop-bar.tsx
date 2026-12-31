@@ -43,6 +43,12 @@ const SORT_OPTIONS = [
   { value: 'name', label: 'الاسم' }
 ];
 
+/** Category key → Arabic source label (translated through the dictionary). */
+const CATEGORY_LABELS: Record<string, string> = {
+  food: 'طعام',
+  heritage: 'تراث'
+};
+
 const TAB_BASE =
   'inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2';
 const TAB_ACTIVE = 'bg-ocean-900 text-white shadow-[0_10px_20px_-12px_rgba(13,18,48,0.8)]';
@@ -188,16 +194,18 @@ export function StoreShopBar({
             </button>
             {facets.map((facet) => {
               const active = filters.category === facet.key;
+              const sourceLabel = CATEGORY_LABELS[facet.key];
+              const categoryLabel = sourceLabel ? t(sourceLabel) : facet.key;
               return (
                 <button
                   key={facet.key}
                   type="button"
                   onClick={() => onChange({ category: facet.key })}
                   aria-pressed={active}
-                  aria-label={`${facet.key} (${facet.count})`}
+                  aria-label={`${categoryLabel} (${facet.count})`}
                   className={`${TAB_BASE} ${active ? TAB_ACTIVE : TAB_IDLE}`}
                 >
-                  {facet.key}{' '}
+                  {categoryLabel}{' '}
                   <span
                     className={`inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-[11px] font-black leading-none ${
                       active

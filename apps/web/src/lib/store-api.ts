@@ -100,6 +100,8 @@ export interface StoreOrder {
     country: string;
   };
   at: string;
+  /** Stripe Checkout session id — lets the tracking page open without the email. */
+  sessionId?: string;
   items: StoreOrderItem[];
   shipments: StoreOrderShipment[];
   returns: StoreOrderReturn[];
@@ -227,6 +229,7 @@ export interface AccountOrder {
   total_cents: number;
   currency: string;
   created_at: string;
+  stripe_session_id?: string | null;
 }
 
 /** Requests a single-use sign-in link. The answer never reveals if the email exists. */
@@ -278,7 +281,8 @@ export async function checkoutStoreCart(
   email: string,
   phone: string,
   discountCode = '',
-  marketing = false
+  marketing = false,
+  turnstileToken = ''
 ): Promise<{ ok: true; url: string; ref: string } | { ok: false; error: string }> {
   try {
     const res = await fetch(STORE_API + '/api/store/checkout', {
@@ -289,7 +293,8 @@ export async function checkoutStoreCart(
         email: email || undefined,
         phone: phone || undefined,
         discountCode: discountCode || undefined,
-        marketing
+        marketing,
+        ...(turnstileToken ? { turnstile_token: turnstileToken } : {})
       })
     });
     const data = await res.json().catch(() => ({}));

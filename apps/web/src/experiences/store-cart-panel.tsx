@@ -6,6 +6,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 
 import { translate, type Locale } from '@northstars/i18n';
 
+import { TurnstileWidget } from '@/components/turnstile-widget';
 import { checkoutStoreCart } from '@/lib/store-api';
 import { useStoreCart } from '@/lib/store-cart';
 import { trackEvent } from '@/lib/analytics';
@@ -25,7 +26,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_email: 'يرجى إدخال بريد إلكتروني صحيح.',
   customer_blocked: 'تعذّر إتمام الطلب، يرجى التواصل مع خدمة العملاء.',
   item_unavailable: 'أحد المنتجات لم يعد متوفرًا، عدّلوا السلة.',
-  invalid_amount: 'تعذّر حساب المبلغ، حاولوا مرة أخرى.'
+  invalid_amount: 'تعذّر حساب المبلغ، حاولوا مرة أخرى.',
+  turnstile_required: 'يرجى إكمال التحقق الأمني أولًا.',
+  turnstile_failed: 'فشل التحقق الأمني، حاولوا مرة أخرى.'
 };
 const DEFAULT_ERROR = 'تعذّر بدء الدفع، حاولوا مرة أخرى.';
 
@@ -44,6 +47,9 @@ export function StoreCartPanel({ locale }: { locale: Locale }) {
   const [marketing, setMarketing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Turnstile token for the checkout (single-use → remount after an attempt).
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileRound, setTurnstileRound] = useState(0);
 
   if (cart.lines.length === 0) return null;
 
@@ -68,7 +74,8 @@ export function StoreCartPanel({ locale }: { locale: Locale }) {
       email,
       phone,
       discountCode.trim(),
-      marketing
+      marketing,
+      turnstileToken || ''
     );
     if (result.ok) {
       // Only ever redirect to Stripe: a unexpected URL must not become an
@@ -83,6 +90,8 @@ export function StoreCartPanel({ locale }: { locale: Locale }) {
     }
     setError(t(ERROR_MESSAGES[result.error] || DEFAULT_ERROR));
     setBusy(false);
+    setTurnstileToken(null);
+    setTurnstileRound((n) => n + 1);
   };
 
   return (
@@ -198,6 +207,9 @@ export function StoreCartPanel({ locale }: { locale: Locale }) {
           {error}
         </p>
       )}
+      <div className="mt-3 flex justify-center">
+        <TurnstileWidget key={turnstileRound} onToken={setTurnstileToken} />
+      </div>
       <button
         type="button"
         onClick={checkout}

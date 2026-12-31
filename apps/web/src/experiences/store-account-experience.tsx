@@ -158,10 +158,15 @@ export function StoreAccountExperience({ locale }: { locale: Locale }) {
                   <div>
                     <Link
                       href={localizePath(
-                        '/ecommerce/order/?ref=' +
-                          encodeURIComponent(order.ref) +
-                          '&email=' +
-                          encodeURIComponent(accountEmail),
+                        // Prefer the Stripe session id so the customer's email
+                        // stays out of the URL; ref+email remains the fallback.
+                        order.stripe_session_id
+                          ? '/ecommerce/order/?session_id=' +
+                              encodeURIComponent(order.stripe_session_id)
+                          : '/ecommerce/order/?ref=' +
+                              encodeURIComponent(order.ref) +
+                              '&email=' +
+                              encodeURIComponent(accountEmail),
                         locale
                       )}
                       className="flex items-center gap-2 font-bold text-ocean-800 underline-offset-2 hover:underline"

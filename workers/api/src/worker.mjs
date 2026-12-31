@@ -448,13 +448,22 @@ const RATE_LIMITS = {
   '/api/visit': { max: 30, window: 60 },
   '/api/track': { max: 60, window: 60 },
   '/api/collect': { max: 120, window: 60 },
-  '/api/event': { max: 60, window: 60 }
+  '/api/event': { max: 60, window: 60 },
+  // Public READ endpoints: opt-in via `get: true` (heavy KV scans and the
+  // order lookup oracle). GET is otherwise exempt from the write buckets.
+  '/api/order': { max: 60, window: 60, get: true },
+  '/api/stats': { max: 30, window: 60, get: true },
+  '/api/visitors': { max: 30, window: 60, get: true }
 };
 
-async function checkRateLimit(DB, request) {
+async function checkRateLimit(DB, request, method) {
   const ip = clientIP(request);
   const url = new URL(request.url);
-  const entry = Object.entries(RATE_LIMITS).find(([p]) => url.pathname.startsWith(p));
+  const isRead = method === 'GET' || method === 'HEAD';
+  // `get: true` buckets apply to reads only; the rest are write buckets.
+  const entry = Object.entries(RATE_LIMITS).find(
+    ([p, cfg]) => url.pathname.startsWith(p) && (isRead ? cfg.get === true : cfg.get !== true)
+  );
   if (!entry) return true;
   const [bucket, cfg] = entry;
   // Key on the configured prefix, not the raw path: otherwise a variable
@@ -1029,15 +1038,24 @@ async function consumeBackupCode(env, userId, code) {
 
 // ---------- Login lockout ----------
 
-async function checkLockout(DB, userId) {
+/**
+ * Lockout state is keyed per (account, IP): a wrong-code attacker only locks
+ * themselves out from their own IP and can never lock a real admin out of
+ * every location (the old per-account key was a denial-of-service vector).
+ */
+function lockoutKey(userId, ip) {
+  return userId + '|' + String(ip || '').slice(0, 64);
+}
+
+async function checkLockout(DB, userId, ip = '') {
   const row = await DB.prepare('SELECT locked_until FROM login_attempts WHERE user_id = ?')
-    .bind(userId)
+    .bind(lockoutKey(userId, ip))
     .first();
   if (row && row.locked_until && new Date(row.locked_until) > new Date()) return row.locked_until;
   return null;
 }
 
-async function recordOtpFailure(DB, userId) {
+async function recordOtpFailure(DB, userId, ip = '') {
   // Single atomic statement: an expired lockout restarts the counter, and two
   // concurrent wrong codes can never both write the same value.
   await DB.prepare(
@@ -1062,12 +1080,24 @@ async function recordOtpFailure(DB, userId) {
        END,
        updated_at = datetime('now')`
   )
-    .bind(userId, MAX_OTP_FAILURES, '+' + LOCKOUT_MINUTES + ' minutes')
+    .bind(lockoutKey(userId, ip), MAX_OTP_FAILURES, '+' + LOCKOUT_MINUTES + ' minutes')
     .run();
 }
 
-async function clearOtpFailures(DB, userId) {
-  await DB.prepare('DELETE FROM login_attempts WHERE user_id = ?').bind(userId).run();
+/**
+ * Without `ip`: clears every lockout row for the account (successful login or
+ * an admin unlock). With `ip`: clears only that (account, IP) bucket.
+ */
+async function clearOtpFailures(DB, userId, ip) {
+  if (ip === undefined) {
+    await DB.prepare('DELETE FROM login_attempts WHERE user_id = ? OR user_id LIKE ?')
+      .bind(userId, userId + '|%')
+      .run();
+  } else {
+    await DB.prepare('DELETE FROM login_attempts WHERE user_id = ?')
+      .bind(lockoutKey(userId, ip))
+      .run();
+  }
 }
 
 // ---------- Cloudflare Zero Trust Access ----------
@@ -3124,15 +3154,21 @@ async function handleRequest(request, env, _ctx) {
     await ensureSchemaOnce(env);
   }
 
-  // Rate limiting for write requests (per-IP buckets, only for configured paths).
-  const rateLimited = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method);
-  if (rateLimited && DB) {
-    if (!(await checkRateLimit(DB, request))) {
+  // Rate limiting (per-IP buckets, only for configured paths). Writes always
+  // check; reads only match the opt-in `get: true` buckets in RATE_LIMITS.
+  const rateChecked = ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method) || method === 'GET';
+  if (rateChecked && DB) {
+    if (!(await checkRateLimit(DB, request, method))) {
       return json({ error: 'rate_limited' }, 429, corsHeaders);
     }
   }
 
   // ---------- PUBLIC ROUTES ----------
+
+  // Public health probe for uptime monitors — no auth and no data exposure.
+  if (path === '/api/health' && method === 'GET') {
+    return json({ ok: true, service: 'northstar-api', ts: Date.now() }, 200, corsHeaders);
+  }
 
   // Stripe webhook
   if (path === '/api/stripe-webhook' && method === 'POST') {
@@ -3377,6 +3413,24 @@ async function handleRequest(request, env, _ctx) {
                   .bind(makeId(), stockId, 'Stripe order ' + (record.ref || record.sessionId))
                   .run();
                 merged.stockAdjusted = true;
+              } else {
+                // The guarded decrement failed → the last unit was paid for
+                // twice (oversold). Flag the order and alert sales so it is
+                // resolved manually instead of silently dropping the stock.
+                merged.stockConflict = true;
+                await opsAlert(
+                  env,
+                  env.ORDERS,
+                  'نقص مخزون بعد الدفع — ' + (record.ref || record.sessionId),
+                  [
+                    'A paid order could not decrement stock (oversold — manual action needed).',
+                    'Reference: ' + (record.ref || '-'),
+                    'Stock item: ' + stockId,
+                    'Product: ' + baseId,
+                    'Session: ' + record.sessionId
+                  ].join(String.fromCharCode(10)),
+                  priceBusiness || 'travel'
+                );
               }
             } catch {
               /* stock tracking is best-effort */
@@ -3412,6 +3466,18 @@ async function handleRequest(request, env, _ctx) {
 
           await env.ORDERS.put('session:' + record.sessionId, JSON.stringify(merged));
           if (record.ref) await env.ORDERS.put('order:' + record.ref, JSON.stringify(merged));
+          // Email → order index so /api/profile/bookings can read one prefix
+          // instead of scanning every order ever written.
+          if (record.ref && merged.email) {
+            try {
+              await env.ORDERS.put(
+                'email_order:' + String(merged.email).toLowerCase() + ':' + record.ref,
+                '1'
+              );
+            } catch {
+              /* index is best-effort */
+            }
+          }
 
           // ---- D1 store order (created by /api/store/checkout) ----
           // The KV record above stays the compatibility mirror; D1 owns the
@@ -4045,6 +4111,39 @@ async function handleRequest(request, env, _ctx) {
   if (path === '/api/store/checkout' && method === 'POST') {
     if (!env.ADMIN_DB) return json({ error: 'store_not_configured' }, 503, corsHeaders);
     const body = await readBody(request);
+    // Cloudflare Turnstile — the same fail-closed gate as the travel checkout:
+    // every store checkout holds real stock for 35 minutes, so bots must not
+    // be able to lock inventory with reserved orders.
+    const storeTurnstileToken = String(body.turnstile_token || '').trim();
+    const storeTurnstileSecret =
+      typeof env.TURNSTILE_SECRET_KEY !== 'undefined' ? env.TURNSTILE_SECRET_KEY : '';
+    if (storeTurnstileSecret && storeTurnstileToken) {
+      let storeVerify;
+      try {
+        const verifyRes = await fetchT(
+          'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body:
+              'secret=' +
+              encodeURIComponent(storeTurnstileSecret) +
+              '&response=' +
+              encodeURIComponent(storeTurnstileToken) +
+              '&remoteip=' +
+              encodeURIComponent(clientIP(request))
+          }
+        );
+        storeVerify = await verifyRes.json();
+      } catch {
+        return json({ error: 'turnstile_failed' }, 403, corsHeaders);
+      }
+      if (!storeVerify.success) {
+        return json({ error: 'turnstile_failed' }, 403, corsHeaders);
+      }
+    } else if (storeTurnstileSecret && env.TURNSTILE_REQUIRED !== '0') {
+      return json({ error: 'turnstile_required' }, 403, corsHeaders);
+    }
     const rawItems = Array.isArray(body.items) ? body.items.slice(0, 20) : [];
     const merged = new Map();
     for (const raw of rawItems) {
@@ -4731,7 +4830,8 @@ async function handleRequest(request, env, _ctx) {
       return json({ error: 'invalid_token' }, 401, corsHeaders);
     }
     const orderList = await env.ADMIN_DB.prepare(
-      `SELECT ref, status, payment_status, fulfillment_status, total_cents, currency, created_at
+      `SELECT ref, status, payment_status, fulfillment_status, total_cents, currency, created_at,
+              stripe_session_id
          FROM orders WHERE lower(customer_email) = ? ORDER BY created_at DESC LIMIT 50`
     )
       .bind(row.email)
@@ -4916,7 +5016,11 @@ async function handleRequest(request, env, _ctx) {
     }
 
     const pkgId = String(body.pkgId || '').slice(0, 40);
-    const ref = String(body.ref || '').slice(0, 40);
+    // The reference is the public lookup key of an order. Trust a client ref
+    // only when it carries the full CSPRNG suffix (8 symbols); a weaker or
+    // forged value gets a fresh server-minted 40-bit ref (returned below).
+    const clientRef = String(body.ref || '').slice(0, 40);
+    const ref = /^NS-\d{6}-[A-Z2-9]{8}$/.test(clientRef) ? clientRef : newOrderRef();
     const mode = body.mode === 'deposit' ? 'deposit' : 'full';
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(body.date || '')) ? String(body.date) : '';
     const addons = Array.isArray(body.addons)
@@ -5016,7 +5120,7 @@ async function handleRequest(request, env, _ctx) {
         502,
         corsHeaders
       );
-    return json({ url: data.url, id: data.id, amount }, 200, corsHeaders);
+    return json({ url: data.url, id: data.id, amount, ref }, 200, corsHeaders);
   }
 
   // ---------- Workers AI: Travel Itinerary Planner ----------
@@ -5540,15 +5644,38 @@ async function handleRequest(request, env, _ctx) {
     const email = String(sessionUser.email || '').toLowerCase();
     const bookings = [];
     if (email) {
-      const list = await listAll(env.ORDERS, 'order:');
-      for (const key of list.keys) {
-        const raw = await env.ORDERS.get(key.name);
+      const prefix = 'email_order:' + email + ':';
+      const index = await listAll(env.ORDERS, prefix);
+      const refs = index.keys.map((k) => k.name.slice(prefix.length)).filter(Boolean);
+      if (!refs.length) {
+        // Legacy orders written before the email index existed: one full scan,
+        // then backfill the index so the next request is fast.
+        const list = await listAll(env.ORDERS, 'order:');
+        for (const key of list.keys) {
+          const ref = key.name.slice('order:'.length);
+          const raw = await env.ORDERS.get(key.name);
+          if (!raw) continue;
+          try {
+            const r = JSON.parse(raw);
+            if (String(r.email || '').toLowerCase() !== email) continue;
+            refs.push(ref);
+            try {
+              await env.ORDERS.put(prefix + ref, '1');
+            } catch {
+              /* best-effort backfill */
+            }
+          } catch {
+            /* skip malformed record */
+          }
+        }
+      }
+      for (const ref of refs.slice(0, 50)) {
+        const raw = await env.ORDERS.get('order:' + ref);
         if (!raw) continue;
         try {
           const r = JSON.parse(raw);
-          if (String(r.email || '').toLowerCase() !== email) continue;
           bookings.push({
-            ref: r.ref || key.name.replace(/^order:/, ''),
+            ref: r.ref || ref,
             packageId: r.packageId || '',
             status: r.status || 'paid',
             amount: Number(r.amount) || 0,
@@ -5672,6 +5799,18 @@ async function handleRequest(request, env, _ctx) {
       )
         .bind(newHash, day, count + 1, Date.now(), sessionUser.id)
         .run();
+      // A password change revokes every OTHER session: a stolen cookie must
+      // not survive the change. The current session stays signed in.
+      try {
+        const cookies = parseCookies(request.headers.get('cookie') || '');
+        const currentToken = String(cookies[customerSessionCookieName()] || '').trim();
+        const currentTokenHash = currentToken ? await sha256Hex(currentToken) : '';
+        await DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?')
+          .bind(sessionUser.id, currentTokenHash)
+          .run();
+      } catch {
+        /* session sweep is best-effort */
+      }
       return json(
         { ok: true, pwChangesRemainingToday: Math.max(0, MAX_PW_CHANGES_PER_DAY - (count + 1)) },
         200,
@@ -5901,9 +6040,15 @@ async function handleRequest(request, env, _ctx) {
         );
       }
       const deliveryEmail = useRecovery ? user.alias_email : email;
-      const lockedUntil = await checkLockout(env.ADMIN_DB, user.id);
+      const lockedUntil = await checkLockout(env.ADMIN_DB, user.id, clientIP(request));
       if (lockedUntil) {
-        return json({ error: 'account_locked', locked_until: lockedUntil }, 429, corsHeaders);
+        // Same generic answer as every other branch — a distinguishing 429
+        // here would confirm that the email is a real admin account.
+        return json(
+          { ok: true, email_sent: true, message: 'If the email exists, an OTP has been sent.' },
+          200,
+          corsHeaders
+        );
       }
       // Per-account cooldown so one address cannot be flooded with OTP mail.
       const cooldownKey = 'otp_cd:' + user.id;
@@ -5976,12 +6121,15 @@ async function handleRequest(request, env, _ctx) {
         .first();
       if (!user) return json({ error: 'invalid_otp' }, 401, corsHeaders);
       let viaBackupCode = false;
-      const lockedUntil = await checkLockout(env.ADMIN_DB, user.id);
+      const otpIp = clientIP(request);
+      const lockedUntil = await checkLockout(env.ADMIN_DB, user.id, otpIp);
       if (lockedUntil) {
-        // High-entropy backup codes still work while the account is OTP-locked.
+        // High-entropy backup codes still work while this IP is OTP-locked.
         viaBackupCode = await consumeBackupCode(env, user.id, otp);
         if (!viaBackupCode) {
-          return json({ error: 'account_locked', locked_until: lockedUntil }, 429, corsHeaders);
+          // Generic answer: indistinguishable from an unknown email / wrong
+          // code, so a locked status cannot be used to confirm an account.
+          return json({ error: 'invalid_otp' }, 401, corsHeaders);
         }
       }
       const session = await env.ADMIN_DB.prepare(
@@ -6004,12 +6152,13 @@ async function handleRequest(request, env, _ctx) {
           await env.ADMIN_DB.prepare('DELETE FROM admin_sessions WHERE id = ?')
             .bind('otp_' + user.id)
             .run();
-          await recordOtpFailure(env.ADMIN_DB, user.id);
+          await recordOtpFailure(env.ADMIN_DB, user.id, otpIp);
           return json({ error: 'otp_expired' }, 401, corsHeaders);
         }
-        await recordOtpFailure(env.ADMIN_DB, user.id);
+        await recordOtpFailure(env.ADMIN_DB, user.id, otpIp);
         return json({ error: 'invalid_otp' }, 401, corsHeaders);
       }
+      // Successful sign-in: clear every lockout bucket for this account.
       await clearOtpFailures(env.ADMIN_DB, user.id);
       await env.ADMIN_DB.prepare('DELETE FROM admin_sessions WHERE id = ?')
         .bind('otp_' + user.id)
@@ -7098,7 +7247,7 @@ async function handleRequest(request, env, _ctx) {
       } catch {
         map = {};
       }
-      return json({ packages: map.packages || {} }, 200, corsHeaders);
+      return json({ packages: map.packages || {}, names: map.names || {} }, 200, corsHeaders);
     }
     if (path === '/api/admin/package-prices' && method === 'PUT') {
       if (!can(sessionUser, 'settings.manage'))
@@ -7116,7 +7265,9 @@ async function handleRequest(request, env, _ctx) {
       const next = { ...current };
       const changed = [];
       for (const [id, raw] of Object.entries(incoming)) {
-        if (!Object.prototype.hasOwnProperty.call(current, id)) continue;
+        // Package ids (country-index) — also allows adding a row for a
+        // catalogue item the KV map does not contain yet.
+        if (!/^[a-z]+-\d+$/.test(id)) continue;
         const value = Number(raw);
         if (!Number.isFinite(value) || value < 1 || value > 1000000) {
           return json({ error: 'invalid_price', id }, 400, corsHeaders);
@@ -7124,6 +7275,25 @@ async function handleRequest(request, env, _ctx) {
         const rounded = Math.round(value);
         next[id] = rounded;
         if (rounded !== Number(current[id])) changed.push(id + '=' + rounded);
+      }
+      // Optional display names (the Stripe Checkout line-item label).
+      const incomingNames =
+        body && typeof body.names === 'object' && body.names ? body.names : null;
+      if (incomingNames) {
+        const nextNames = { ...(map.names && typeof map.names === 'object' ? map.names : {}) };
+        for (const [id, raw] of Object.entries(incomingNames)) {
+          if (!/^[a-z]+-\d+$/.test(id)) continue;
+          const name = String(raw || '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .slice(0, 120);
+          if (!name) continue;
+          if (nextNames[id] !== name) {
+            nextNames[id] = name;
+            changed.push('name:' + id);
+          }
+        }
+        map.names = nextNames;
       }
       if (!changed.length) return json({ ok: true, changed: [] }, 200, corsHeaders);
       map.packages = next;
@@ -7137,36 +7307,65 @@ async function handleRequest(request, env, _ctx) {
         changed.join(', '),
         clientIP(request)
       );
-      return json({ ok: true, prices: next }, 200, corsHeaders);
+      return json({ ok: true, prices: next, names: map.names || {} }, 200, corsHeaders);
     }
 
     // ----- Site settings (analytics ids, deploy hook, media base) -----
     // Customer profile snapshots for the unified-customers view.
+    // Customer PII is analytics data: require reports.view (the Insights
+    // screens that call this) and scope it by business unit — a unit-scoped
+    // staff member only sees customers with at least one order in their unit.
     if (path === '/api/admin/customers/profiles' && method === 'GET') {
-      if (!can(sessionUser, 'orders.view')) return json({ error: 'forbidden' }, 403, corsHeaders);
+      if (!can(sessionUser, 'reports.view')) return json({ error: 'forbidden' }, 403, corsHeaders);
       const limit = Math.min(
         Math.max(parseInt(url.searchParams.get('limit') || '500', 10) || 500, 1),
         1000
       );
+      const unitScope =
+        sessionUser.role === 'super_admin' ? 'group' : sessionUser.business || 'group';
+      let allowedEmails = null;
+      if (unitScope !== 'group') {
+        const emailRows = await env.ADMIN_DB.prepare(
+          'SELECT DISTINCT lower(customer_email) AS email FROM orders WHERE business = ?'
+        )
+          .bind(unitScope)
+          .all();
+        allowedEmails = new Set(
+          (emailRows.results || []).map((r) => String(r.email || '').toLowerCase()).filter(Boolean)
+        );
+      }
       const rows = await env.ADMIN_DB.prepare(
         'SELECT email, profile_json, updated_at FROM users ORDER BY updated_at DESC LIMIT ?'
       )
         .bind(limit)
         .all();
-      const profiles = (rows.results || []).map((row) => {
-        let profile;
-        try {
-          profile = JSON.parse(row.profile_json || '{}') || {};
-        } catch {
-          profile = {};
-        }
-        const ms = Number(row.updated_at) || 0;
-        return {
-          email: row.email,
-          profile,
-          updated_at: ms ? new Date(ms).toISOString() : ''
-        };
-      });
+      const profiles = (rows.results || [])
+        .filter(
+          (row) => !allowedEmails || allowedEmails.has(String(row.email || '').toLowerCase())
+        )
+        .map((row) => {
+          let profile;
+          try {
+            profile = JSON.parse(row.profile_json || '{}') || {};
+          } catch {
+            profile = {};
+          }
+          const ms = Number(row.updated_at) || 0;
+          return {
+            email: row.email,
+            profile,
+            updated_at: ms ? new Date(ms).toISOString() : ''
+          };
+        });
+      await audit(
+        env.ADMIN_DB,
+        sessionUser,
+        'view_customer_profiles',
+        'customers',
+        'profiles',
+        'Viewed customer profiles',
+        clientIP(request)
+      );
       return json({ profiles }, 200, corsHeaders);
     }
 
@@ -7326,8 +7525,26 @@ async function handleRequest(request, env, _ctx) {
       if (!hook) return json({ error: 'deploy_hook_not_set' }, 400, corsHeaders);
       try {
         const res = await fetchT(hook, { method: 'POST' });
+        await audit(
+          env.ADMIN_DB,
+          sessionUser,
+          'test_deploy',
+          'settings',
+          'deploy_hook',
+          'Triggered the Pages deploy hook (HTTP ' + res.status + ')',
+          clientIP(request)
+        );
         return json({ ok: res.ok, status: res.status }, 200, corsHeaders);
       } catch {
+        await audit(
+          env.ADMIN_DB,
+          sessionUser,
+          'test_deploy',
+          'settings',
+          'deploy_hook',
+          'Pages deploy hook request failed',
+          clientIP(request)
+        );
         return json({ ok: false, status: 0 }, 200, corsHeaders);
       }
     }
@@ -8910,11 +9127,14 @@ async function handleRequest(request, env, _ctx) {
       if (!can(sessionUser, 'users.view')) return json({ error: 'forbidden' }, 403, corsHeaders);
       const users = await env.ADMIN_DB.prepare(
         `SELECT u.id, u.email, u.alias_email, u.name, u.role, u.business, u.is_active,
-                  u.profile_photo_url, u.created_at, la.failures, la.locked_until,
+                  u.profile_photo_url, u.created_at,
+                  (SELECT MAX(la.failures) FROM login_attempts la
+                    WHERE la.user_id = u.id OR la.user_id LIKE u.id || '|%') AS failures,
+                  (SELECT MAX(la.locked_until) FROM login_attempts la
+                    WHERE la.user_id = u.id OR la.user_id LIKE u.id || '|%') AS locked_until,
                   (SELECT group_concat(up.permission || '=' || up.allowed)
                    FROM user_permissions up WHERE up.user_id = u.id) AS permission_overrides
            FROM admin_users u
-           LEFT JOIN login_attempts la ON la.user_id = u.id
            ORDER BY u.created_at DESC`
       ).all();
       await audit(
@@ -9545,7 +9765,9 @@ async function handleRequest(request, env, _ctx) {
         if (!raw) continue;
         try {
           const r = JSON.parse(raw);
-          if (!statsSeeAll && r.business && r.business !== statsScope) continue;
+          // Same rule as the orders list: a record with no business unit is
+          // never implicitly shared across units.
+          if (!statsSeeAll && r.business !== statsScope) continue;
           ordersCount += 1;
           revenue += Number(r.amount) || 0;
         } catch {
@@ -9614,7 +9836,7 @@ async function handleRequest(request, env, _ctx) {
         if (!raw) continue;
         try {
           const record = JSON.parse(raw);
-          if (!seriesSeeAll && (record.business || 'travel') !== seriesScope) continue;
+          if (!seriesSeeAll && record.business !== seriesScope) continue;
           const entry = series.get(String(record.at || '').slice(0, 10));
           if (!entry) continue;
           entry.amount += Number(record.amount) || 0;
@@ -11680,6 +11902,17 @@ export default {
         await env.ADMIN_DB.prepare('DELETE FROM admin_sessions WHERE expires_at <= ?')
           .bind(now)
           .run();
+        // Customer portal sessions (numeric ms expiry) and old reset rows.
+        await env.ADMIN_DB.prepare('DELETE FROM sessions WHERE expires_at <= ?')
+          .bind(Date.now())
+          .run();
+        await env.ADMIN_DB.prepare(
+          "DELETE FROM password_resets WHERE created_at <= datetime('now', '-30 days')"
+        ).run();
+        // Released/expired stock holds older than 90 days (webhook lookup path).
+        await env.ADMIN_DB.prepare(
+          "DELETE FROM stock_reservations WHERE status IN ('released','expired') AND created_at <= datetime('now', '-90 days')"
+        ).run();
         await env.ADMIN_DB.prepare('DELETE FROM rate_limits WHERE expires_at <= ?').bind(now).run();
         // Lockouts whose lock has expired (counter reset happens on next failure).
         await env.ADMIN_DB.prepare(

@@ -50,9 +50,10 @@ are separate from admin RBAC.
 
 | Method | Path | Purpose |
 |---|---|---|
+| GET | `/health` | Public uptime probe — `{ ok: true }`, no auth, no data |
 | POST | `/stripe-webhook` | Stripe events, signature verified, idempotent |
 | GET | `/order/session/:id` | Payment status by Checkout Session |
-| GET | `/order/:ref` | Payment status by booking reference |
+| GET | `/order/:ref` | Payment status by booking reference (GET bucket 60/min/IP) |
 | POST | `/event/:name` | Funnel counter |
 | POST | `/lead` | Quote/contact form (`business`: travel, ecommerce, ventures, group) |
 | GET | `/stats` | Funnel counters |
@@ -109,7 +110,7 @@ are separate from admin RBAC.
 | Method | Path | Permission |
 |---|---|---|
 | GET | `/admin/orders` | `orders.view` - merged D1 + KV list with `?q&type&status&from&to&sort&dir&limit&offset`; `compact=1` returns slim rows without hydrating child tables |
-| GET | `/admin/customers/profiles` | `orders.view` - customer profile snapshots for unified-customers insights |
+| GET | `/admin/customers/profiles` | `reports.view` — customer profile snapshots for unified-customers insights; scoped by business unit (only customers with an order in the caller's unit), read-audited |
 | GET | `/admin/orders/:ref` | `orders.view` |
 | PUT | `/admin/orders/:ref/status` | `orders.update_status` |
 | GET | `/admin/orders/:ref/risk` | `orders.view` (Stripe Radar) |
@@ -171,7 +172,7 @@ are separate from admin RBAC.
 | PUT | `/admin/users/:id/permissions` | `users.permissions` |
 | PUT | `/admin/users/:id/profile/photo` | `profile.photo_others` |
 | POST | `/admin/users/:id/send-otp` | `users.resend_otp` |
-| GET | `/admin/permissions` | session |
+| GET | `/admin/permissions` | `users.permissions` |
 | GET | `/admin/sessions` | `sessions.view` |
 | GET / DELETE | `/admin/sessions/:id` | `sessions.view` / `sessions.revoke` |
 | GET | `/admin/audit` | `audit.view` |
@@ -209,7 +210,8 @@ permission, call management `chat.calls_manage`.
 ## Auth levels
 
 - **Public** – no session; CORS + CSRF origin checks and per-IP rate limits
-  apply to writes.
+  apply to writes, plus the opt-in GET buckets (`/order/*` 60/min, `/stats`
+  30/min, `/visitors` 30/min).
 - **Session** – any logged-in admin (OTP or a verified Cloudflare Access JWT).
 - **Permission** – checked with `can(user, '<permission>')`; `super_admin`
   always passes.

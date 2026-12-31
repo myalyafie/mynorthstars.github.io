@@ -50,7 +50,7 @@ const TR = {
     title: 'تسجيل الدخول للإدارة',
     subtitle: 'بوابة الإدارة والموظفين',
     emailLabel: 'البريد الإلكتروني',
-    emailPlaceholder: 'sarah أو sarah@alyafie.my أو sarah@alyafie.my',
+    emailPlaceholder: 'sarah أو sarah@alyafie.my',
     emailHint: 'اكتب الاسم فقط للبريد @alyafie.my، أو البريد الكامل مثل sarah@alyafie.my',
     otpLabel: 'رمز التحقق (6 أرقام)',
     otpPlaceholder: 'أدخل الرمز الذي وصلك',
@@ -84,7 +84,7 @@ const TR = {
     title: 'Admin Login',
     subtitle: 'Admin & Staff Portal',
     emailLabel: 'Email Address',
-    emailPlaceholder: 'sarah or sarah@alyafie.my or sarah@alyafie.my',
+    emailPlaceholder: 'sarah or sarah@alyafie.my',
     emailHint: 'Type just the name for @alyafie.my, or the full email such as sarah@alyafie.my',
     otpLabel: 'Verification Code (6 digits)',
     otpPlaceholder: 'Enter the code you received',
@@ -398,7 +398,7 @@ export default function AdminLogin() {
                     </label>
                     <div className="relative">
                       <Mail
-                        className="absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-red-500"
+                        className="absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-600"
                         aria-hidden="true"
                       />
                       <input
@@ -412,7 +412,7 @@ export default function AdminLogin() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         dir="ltr"
-                        className="w-full rounded-xl border-2 border-red-400 bg-red-50/40 px-4 py-3 ps-10 text-sm font-semibold text-ocean-900 placeholder:font-normal placeholder:text-ocean-400 focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100"
+                        className="w-full rounded-xl border-2 border-line bg-sand-50/60 px-4 py-3 ps-10 text-sm font-semibold text-ocean-900 placeholder:font-normal placeholder:text-ocean-400 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-100"
                       />
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-ocean-500">

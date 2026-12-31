@@ -196,13 +196,32 @@ export function formatMoney(amountMyr: number, currency: Currency, label?: strin
 
 /* ---------- Booking references ---------- */
 
-export function makeReference(now: Date = new Date(), random: () => number = Math.random): string {
+/**
+ * Booking reference, e.g. `NS-260105-K7M2Q9X4`.
+ *
+ * The reference is the public lookup key of an order (GET /api/order/:ref),
+ * so the suffix must come from a CSPRNG: 8 symbols from a 32-symbol alphabet
+ * = 40 bits of entropy. The date prefix is not secret (the old 3-character
+ * Math.random() suffix left only ~15 bits and was enumerable).
+ * `random` is an optional deterministic source for tests.
+ */
+export function makeReference(now: Date = new Date(), random?: () => number): string {
   const stamp =
     String(now.getFullYear()).slice(2) +
     String(now.getMonth() + 1).padStart(2, '0') +
     String(now.getDate()).padStart(2, '0');
-  const rand = random().toString(36).slice(2).padEnd(3, '0').slice(0, 3).toUpperCase();
-  return `NS-${stamp}-${rand}`;
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 symbols – no 0/O/1/I
+  let suffix = '';
+  if (typeof random === 'function') {
+    for (let i = 0; i < 8; i++) {
+      suffix += alphabet[Math.floor(random() * alphabet.length) % alphabet.length];
+    }
+  } else {
+    const bytes = new Uint8Array(8);
+    globalThis.crypto.getRandomValues(bytes);
+    for (let i = 0; i < 8; i++) suffix += alphabet[(bytes[i] ?? 0) % alphabet.length];
+  }
+  return `NS-${stamp}-${suffix}`;
 }
 
 /* ---------- Package ids ---------- */

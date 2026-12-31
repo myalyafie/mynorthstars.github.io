@@ -410,6 +410,37 @@ test('checkout refuses a sold-out package', async () => {
   assert.deepEqual(data, { error: 'out_of_stock' });
 });
 
+test('checkout replaces a weak client reference with a server-minted one', async () => {
+  const { data } = await checkout({ body: { date: '2026-06-01' } });
+  assert.match(data.ref, /^NS-S-[A-Z0-9]+-[0-9A-F]{10}$/);
+  assert.notEqual(data.ref, 'NS-BUY');
+});
+
+test('checkout keeps a client reference that carries the full CSPRNG suffix', async () => {
+  const { data } = await checkout({
+    body: { date: '2026-06-01', ref: 'NS-260601-ABCDEFGH' }
+  });
+  assert.equal(data.ref, 'NS-260601-ABCDEFGH');
+});
+
+test('public order lookups are rate limited per IP', async () => {
+  const future = new Date(Date.now() + 120000).toISOString();
+  const db = createMockD1((sql, args) => {
+    const s = normalizeSql(sql);
+    if (
+      s.startsWith('SELECT quantity, expires_at FROM rate_limits') &&
+      String(args[0] || '').startsWith('rl:')
+    ) {
+      return { quantity: 999, expires_at: future };
+    }
+    return undefined;
+  });
+  const { dispatch } = await setup({ bindings: { ADMIN_DB: db } });
+  const res = await dispatch(makeRequest('/api/order/NS-260601-ABCDEFGH'));
+  assert.equal(res.status, 429);
+  assert.equal((await res.json()).error, 'rate_limited');
+});
+
 test('unknown routes return 404', async () => {
   const { dispatch } = await setup();
   const response = await dispatch(makeRequest('/api/does-not-exist'));
@@ -4599,9 +4630,7 @@ test('report recipients: super admin lists and updates them per group', async ()
   const list = await listRes.json();
   assert.equal(list.groups.length, 5);
   assert.deepEqual(list.groups.find((g) => g.key === 'group').recipients, ['group@alyafie.my']);
-  assert.deepEqual(list.groups.find((g) => g.key === 'travel').recipients, [
-    'travel@alyafie.my'
-  ]);
+  assert.deepEqual(list.groups.find((g) => g.key === 'travel').recipients, ['travel@alyafie.my']);
 
   inserted.length = 0; // ignore the one-time default seed inserts
   const putRes = await dispatch(

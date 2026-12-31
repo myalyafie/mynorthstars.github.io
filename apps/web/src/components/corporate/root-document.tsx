@@ -7,6 +7,7 @@ import '@/app/globals.css';
 import { ChinChaoChat } from '@/components/chin-chao/chin-chao-chat';
 
 import { ErrorBeacon } from './error-beacon';
+import { RootCanonical } from './root-canonical';
 
 // Site-wide typography: Sora for display/headings, Manrope for body/UI text.
 // Both are Latin-only, so Arabic glyphs fall back to Cairo (display) and
@@ -68,6 +69,7 @@ export function RootDocument({
   return (
     <html lang={lang} dir={dir} className={fontClassName}>
       <body className="bg-sand-50 font-body text-ink antialiased">
+        <RootCanonical />
         <ErrorBeacon />
         {children}
         <ChinChaoChat />

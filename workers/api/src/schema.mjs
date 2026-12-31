@@ -500,6 +500,7 @@ CREATE INDEX IF NOT EXISTS idx_variants_stock ON product_variants(stock_item_id)
 CREATE INDEX IF NOT EXISTS idx_product_images_product ON product_images(product_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_orders_business ON orders(business, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_email ON orders(customer_email);
+CREATE INDEX IF NOT EXISTS idx_orders_email_lower ON orders(lower(customer_email));
 CREATE INDEX IF NOT EXISTS idx_orders_phone ON orders(customer_phone);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, fulfillment_status);
 CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
@@ -507,6 +508,7 @@ CREATE INDEX IF NOT EXISTS idx_order_events_order ON order_events(order_id, crea
 CREATE INDEX IF NOT EXISTS idx_shipments_order ON shipments(order_id);
 CREATE INDEX IF NOT EXISTS idx_reservations_stock ON stock_reservations(stock_item_id, status);
 CREATE INDEX IF NOT EXISTS idx_reservations_session ON stock_reservations(stripe_session_id);
+CREATE INDEX IF NOT EXISTS idx_reservations_order_ref ON stock_reservations(order_ref);
 CREATE INDEX IF NOT EXISTS idx_discounts_code ON discounts(code);
 CREATE INDEX IF NOT EXISTS idx_returns_order ON returns(order_id, status);
 CREATE INDEX IF NOT EXISTS idx_reviews_product ON product_reviews(product_id, status);

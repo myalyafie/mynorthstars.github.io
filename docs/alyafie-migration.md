@@ -1,18 +1,20 @@
 # Migration to full Alyafie branding (email + Stripe)
 
-Current state (2026-12-27):
+Current state (2026-12-31):
 
 - **Two separate projects:**
   - **Alyafie Group** — this repository (`myalyafie/nextjs-web-app.github.io`), deployed on Cloudflare at `https://alyafie.my` (+ `*.alyafie.my`). Cloudflare manages `alyafie.my` only.
   - **NorthStar Travel** — separate static site at `https://github.com/northstar20251/travel`, served via GitHub Pages + Namecheap DNS at `https://northstars.my` (removed from Cloudflare; never Alyafie-branded).
 - Travel business brand on Alyafie domains: **Alyafie Travel** (formerly NorthStar Travel)
-- Email mailboxes: still `@northstars.my` (Zoho)
-- Payments: still the shared Stripe account **NORTH STAR SERVICES**
+- Email mailboxes: **`@alyafie.my` (Zoho) — migrated 2026-12-31** (shared `info@`/`sales@`/`contact@`, plus `group@`)
+- Payments: still the shared Stripe account **NORTH STAR SERVICES** — the dedicated
+  Alyafie Group account is the remaining step below
 
-The code is prepared so both can be switched without code changes when the
-new mailboxes and the dedicated **Alyafie Group** Stripe account are ready.
+## 1. `@alyafie.my` email addresses — ✅ completed 2026-12-31
 
-## 1. `@alyafie.my` email addresses
+The switch checklist below is kept as the historical record. The website and
+Worker defaults are now `alyafie.my` (`NEXT_PUBLIC_EMAIL_DOMAIN` /
+`EMAIL_DOMAIN`).
 
 ### What is already centralized
 

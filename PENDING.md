@@ -83,10 +83,11 @@ Last updated: 2026-12-26
 - **AI:** add articles (halal restaurants, family itinerary, visa guide, honeymoon in
   Langkawi) like `travel-guide.html`, linked from the footer and `sitemap.xml`.
 
-### 10. Static EN/MY pages for SEO (`/en/`, `/ms/`)
+### 10. Static EN/MY pages for SEO (`/en/`, `/ms/`) — ✅ done
 
-- **Why:** current translations are client-side; search engines index Arabic only.
-- **AI:** generate static per-language pages when content stabilizes.
+- The `/en/` and `/ms/` trees are pre-rendered static HTML (Next static export)
+  with correct `lang`/`dir`, canonical and hreflang clusters; verified on the
+  built output 2026-12-31 (no longer client-only). See the 2026-12-31 audit record.
 
 ### 11. Inventory tracking for the store (when the catalog grows)
 
@@ -143,6 +144,7 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
 
 | Date | Item |
 |------|------|
+| 2026-12-31 | Full audit fixes (see `docs/hardening-2026-12-31.md`): repaired the corrupted Stripe checkout names in KV `price_map`, CSPRNG booking refs + GET rate limits, customer-profile PII scoping (`reports.view` + unit scope + audit), per-(account,IP) OTP lockout + generic responses, Turnstile widget for the travel wizard & store checkout (train checkout was failing closed), login styling/copy, guest-label lead bug, session revoke on customer password change, oversell alert, root canonical/sitemap + Arabic JSON-LD, package-price editor names/add-missing, session-id order links (no email in QR), new indexes + cron purges, public `/api/health`, docs sync. |
 | 2026-12-30 | Security & platform hardening: removed hard-coded super-admin seeding (use optional `ADMIN_BOOTSTRAP_USERS` secret for a fresh DB), Stripe webhook now fails closed on unresolved prices, atomic refund claims + Stripe idempotency, rate limits for `/api/checkout` and `/api/inquiries`, bounded inquiry fields and event allowlist, business-unit lead/stats scoping, deploy-hook secret is write-only, admin session age cap, admin email changes disabled, Turnstile required when configured, customer photo delete + `/api/profile/bookings` + `/api/profile/inquiries`, `/travel/` route + sitemap fixes, Malay chat UI, safer CSV exports and permission-aligned admin controls. |
 | 2026-12-21 | Email sending live: domain verified on Resend; reports + every inquiry reach all 9 recipients from reports@northstars.my (tested end-to-end) |
 | 2026-12-21 | Cron trigger `0 13 * * *` (21:00 MYT) configured via API |

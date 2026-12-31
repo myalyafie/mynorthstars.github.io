@@ -378,7 +378,7 @@ describe('reference lifecycle', () => {
   it('generates once and then keeps the same reference', () => {
     const fixed = new Date(2026, 11, 21);
     const first = ensureReference(booking(), fixed, () => 0.123456);
-    expect(first.reference).toMatch(/^NS-\d{6}-[A-Z0-9]{3}$/);
+    expect(first.reference).toMatch(/^NS-\d{6}-[A-Z2-9]{8}$/);
     const second = ensureReference(first, new Date(2030, 0, 1), () => 0.999999);
     expect(second.reference).toBe(first.reference);
   });

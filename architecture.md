@@ -17,10 +17,11 @@
 > It is not in Cloudflare, is not part of Alyafie, and must never receive Alyafie
 > branding. It is maintained separately from this repository.
 >
-> **Current identity settings (pending migration):** Alyafie email mailboxes are still
-> on `@northstars.my` and payments use the shared **NORTH STAR SERVICES** Stripe account.
-> The planned switch to `@alyafie.my` mailboxes and a dedicated **Alyafie Group** Stripe
-> account is prepared in the code/KV config and documented in `docs/alyafie-migration.md`.
+> **Current identity settings:** Alyafie email mailboxes are on `@alyafie.my` (Zoho) —
+> the email migration completed 2026-12-31. Payments still use the shared
+> **NORTH STAR SERVICES** Stripe account; the switch to a dedicated **Alyafie Group**
+> Stripe account is prepared in the code/KV config and documented in
+> `docs/alyafie-migration.md`.
 
 ## 1. At a glance
 
@@ -144,7 +145,7 @@ in `wrangler.toml` reaches it; the Pages site owns everything else.
    events/analytics (`/api/collect`), reviews, package prices (`GET /api/packages/prices`),
    site content overrides, `POST /api/chin-chao`, Stripe webhook, OTP/password reset.
 4. Admin routes `/api/admin/*`: session lookup (cookie or Bearer), RBAC via `can(user, permission)`,
-   then the specific endpoint; state-changing actions are written to `admin_audit_log`.
+   then the specific endpoint; state-changing actions are written to `audit_logs`.
 5. Cron (`scheduled`, 13:00 UTC = 21:00 MYT): daily reports, analytics report, due social
    posts, stock alerts, retention cleanup.
 
@@ -160,8 +161,8 @@ in `wrangler.toml` reaches it; the Pages site owns everything else.
 - **Stripe**: Payment Links (per package) + dynamic Checkout Session (`/api/checkout`,
   server-priced from KV `config:price_map`), webhook (`/api/stripe-webhook`) with signature
   verification and idempotency (`webhook_events`), refunds/fulfillment admin endpoints.
-- **Email**: Cloudflare Send Email binding + Resend/Brevo fallbacks; northstars.my mailboxes
-  (group@, t.*, m.*, e.*, v.*); Zoho remains the inbound mail provider.
+- **Email**: Cloudflare Send Email binding + Resend/Brevo fallbacks; `@alyafie.my` mailboxes
+  (`group@`, shared `info@`/`sales@`/`contact@`); Zoho remains the inbound mail provider.
 - **Social publisher**: unified API (e.g. Ayrshare) configured in Site settings; platform
   list shared across worker/web; scheduled posts via `social_posts` + cron.
 - **Workers AI**: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` for the public chatbot;
@@ -173,16 +174,20 @@ Schema is defined in `workers/api/src/schema.mjs` (applied idempotently by `ensu
 and mirrored by numbered SQL files in `workers/api/migrations/`.
 
 - **Identity & access**: `admin_users`, `admin_sessions`, `user_permissions`, `login_attempts`,
-  `rate_limits`, `admin_audit_log`, `users`, `sessions`, `password_resets`
+  `rate_limits`, `backup_codes`, `admin_recovery_codes`, `audit_logs`, `admin_kv`,
+  `users`, `sessions`, `password_resets`
 - **Store & inventory**: `products`, `product_variants`, `product_images`, `stock_items`,
-  `stock_history`, `stock_reservations`, `stock_notifications`, `discounts`, `discount_uses`
-- **Orders**: `orders`, `order_items`, `shipments`, `order_events`, `webhook_events`
+  `stock_adjustments`, `stock_reservations`, `stock_notifications`, `discounts`, `returns`,
+  `product_reviews`, `refund_claims`
+- **Orders**: `orders`, `order_items`, `shipments`, `order_events`, `webhook_events`, `account_tokens`
 - **Travel**: `travel_reviews` (moderated reviews)
 - **Content**: `content_overrides` (per-path/locale inline editor overrides)
-- **Communications & marketing**: `newsletter_subscribers`, `customer_flags`,
-  `report_recipients`, `staff_messages`, `staff_calls`, `staff_call_rooms`
-- **Analytics**: `analytics_events`, `analytics_sessions`
+- **Communications & marketing**: `newsletter_subscribers`, `customer_flags`, `inquiries`,
+  `report_recipients`, `staff_threads`, `staff_thread_members`, `staff_messages`, `staff_calls`,
+  `staff_call_rooms` (+ call signalling tables)
+- **Analytics**: `analytics_events`, `analytics_sessions`, `analytics_conversions`
 - **Social**: `social_posts`
+- **Ops**: `error_log`
 
 **KV keys** (`ORDERS`): `config:*` settings (Stripe keys, price_map, social publisher,
 analytics, LLM model/mirror, taxes, content settings, report recipients…), `stat:*`

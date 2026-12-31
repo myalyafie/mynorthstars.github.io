@@ -412,14 +412,16 @@ export function handoffFor(
 }
 
 /** Body for POST /api/checkout in the dynamic Stripe path. */
-export function checkoutRequestBody(state: BookingState, reference: string) {
+export function checkoutRequestBody(state: BookingState, reference: string, turnstileToken = '') {
   return {
     pkgId: state.packageId,
     date: state.date,
     mode: state.payMode === 'deposit' ? ('deposit' as const) : ('full' as const),
     ref: reference,
     email: state.email,
-    addons: activeAddonIds(state)
+    addons: activeAddonIds(state),
+    // The Worker requires Turnstile whenever a secret is configured.
+    ...(turnstileToken ? { turnstile_token: turnstileToken } : {})
   };
 }
 

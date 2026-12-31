@@ -13,13 +13,13 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/en/*, /ms/*
-  Cache-Control: public, max-age=3600, must-revalidate
-
 /booking-confirmed/*, /en/booking-confirmed/*, /ms/booking-confirmed/*
   Cache-Control: private, no-cache, no-store
 
-/travel/*
+# HTML caching is owned by functions/_middleware.js (per-request CSP nonce →
+# private, no-store). Only the static images under /travel/ are immutable –
+# /travel/ index.html itself must never match an immutable rule.
+/travel/*.jpg
   Cache-Control: public, max-age=31536000, immutable
 
 /brand/*

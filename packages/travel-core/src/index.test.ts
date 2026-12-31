@@ -159,14 +159,21 @@ describe('currency display', () => {
 });
 
 describe('booking reference', () => {
-  it('builds NS-YYMMDD-XXX', () => {
+  it('builds NS-YYMMDD-XXXXXXXX (8 symbol CSPRNG suffix)', () => {
     const ref = makeReference(new Date(2026, 0, 5), () => 0.123456);
-    expect(ref).toMatch(/^NS-260105-[A-Z0-9]{3}$/);
+    expect(ref).toMatch(/^NS-260105-[A-Z2-9]{8}$/);
   });
 
-  it('always pads the random suffix to three characters', () => {
-    expect(makeReference(new Date(2026, 0, 5), () => 0)).toMatch(/^NS-260105-[A-Z0-9]{3}$/);
-    expect(makeReference(new Date(2026, 0, 5), () => 0.5)).toMatch(/^NS-260105-[A-Z0-9]{3}$/);
+  it('always pads the deterministic suffix to eight characters', () => {
+    expect(makeReference(new Date(2026, 0, 5), () => 0)).toMatch(/^NS-260105-[A-Z2-9]{8}$/);
+    expect(makeReference(new Date(2026, 0, 5), () => 0.5)).toMatch(/^NS-260105-[A-Z2-9]{8}$/);
+  });
+
+  it('uses a CSPRNG suffix when no deterministic source is given', () => {
+    const a = makeReference(new Date(2026, 0, 5));
+    const b = makeReference(new Date(2026, 0, 5));
+    expect(a).toMatch(/^NS-260105-[A-Z2-9]{8}$/);
+    expect(a).not.toBe(b);
   });
 });
 

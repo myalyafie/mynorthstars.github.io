@@ -19,6 +19,7 @@ import {
   ensureReference,
   goBack,
   goNext,
+  guestLabel,
   handoffFor,
   canJumpTo,
   normalizePaymentPlan,
@@ -56,7 +57,7 @@ export interface UseBooking {
   next: () => void;
   back: () => void;
   jumpTo: (step: WizardStep) => void;
-  submit: () => Promise<void>;
+  submit: (turnstileToken?: string) => Promise<void>;
   restart: () => void;
 }
 
@@ -217,115 +218,125 @@ export function useBooking(): UseBooking {
     setState((current) => (canJumpTo(current, step) ? { ...current, step } : current));
   }, []);
 
-  const submit = useCallback(async () => {
-    if (submittingRef.current || success) return; // duplicate-submission guard
-    // Re-validate every step – a restored draft can bypass the stepper.
-    for (const step of [1, 2, 3, 4] as WizardStep[]) {
-      const validation = validateStep({ ...state, step }, minDate);
-      if (!validation.ok) {
-        setError(validation.error ?? '');
-        setState((current) => ({ ...current, step }));
-        return;
-      }
-    }
-    setError('');
-    submittingRef.current = true;
-    setSubmitting(true);
-
-    const withReference = ensureReference(state);
-    const reference = withReference.reference as string;
-    setState(withReference);
-
-    const baseCurrent = productById(state.packageId);
-    const currentProduct = baseCurrent ? withLivePrice(baseCurrent, livePrices) : undefined;
-    const payment = paymentContext(state, currentProduct);
-    const handoff = handoffFor(state, reference, currentProduct, { t, formatMoney });
-    trackEvent('pay_click', {
-      category: 'travel',
-      value: payment.amountDue,
-      currency: 'MYR',
-      item_id: state.packageId,
-      item_name: currentProduct?.title || state.packageId
-    });
-
-    try {
-      if (handoff.kind === 'stripe-dynamic') {
-        // No fixed link fits: ask the Worker for the exact Checkout Session.
-        const pending = window.open('about:blank', '_blank');
-        let target = whatsappUrl(
-          buildMessage(state, currentProduct, reference, { t, formatMoney })
-        );
-        try {
-          const response = await fetch('/api/checkout', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(checkoutRequestBody(state, reference))
-          });
-          const data = (await response.json().catch(() => ({}))) as { url?: string };
-          if (response.ok && data.url) target = data.url;
-        } catch {
-          /* fall back to WhatsApp */
+  const submit = useCallback(
+    async (turnstileToken = '') => {
+      if (submittingRef.current || success) return; // duplicate-submission guard
+      // Re-validate every step – a restored draft can bypass the stepper.
+      for (const step of [1, 2, 3, 4] as WizardStep[]) {
+        const validation = validateStep({ ...state, step }, minDate);
+        if (!validation.ok) {
+          setError(validation.error ?? '');
+          setState((current) => ({ ...current, step }));
+          return;
         }
-        if (pending) pending.location.href = target;
-        else window.open(target, '_blank', 'noopener');
-      } else {
-        window.open(handoff.url, '_blank', 'noopener');
-        // WhatsApp / bank-transfer / phone / installment handoffs do not go
-        // through Stripe, so persist the request server-side before the tab
-        // navigates. Otherwise it exists only in the WhatsApp message and
-        // browser localStorage.
-        if (handoff.kind === 'whatsapp') {
+      }
+      setError('');
+      submittingRef.current = true;
+      setSubmitting(true);
+
+      const withReference = ensureReference(state);
+      const reference = withReference.reference as string;
+      setState(withReference);
+
+      const baseCurrent = productById(state.packageId);
+      const currentProduct = baseCurrent ? withLivePrice(baseCurrent, livePrices) : undefined;
+      const payment = paymentContext(state, currentProduct);
+      const handoff = handoffFor(state, reference, currentProduct, { t, formatMoney });
+      trackEvent('pay_click', {
+        category: 'travel',
+        value: payment.amountDue,
+        currency: 'MYR',
+        item_id: state.packageId,
+        item_name: currentProduct?.title || state.packageId
+      });
+
+      // The Worker may replace a weak client reference with its own 40-bit ref
+      // (returned in the /api/checkout response) — keep the order record in sync.
+      let finalReference = reference;
+      try {
+        if (handoff.kind === 'stripe-dynamic') {
+          // No fixed link fits: ask the Worker for the exact Checkout Session.
+          const pending = window.open('about:blank', '_blank');
+          let target = whatsappUrl(
+            buildMessage(state, currentProduct, reference, { t, formatMoney })
+          );
           try {
-            const leadRes = await fetch('/api/lead', {
+            const response = await fetch('/api/checkout', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                name: state.name,
-                phone: state.phone,
-                email: state.email,
-                dest: currentProduct?.title || state.packageId,
-                marketing: state.marketing,
-                business: 'travel',
-                notes: [
-                  'Booking request ' + reference,
-                  'Date: ' + (state.date || '-'),
-                  'Guests: ' + state.guestsIndex,
-                  'Payment: ' + state.payMode + ' / ' + state.payChannel,
-                  state.notes ? 'Notes: ' + state.notes : ''
-                ]
-                  .filter(Boolean)
-                  .join(' | ')
-                  .slice(0, 2000)
-              })
+              body: JSON.stringify(checkoutRequestBody(state, reference, turnstileToken))
             });
-            if (!leadRes.ok) setError('تعذّر حفظ الطلب، يرجى المحاولة مرة أخرى.');
+            const data = (await response.json().catch(() => ({}))) as {
+              url?: string;
+              ref?: string;
+            };
+            if (response.ok && data.url) target = data.url;
+            if (response.ok && data.ref) finalReference = data.ref;
           } catch {
-            setError('تعذّر حفظ الطلب، يرجى المحاولة مرة أخرى.');
+            /* fall back to WhatsApp */
+          }
+          if (pending) pending.location.href = target;
+          else window.open(target, '_blank', 'noopener');
+        } else {
+          window.open(handoff.url, '_blank', 'noopener');
+          // WhatsApp / bank-transfer / phone / installment handoffs do not go
+          // through Stripe, so persist the request server-side before the tab
+          // navigates. Otherwise it exists only in the WhatsApp message and
+          // browser localStorage.
+          if (handoff.kind === 'whatsapp') {
+            try {
+              const leadRes = await fetch('/api/lead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  name: state.name,
+                  phone: state.phone,
+                  email: state.email,
+                  dest: currentProduct?.title || state.packageId,
+                  marketing: state.marketing,
+                  business: 'travel',
+                  notes: [
+                    'Booking request ' + finalReference,
+                    'Date: ' + (state.date || '-'),
+                    'Guests: ' + guestLabel(state),
+                    'Payment: ' + state.payMode + ' / ' + state.payChannel,
+                    state.notes ? 'Notes: ' + state.notes : ''
+                  ]
+                    .filter(Boolean)
+                    .join(' | ')
+                    .slice(0, 2000)
+                })
+              });
+              if (!leadRes.ok) setError('تعذّر حفظ الطلب، يرجى المحاولة مرة أخرى.');
+            } catch {
+              setError('تعذّر حفظ الطلب، يرجى المحاولة مرة أخرى.');
+            }
           }
         }
-      }
 
-      // Local order history – same key and shape as the legacy site
-      try {
-        const orders = JSON.parse(
-          window.localStorage.getItem(BOOKING_ORDERS_KEY) ?? '[]'
-        ) as unknown[];
-        orders.push(orderRecord(state, reference, payment.amountDue, payment.total));
-        window.localStorage.setItem(BOOKING_ORDERS_KEY, JSON.stringify(orders));
-      } catch {
-        /* ignore */
-      }
+        // Local order history – same key and shape as the legacy site
+        try {
+          const orders = JSON.parse(
+            window.localStorage.getItem(BOOKING_ORDERS_KEY) ?? '[]'
+          ) as unknown[];
+          orders.push(orderRecord(state, finalReference, payment.amountDue, payment.total));
+          window.localStorage.setItem(BOOKING_ORDERS_KEY, JSON.stringify(orders));
+        } catch {
+          /* ignore */
+        }
 
-      setSuccess({
-        reference,
-        kind: handoff.kind,
-        url: handoff.kind === 'stripe-link' ? handoff.url : ''
-      });
-    } finally {
-      submittingRef.current = false;
-      setSubmitting(false);
-    }
-  }, [state, success, minDate, t, formatMoney, livePrices]);
+        setSuccess({
+          reference: finalReference,
+          kind: handoff.kind,
+          url: handoff.kind === 'stripe-link' ? handoff.url : ''
+        });
+      } finally {
+        submittingRef.current = false;
+        setSubmitting(false);
+      }
+    },
+    [state, success, minDate, t, formatMoney, livePrices]
+  );
 
   const restart = useCallback(() => {
     // A fresh booking must also clear the URL state, otherwise the

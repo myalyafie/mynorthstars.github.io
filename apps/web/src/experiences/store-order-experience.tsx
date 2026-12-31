@@ -188,10 +188,14 @@ export function StoreOrderExperience({ locale }: { locale: Locale }) {
       maximumFractionDigits: 2
     });
   const paid = order ? order.paymentStatus === 'paid' : false;
+  // Prefer the Stripe session id (no PII) for the shareable tracking link /
+  // QR code; fall back to ref+email only when the session id is missing.
   const trackingUrl = order
-    ? 'https://alyafie.my/ecommerce/order/?ref=' +
-      encodeURIComponent(order.ref) +
-      (order.email ? '&email=' + encodeURIComponent(order.email) : '')
+    ? order.sessionId
+      ? 'https://alyafie.my/ecommerce/order/?session_id=' + encodeURIComponent(order.sessionId)
+      : 'https://alyafie.my/ecommerce/order/?ref=' +
+        encodeURIComponent(order.ref) +
+        (order.email ? '&email=' + encodeURIComponent(order.email) : '')
     : '';
   const returnStatusLabel = (status: string) =>
     status === 'approved'
