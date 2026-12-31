@@ -6,9 +6,8 @@ main = "src/worker.mjs"
 compatibility_date = "2024-09-23"
 
 [vars]
-# Business mailbox domain. Switch to "alyafie.my" once the @alyafie.my
-# mailboxes exist (and add them to send_email allowed_destination_addresses).
-EMAIL_DOMAIN = "northstars.my"
+# Business mailbox domain (Zoho mailboxes on alyafie.my).
+EMAIL_DOMAIN = "alyafie.my"
 
 # Production KV namespace for orders, leads and counters.
 [[kv_namespaces]]
@@ -34,28 +33,14 @@ binding = "AI"
 name = "EMAIL"
 allowed_destination_addresses = [
   # Group / automated reports (default recipients + super-admin managed additions)
-  "group@northstars.my",
-  "contact@northstars.my",
-  "travel@northstars.my",
-  "medical@northstars.my",
-  "ecommerce@northstars.my",
-  "ventures@northstars.my",
-  # Travel
-  "t.info@northstars.my",
-  "t.sales@northstars.my",
-  "t.contact@northstars.my",
-  # Medical tourism
-  "m.info@northstars.my",
-  "m.sales@northstars.my",
-  "m.contact@northstars.my",
-  # eCommerce
-  "e.info@northstars.my",
-  "e.sales@northstars.my",
-  "e.contact@northstars.my",
-  # Ventures
-  "v.info@northstars.my",
-  "v.sales@northstars.my",
-  "v.contact@northstars.my"
+  "group@alyafie.my",
+  "travel@alyafie.my",
+  "ecommerce@alyafie.my",
+  "ventures@alyafie.my",
+  # Shared general inboxes used by every business
+  "info@alyafie.my",
+  "sales@alyafie.my",
+  "contact@alyafie.my"
 ]
 
 # Product media (product photos) is stored in R2. The bucket exists
@@ -98,8 +83,8 @@ crons = ["0 13 * * *"]
 #     -> create a scoped API token with:
 #        Zone   → Analytics                     → Read
 #        Account→ Account Analytics             → Read   (for Core Web Vitals/RUM)
-#        (restrict it to the northstars.my zone – never reuse the Global API Key)
-#   wrangler secret put ANALYTICS_REPORT_EMAIL   # optional, default group@northstars.my
+#        (restrict it to the alyafie.my zone - never reuse the Global API Key)
+#   wrangler secret put ANALYTICS_REPORT_EMAIL   # optional, default group@alyafie.my
 # The destination address must be verified under Email Service → Destination addresses.
 
 # Zero Trust Access (optional edge RBAC). The Worker only trusts

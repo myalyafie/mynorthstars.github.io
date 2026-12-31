@@ -43,17 +43,15 @@ export const GROUP: Brand = {
 
 // ---------- Email architecture ----------
 //
-// Each business owns its own mailboxes so staff only see mail for the
-// business they belong to. The parent (group) keeps the shared inbox:
+// Alyafie Group is one company now, so every business shares the same general
+// inboxes (no per-business prefixes):
 //
-//   Alyafie Group   group@
-//   Alyafie Travel   t.info@  t.sales@  t.contact@
-//   Al-Gharamah Medical Tourism   m.info@  m.sales@  m.contact@
-//   Alyafie eCommerce e.info@ e.sales@  e.contact@
-//   Alyafie Ventures v.info@  v.sales@  v.contact@
+//   group@    parent/company inbox and automated reports
+//   info@     general information for all businesses
+//   sales@    sales for all businesses
+//   contact@  general contact for all businesses
 //
-// The old generic addresses (info@, sales@, contact@, travel@, ecommerce@,
-// venture@) are retired.
+// The old prefixed boxes (t./m./e./v. info, sales, contact) are retired.
 
 export type EmailKind = 'info' | 'sales' | 'contact';
 
@@ -70,7 +68,7 @@ export const EMAIL_DOMAIN =
     process.env &&
     process.env.NEXT_PUBLIC_EMAIL_DOMAIN &&
     process.env.NEXT_PUBLIC_EMAIL_DOMAIN.trim()) ||
-  'northstars.my';
+  'alyafie.my';
 
 function mailbox(local: string): string {
   return local + '@' + EMAIL_DOMAIN;
@@ -86,24 +84,24 @@ export const EMAILS: Record<BrandKey, BrandEmails> = {
     contact: mailbox('contact')
   },
   travel: {
-    info: mailbox('t.info'),
-    sales: mailbox('t.sales'),
-    contact: mailbox('t.contact')
+    info: mailbox('info'),
+    sales: mailbox('sales'),
+    contact: mailbox('contact')
   },
   medical: {
-    info: mailbox('m.info'),
-    sales: mailbox('m.sales'),
-    contact: mailbox('m.contact')
+    info: mailbox('info'),
+    sales: mailbox('sales'),
+    contact: mailbox('contact')
   },
   ecommerce: {
-    info: mailbox('e.info'),
-    sales: mailbox('e.sales'),
-    contact: mailbox('e.contact')
+    info: mailbox('info'),
+    sales: mailbox('sales'),
+    contact: mailbox('contact')
   },
   ventures: {
-    info: mailbox('v.info'),
-    sales: mailbox('v.sales'),
-    contact: mailbox('v.contact')
+    info: mailbox('info'),
+    sales: mailbox('sales'),
+    contact: mailbox('contact')
   }
 };
 

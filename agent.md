@@ -30,9 +30,10 @@ It must NEVER contain secrets – only where to find them.
 > copy Alyafie changes into `northstar20251/travel`, and do not add NorthStar/Cloudflare
 > records back into this project.
 >
-> **Pending Alyafie migrations:** email addresses still use `@northstars.my` and payments
-> still use the shared Stripe account **NORTH STAR SERVICES**. The planned switch to
-> `@alyafie.my` + dedicated **Alyafie Group** Stripe account is documented in
+> **Alyafie migrations:** email addresses now use `@alyafie.my` (the single shared
+> contact inbox is `contact@alyafie.my` for every business; info/sales stay prefixed
+> per business). Payments still use the shared Stripe account **NORTH STAR SERVICES**;
+> the switch to the dedicated **Alyafie Group** Stripe account is documented in
 > `docs/alyafie-migration.md` and is already prepared in the code/KV config.
 
 ## Project
@@ -108,7 +109,7 @@ allowlist is in `workers/api/wrangler.toml`. Full details:
 Staff belong to one business unit (`admin_users.business`: `group`, `travel`,
 `ecommerce`, `ventures`). Department chat channels, calls and mailboxes are
 scoped to it; the two Supreme Leaders (super admins) can reach every unit.
-Assign people on `/admin/users/`. The Group unit uses `group@northstars.my`.
+Assign people on `/admin/users/`. The Group unit uses `group@alyafie.my`.
 
 ## Access control (RBAC)
 
@@ -375,7 +376,7 @@ sessions are HttpOnly cookies (`sessions` table). Sign-in/out fires
 - `alyafie.my` + `*.alyafie.my` → Cloudflare Pages project `northstars-my` (Next.js static export)
 - `alyafie.my/api/*` → Cloudflare Worker `northstar-api`
 - Brand naming: **Alyafie-owned** copy uses **Alyafie Travel**; `northstars.my` static site keeps its NorthStar partner branding and must not get Alyafie branding.
-- Email domain is centralized: `NEXT_PUBLIC_EMAIL_DOMAIN` (site) and `EMAIL_DOMAIN` (`workers/api/wrangler.toml`), both default `northstars.my`; switch both to `alyafie.my` when the mailboxes exist.
+- Email domain is centralized: `NEXT_PUBLIC_EMAIL_DOMAIN` (site) and `EMAIL_DOMAIN` (`workers/api/wrangler.toml`), both default `alyafie.my`. All business contact links use the single shared `contact@alyafie.my`; info/sales keep their business prefixes (`t.`/`m.`/`e.`/`v.`).
 
 ### Deploy commands (verified 2026-12-24)
 

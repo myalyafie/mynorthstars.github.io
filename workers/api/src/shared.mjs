@@ -2,13 +2,14 @@
 // business path scoping and KV list pagination.
 
 // ---------- Email architecture ----------
-// Each business owns its own info/sales/contact mailbox so staff only see mail
-// for the business they belong to. group@ is the parent inbox for shared mail
-// and automated reports. Mirrors @northstars/branding on the website side.
-export const DEFAULT_EMAIL_DOMAIN = 'northstars.my';
+// Alyafie Group is one company, so every business shares the same general
+// inboxes (no per-business prefixes): info@, sales@ and contact@.
+// group@ is the parent inbox for shared mail and automated reports.
+// Mirrors @northstars/branding on the website side.
+export const DEFAULT_EMAIL_DOMAIN = 'alyafie.my';
 export const EMAIL_DOMAIN = DEFAULT_EMAIL_DOMAIN;
 
-/** Email domain at runtime: EMAIL_DOMAIN var/secret, else northstars.my. */
+/** Email domain at runtime: EMAIL_DOMAIN var/secret, else alyafie.my. */
 export function emailDomain(env) {
   const configured = env && env.EMAIL_DOMAIN ? String(env.EMAIL_DOMAIN).trim() : '';
   return configured || DEFAULT_EMAIL_DOMAIN;
@@ -16,10 +17,10 @@ export function emailDomain(env) {
 
 export const BUSINESS_EMAILS = {
   group: { info: 'group', sales: 'group', contact: 'contact' },
-  travel: { info: 't.info', sales: 't.sales', contact: 't.contact' },
-  medical: { info: 'm.info', sales: 'm.sales', contact: 'm.contact' },
-  ecommerce: { info: 'e.info', sales: 'e.sales', contact: 'e.contact' },
-  ventures: { info: 'v.info', sales: 'v.sales', contact: 'v.contact' }
+  travel: { info: 'info', sales: 'sales', contact: 'contact' },
+  medical: { info: 'info', sales: 'sales', contact: 'contact' },
+  ecommerce: { info: 'info', sales: 'sales', contact: 'contact' },
+  ventures: { info: 'info', sales: 'sales', contact: 'contact' }
 };
 
 export function businessEmail(business, kind = 'info', domain = EMAIL_DOMAIN) {
@@ -46,7 +47,7 @@ export const SENDER_NAMES = {
   ventures: 'Alyafie Ventures'
 };
 
-/** From header for a business mailbox, e.g. "Alyafie Travel <t.info@northstars.my>". */
+/** From header for a business mailbox, e.g. "Alyafie Travel <info@alyafie.my>". */
 export async function senderFor(env, ORDERS, business = 'group', kind = 'info') {
   const envOverride = env['EMAIL_FROM_' + business.toUpperCase()];
   if (envOverride) return envOverride;

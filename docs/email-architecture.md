@@ -1,29 +1,28 @@
 # Email architecture – Alyafie Group
 
-Every business owns its own `info`, `sales` and `contact` mailbox. Staff are
-added only to the Zoho group for the business they work for, so mail from one
-business never reaches another business's team. `group@northstars.my` is the
-parent inbox for shared/company mail and automated reports.
+Alyafie Group is one company, so every business shares the same general
+inboxes: `info@alyafie.my`, `sales@alyafie.my` and `contact@alyafie.my`.
+`group@alyafie.my` is the parent inbox for shared/company mail and automated
+reports.
 
 ## The matrix
 
 | Business            | info                   | sales                  | contact                  |
 | ------------------- | ---------------------- | ---------------------- | ------------------------ |
-| Alyafie Group    | `group@northstars.my`  | `group@northstars.my`  | `contact@northstars.my`  |
-| Alyafie Travel    | `t.info@northstars.my` | `t.sales@northstars.my` | `t.contact@northstars.my` |
-| Al-Gharamah Medical Tourism | `m.info@northstars.my` | `m.sales@northstars.my` | `m.contact@northstars.my` |
-| Alyafie eCommerce | `e.info@northstars.my` | `e.sales@northstars.my` | `e.contact@northstars.my` |
-| Alyafie Ventures  | `v.info@northstars.my` | `v.sales@northstars.my` | `v.contact@northstars.my` |
+| Alyafie Group    | `group@alyafie.my`  | `group@alyafie.my`  | `contact@alyafie.my`  |
+| Alyafie Travel    | `info@alyafie.my` | `sales@alyafie.my` | `contact@alyafie.my` |
+| Al-Gharamah Medical Tourism | `info@alyafie.my` | `sales@alyafie.my` | `contact@alyafie.my` |
+| Alyafie eCommerce | `info@alyafie.my` | `sales@alyafie.my` | `contact@alyafie.my` |
+| Alyafie Ventures  | `info@alyafie.my` | `sales@alyafie.my` | `contact@alyafie.my` |
 
-The old generic groups (`info@`, `sales@`, `travel@`, `ecommerce@`, `venture@`)
-are retired. `group@` is the parent inbox and `contact@` is the Group contact
-alias; each business uses its prefixed addresses.
+The per-business prefixed boxes (`t.`, `m.`, `e.`, `v.` × `info`, `sales`,
+`contact`) are retired. All businesses share `info@`, `sales@` and `contact@`.
 
 ## Where it lives in the repo
 
 - **Website:** `packages/branding/src/index.ts` → `EMAILS`, `GROUP_EMAIL`,
   `emailFor()`. Every page imports from there; never hardcode an address.
-  The domain comes from `NEXT_PUBLIC_EMAIL_DOMAIN` (default `northstars.my`).
+  The domain comes from `NEXT_PUBLIC_EMAIL_DOMAIN` (default `alyafie.my`).
 - **Worker:** `workers/api/src/shared.mjs` → `BUSINESS_EMAILS`,
   `businessEmailFor()`, `senderFor()` (mirrors the branding matrix). The
   domain comes from `EMAIL_DOMAIN` (`workers/api/wrangler.toml` `[vars]`).
@@ -36,13 +35,13 @@ alias; each business uses its prefixed addresses.
 
 | Mail                               | Recipient                                     | Sender                |
 | ---------------------------------- | --------------------------------------------- | --------------------- |
-| Travel quote-form lead             | `t.sales@`                                    | `t.sales@`            |
-| eCommerce stock alert              | `e.sales@`                                    | `e.sales@`            |
-| Ventures / eCommerce inquiry reply | selected business (default Travel)            | `<business>.contact@` |
-| Booking receipt re-send            | customer                                      | `t.info@`             |
+| Travel quote-form lead             | `sales@`                                    | `sales@`            |
+| eCommerce stock alert              | `sales@`                                    | `sales@`            |
+| Ventures / eCommerce inquiry reply | selected business (default Travel)            | `contact@` |
+| Booking receipt re-send            | customer                                      | `info@`             |
 | Daily operations report            | `group@`                                      | `group@`              |
 | Analytics report – Alyafie Group   | `report_recipients` (group) · default `group@` | `Alyafie Group <group@>` |
-| Analytics report – business        | `report_recipients` (travel/ecommerce/ventures/medical) · default `<business>@` | `<business name> <t/m/e/v.info@>` |
+| Analytics report – business        | `report_recipients` (travel/ecommerce/ventures/medical) · default `<business>@` | `<business name> <info@>` |
 | Admin OTP                          | admin user                                    | `EMAIL_FROM`          |
 
 Report recipients are managed by super admins in **Admin → Analytics → Daily
@@ -101,13 +100,13 @@ controlled by Zoho group membership.
 
 Two different flows:
 
-- **Website inquiry** – `POST /api/lead` stores the lead, notifies `t.sales@`
+- **Website inquiry** – `POST /api/lead` stores the lead, notifies `sales@`
   and sends the customer a one-time bilingual acknowledgement through Resend
   (the Cloudflare binding only reaches verified destinations, not arbitrary
   customer addresses). It is deduplicated per address per day
   (`ack:<email>:<date>` in KV) and can be switched off with KV
-  `config:lead_ack_enabled = 0`. The message comes from `t.info@` with
-  `Reply-To: t.sales@`.
+  `config:lead_ack_enabled = 0`. The message comes from `info@` with
+  `Reply-To: sales@`.
 - **Inbound email** – mail arrives at Zoho (MX), so the Worker cannot read it.
   Configure auto-reply in Zoho per group/mailbox instead:
   - enable the vacation/auto-reply rule only on the group mailbox,
@@ -123,14 +122,14 @@ Two different flows:
   each business stays isolated.
 - Never host `t.`/`e.`/`v.` addresses as aliases on one shared mailbox: that
   would merge the businesses' mail.
-- `contact@northstars.my` is the Group contact alias (Alyafie Contact). It
+- `contact@alyafie.my` is the shared contact inbox (Alyafie Contact) for every business. It
   receives mail through Zoho and is registered as a Cloudflare destination
   address; the owner must click its verification email before automated
   Cloudflare sending can reach it. It is in the send allowlist.
 
 ## Rollout checklist
 
-- [ ] Zoho: prefixed mailboxes exist and are members of the right group; the old generic groups are removed.
+- [ ] Zoho: `info@`, `sales@`, `contact@` and `group@` exist and receive mail.
 - [ ] Cloudflare: destination addresses verified and Worker redeployed.
 - [ ] Website: deployed with the per-business addresses (this change).
 - [ ] Send one test message per business and confirm only that group receives it.

@@ -567,7 +567,7 @@ export function StoreOrderExperience({ locale }: { locale: Locale }) {
               <div className="mb-4 flex flex-wrap items-start justify-between gap-2 text-xs text-ocean-500">
                 <div>
                   <p className="font-display text-sm font-bold text-ocean-700">Alyafie eCommerce</p>
-                  <p dir="ltr">e.sales@northstars.my · alyafie.my</p>
+                  <p dir="ltr">sales@alyafie.my · alyafie.my</p>
                   <p className="mt-1">{t('البائع')}: Alyafie Group, Kuala Lumpur, Malaysia</p>
                 </div>
                 <div className="text-end">

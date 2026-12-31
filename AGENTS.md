@@ -9,5 +9,5 @@ This workspace contains the **Alyafie Group** project only.
 
 Rules:
 - **Never mix the two projects.** Do not copy Alyafie branding or code into `northstars.my`, and do not add `northstars.my`/`travel.northstars.my` records or routes back into Cloudflare.
-- Current Alyafie email addresses still use `@northstars.my` and Stripe still uses **NORTH STAR SERVICES** until the planned migration in `docs/alyafie-migration.md`.
+- Alyafie email addresses use `@alyafie.my` (shared `contact@alyafie.my` for every business). Stripe still uses **NORTH STAR SERVICES** until the planned migration in `docs/alyafie-migration.md`.
 - Full working rules: `agent.md`. Architecture: `architecture.md`. Pending tasks: `PENDING.md`.

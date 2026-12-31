@@ -94,14 +94,14 @@ describe('verifySiteAdmin', () => {
 
   it('verifies the cookie session and refreshes the cached user', async () => {
     localStorage.setItem('ns_admin_user', JSON.stringify({ id: 'u1', role: 'staff' }));
-    const user = { id: 'u1', email: 'boss@northstars.my', role: 'super_admin' };
+    const user = { id: 'u1', email: 'boss@alyafie.my', role: 'super_admin' };
     const fetchMock = vi.fn(
       async (_url: string, _init?: RequestInit) =>
         new Response(JSON.stringify({ user }), { status: 200 })
     );
     vi.stubGlobal('fetch', fetchMock);
     const verified = await verifySiteAdmin();
-    expect(verified?.email).toBe('boss@northstars.my');
+    expect(verified?.email).toBe('boss@alyafie.my');
     expect(JSON.parse(localStorage.getItem('ns_admin_user') || '{}').role).toBe('super_admin');
     // The cookie is sent explicitly (works for subdomain pages too).
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ credentials: 'include' });

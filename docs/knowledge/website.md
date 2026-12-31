@@ -11,14 +11,14 @@
 **AR**
 
 مجموعة اليافعي هي الشركة الأم لأربع شركات: Alyafie Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Alyafie Ventures. المقر: كوالالمبور، ماليزيا.
-المؤسس والرئيس التنفيذي (CEO): Yusof Nasir Al-Gharamah – البريد: yusof@northstars.my.
+المؤسس والرئيس التنفيذي (CEO): Yusof Nasir Al-Gharamah – البريد: yusof@alyafie.my.
 القادة الأعلى (Super Admins): Maryam Nasir و Yusof Nasir.
 الموقع الرسمي: https://alyafie.my
 
 **EN**
 
 Alyafie Group is the parent company of Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures, headquartered in Kuala Lumpur, Malaysia.
-Founder & CEO: Yusof Nasir Al-Gharamah – yusof@northstars.my.
+Founder & CEO: Yusof Nasir Al-Gharamah – yusof@alyafie.my.
 Supreme Leaders (super admins): Maryam Nasir and Yusof Nasir.
 Official website: https://alyafie.my
 
@@ -29,27 +29,27 @@ Official website: https://alyafie.my
 
 **AR**
 
-البريد العام للمجموعة: group@northstars.my
-بريد التواصل: contact@northstars.my
-بريد الرئيس التنفيذي: yusof@northstars.my
+البريد العام للمجموعة: group@alyafie.my
+بريد التواصل: contact@alyafie.my
+بريد الرئيس التنفيذي: yusof@alyafie.my
 واتساب: +60 11-5782 9925
 العنوان: الطابق 12، برج KLCC، جالان أمبانج، 50450 كوالالمبور، ماليزيا
-Travel: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my
-Medical Tourism: m.info@northstars.my · m.sales@northstars.my · m.contact@northstars.my
-eCommerce: e.info@northstars.my · e.sales@northstars.my · e.contact@northstars.my
-Ventures: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my
+Travel: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
+Medical Tourism: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
+eCommerce: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
+Ventures: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
 
 **EN**
 
-General group inbox: group@northstars.my
-Contact address: contact@northstars.my
-CEO email: yusof@northstars.my
+General group inbox: group@alyafie.my
+Contact address: contact@alyafie.my
+CEO email: yusof@alyafie.my
 WhatsApp: +60 11-5782 9925
 Address: 12th Floor, KLCC Tower, Jalan Ampang, 50450 Kuala Lumpur, Malaysia
-Travel: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my
-Medical Tourism: m.info@northstars.my · m.sales@northstars.my · m.contact@northstars.my
-eCommerce: e.info@northstars.my · e.sales@northstars.my · e.contact@northstars.my
-Ventures: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my
+Travel: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
+Medical Tourism: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
+eCommerce: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
+Ventures: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
 
 ## Alyafie Travel
 
@@ -58,11 +58,11 @@ Ventures: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.
 
 **AR**
 
-Alyafie Travel (اليافعي للسياحة والسفر) – وكالة سفر في كوالالمبور: باقات سياحية، جولات، حجوزات، استقبال مطار. البريد: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my. الصفحة: /
+Alyafie Travel (اليافعي للسياحة والسفر) – وكالة سفر في كوالالمبور: باقات سياحية، جولات، حجوزات، استقبال مطار. البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. الصفحة: /
 
 **EN**
 
-Alyafie Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings, airport transfer. Email: t.info@northstars.my · t.sales@northstars.my · t.contact@northstars.my. Page: /
+Alyafie Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings, airport transfer. Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. Page: /
 
 ## Al-Gharamah Medical Tourism
 
@@ -71,11 +71,11 @@ Alyafie Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings
 
 **AR**
 
-الغرامة للسياحة العلاجية (الغرامة للسياحة العلاجية) – تنسيق كامل للعلاج في ماليزيا: الفحوصات والباقات التخصصية، المستشفيات، التأشيرة، الاستقبال، الإقامة، المرافق الناطق بالعربية والمتابعة. المستشفيات: Prince Court Medical Centre، Gleneagles Hospital Kuala Lumpur، Sunway Medical Centre، Pantai Hospital Kuala Lumpur، Subang Jaya Medical Centre، Institut Jantung Negara (IJN). الباقات: فحص صحي أساسي (من 600 RM)، فحص صحي شامل (تنفيذي) (من 1500 RM)، تقييم القلب والقسطرة (من 9000 RM)، استبدال مفصل الركبة (من 28888 RM)، برنامج أطفال الأنابيب (IVF) (من 14000 RM)، جراحات السمنة والتمثيل الغذائي (من 25000 RM). البريد: m.info@northstars.my · m.sales@northstars.my · m.contact@northstars.my. الصفحة: /medical/
+الغرامة للسياحة العلاجية (الغرامة للسياحة العلاجية) – تنسيق كامل للعلاج في ماليزيا: الفحوصات والباقات التخصصية، المستشفيات، التأشيرة، الاستقبال، الإقامة، المرافق الناطق بالعربية والمتابعة. المستشفيات: Prince Court Medical Centre، Gleneagles Hospital Kuala Lumpur، Sunway Medical Centre، Pantai Hospital Kuala Lumpur، Subang Jaya Medical Centre، Institut Jantung Negara (IJN). الباقات: فحص صحي أساسي (من 600 RM)، فحص صحي شامل (تنفيذي) (من 1500 RM)، تقييم القلب والقسطرة (من 9000 RM)، استبدال مفصل الركبة (من 28888 RM)، برنامج أطفال الأنابيب (IVF) (من 14000 RM)، جراحات السمنة والتمثيل الغذائي (من 25000 RM). البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. الصفحة: /medical/
 
 **EN**
 
-Al-Gharamah Medical Tourism – full coordination of treatment in Malaysia: health screening and specialised packages, hospitals, visa, airport pickup, accommodation, an Arabic-speaking companion and follow-up. Hospitals: Prince Court Medical Centre, Gleneagles Hospital Kuala Lumpur, Sunway Medical Centre, Pantai Hospital Kuala Lumpur, Subang Jaya Medical Centre, Institut Jantung Negara (IJN). Packages: Essential health screening (from 600 RM), Comprehensive (executive) health screening (from 1500 RM), Cardiac assessment & angiography (from 9000 RM), Knee replacement (from 28888 RM), IVF programme (from 14000 RM), Bariatric & metabolic surgery (from 25000 RM). Email: m.info@northstars.my · m.sales@northstars.my · m.contact@northstars.my. Page: /medical/
+Al-Gharamah Medical Tourism – full coordination of treatment in Malaysia: health screening and specialised packages, hospitals, visa, airport pickup, accommodation, an Arabic-speaking companion and follow-up. Hospitals: Prince Court Medical Centre, Gleneagles Hospital Kuala Lumpur, Sunway Medical Centre, Pantai Hospital Kuala Lumpur, Subang Jaya Medical Centre, Institut Jantung Negara (IJN). Packages: Essential health screening (from 600 RM), Comprehensive (executive) health screening (from 1500 RM), Cardiac assessment & angiography (from 9000 RM), Knee replacement (from 28888 RM), IVF programme (from 14000 RM), Bariatric & metabolic surgery (from 25000 RM). Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. Page: /medical/
 
 ## Alyafie eCommerce
 
@@ -84,11 +84,11 @@ Al-Gharamah Medical Tourism – full coordination of treatment in Malaysia: heal
 
 **AR**
 
-Alyafie eCommerce (Yusof Product) – ثلاثة أنشطة تحت مظلته: متجر اليافعي الإلكتروني (حليب الصويا والمنتجات الحلال مع التوصيل والدفع عبر Stripe)، مطعم الغرامة العربي (/restaurant/)، وبقالة الغرامة العربية (Al-Gharamah Arab Food & Grocery) بمخزن فعلي في كوالالمبور. كلها في الصفحة /ecommerce/. البريد: e.info@northstars.my · e.sales@northstars.my · e.contact@northstars.my.
+Alyafie eCommerce (Yusof Product) – ثلاثة أنشطة تحت مظلته: متجر اليافعي الإلكتروني (حليب الصويا والمنتجات الحلال مع التوصيل والدفع عبر Stripe)، مطعم الغرامة العربي (/restaurant/)، وبقالة الغرامة العربية (Al-Gharamah Arab Food & Grocery) بمخزن فعلي في كوالالمبور. كلها في الصفحة /ecommerce/. البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my.
 
 **EN**
 
-Alyafie eCommerce (Yusof Product) – three businesses under one umbrella: Alyafie Online Store (halal products and soy milk, shipping across Malaysia, Stripe payments), Al-Gharamah Arab Restaurant (/restaurant/) and Al-Gharamah Arab Food & Grocery, a real storeroom in Kuala Lumpur. All on /ecommerce/. Email: e.info@northstars.my · e.sales@northstars.my · e.contact@northstars.my.
+Alyafie eCommerce (Yusof Product) – three businesses under one umbrella: Alyafie Online Store (halal products and soy milk, shipping across Malaysia, Stripe payments), Al-Gharamah Arab Restaurant (/restaurant/) and Al-Gharamah Arab Food & Grocery, a real storeroom in Kuala Lumpur. All on /ecommerce/. Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my.
 
 ## Alyafie Ventures & Second Home
 
@@ -97,11 +97,11 @@ Alyafie eCommerce (Yusof Product) – three businesses under one umbrella: Alyaf
 
 **AR**
 
-Alyafie Ventures & Second Home (Yusof Business Partnership) – شراكات أعمال، تأسيس شركات أجنبية في ماليزيا، ضمان محلي، استشارات وإدارة عمليات، وجولات استكشاف مخصصة للسكن الثاني قبل التعهد، مع "باقة استكشاف السكن الثاني" (3 باقات حصرية لمستكشفي السكن الثاني) في /ventures/#second-home-packages. البريد: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my. الصفحة: /ventures/
+Alyafie Ventures & Second Home (Yusof Business Partnership) – شراكات أعمال، تأسيس شركات أجنبية في ماليزيا، ضمان محلي، استشارات وإدارة عمليات، وجولات استكشاف مخصصة للسكن الثاني قبل التعهد، مع "باقة استكشاف السكن الثاني" (3 باقات حصرية لمستكشفي السكن الثاني) في /ventures/#second-home-packages. البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. الصفحة: /ventures/
 
 **EN**
 
-Alyafie Ventures & Second Home (Yusof Business Partnership) – business partnerships, foreign company setup in Malaysia, local guarantor, consulting and operations, plus tailored second-home scouting tours before you commit, with the "Get to Know Your Second Home First: Explorer Package" (3 exclusive second-home explorer packages) at /ventures/#second-home-packages. Email: v.info@northstars.my · v.sales@northstars.my · v.contact@northstars.my. Page: /ventures/
+Alyafie Ventures & Second Home (Yusof Business Partnership) – business partnerships, foreign company setup in Malaysia, local guarantor, consulting and operations, plus tailored second-home scouting tours before you commit, with the "Get to Know Your Second Home First: Explorer Package" (3 exclusive second-home explorer packages) at /ventures/#second-home-packages. Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. Page: /ventures/
 
 ## Business deals and partnerships
 
@@ -110,11 +110,11 @@ Alyafie Ventures & Second Home (Yusof Business Partnership) – business partner
 
 **AR**
 
-للتعاون التجاري والشراكات والاستثمار والتوريد: Alyafie Ventures – v.sales@northstars.my أو v.contact@northstars.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@northstars.my أو group@northstars.my. الصفحة: /ventures/
+للتعاون التجاري والشراكات والاستثمار والتوريد: Alyafie Ventures – sales@alyafie.my أو contact@alyafie.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@alyafie.my أو group@alyafie.my. الصفحة: /ventures/
 
 **EN**
 
-For business deals, partnerships, investment or wholesale: Alyafie Ventures – v.sales@northstars.my or v.contact@northstars.my. You can also reach the CEO: yusof@northstars.my or group@northstars.my. Page: /ventures/
+For business deals, partnerships, investment or wholesale: Alyafie Ventures – sales@alyafie.my or contact@alyafie.my. You can also reach the CEO: yusof@alyafie.my or group@alyafie.my. Page: /ventures/
 
 ## Help and conversation
 
@@ -124,13 +124,13 @@ For business deals, partnerships, investment or wholesale: Alyafie Ventures – 
 **AR**
 
 أنا خادم زربيان، مساعدك المخصص. أساعدك في المنتجات والخدمات والباقات والسفر والحجوزات والمتجر، وأجيب عن أسئلة الشركة والفريق والتواصل.
-للتحدث مع إنسان: group@northstars.my أو واتساب +60 11-5782 9925.
+للتحدث مع إنسان: group@alyafie.my أو واتساب +60 11-5782 9925.
 اللغات: العربية والإنجليزية. المقر: كوالالمبور، ماليزيا.
 
 **EN**
 
 I am Khadem Zurbian, your dedicated assistant. I help with products, services, packages, travel, bookings and the store, and I answer questions about the company, team and contact.
-To talk to a human: group@northstars.my or WhatsApp +60 11-5782 9925.
+To talk to a human: group@alyafie.my or WhatsApp +60 11-5782 9925.
 Languages: Arabic and English. Office: Kuala Lumpur, Malaysia.
 
 ## Online store
@@ -153,11 +153,11 @@ Online store: /ecommerce/ (Alyafie Online Store) — soy milk in three sizes (So
 
 **AR**
 
-الدفع الإلكتروني عبر Stripe (بطاقات، FPX، Apple Pay). للباقات: دفع كامل أو 20% دفعة حجز والباقي لاحقًا. يمكن أيضًا إتمام الحجز عبر واتساب. للاستفسار: group@northstars.my.
+الدفع الإلكتروني عبر Stripe (بطاقات، FPX، Apple Pay). للباقات: دفع كامل أو 20% دفعة حجز والباقي لاحقًا. يمكن أيضًا إتمام الحجز عبر واتساب. للاستفسار: group@alyafie.my.
 
 **EN**
 
-Online payment via Stripe (cards, FPX, Apple Pay). Packages can be paid in full or with a 20% deposit, the rest later. Booking via WhatsApp is also available. Inquiries: group@northstars.my.
+Online payment via Stripe (cards, FPX, Apple Pay). Packages can be paid in full or with a 20% deposit, the rest later. Booking via WhatsApp is also available. Inquiries: group@alyafie.my.
 
 ## Privacy and terms
 
@@ -1732,13 +1732,13 @@ I can help you choose products, services or travel packages, share prices and bo
 
 أتمنى لك الشفاء العاجل! نوفّر السياحة العلاجية في ماليزيا (الغرامة للسياحة العلاجية) — تنسيق كامل من التأشيرة والاستقبال إلى المستشفى والإقامة والمتابعة مع مرافق ناطق بالعربية.
 البرامج المتاحة: فحص صحي أساسي — من 600 RM، فحص صحي شامل (تنفيذي) — من 1500 RM، تقييم القلب والقسطرة — من 9000 RM، استبدال مفصل الركبة — من 28888 RM، برنامج أطفال الأنابيب (IVF) — من 14000 RM، جراحات السمنة والتمثيل الغذائي — من 25000 RM.
-أخبرني بحالتك أو العلاج الذي تحتاجه وسأقترح البرنامج المناسب، أو تواصل معنا: m.info@northstars.my — الصفحة /medical/.
+أخبرني بحالتك أو العلاج الذي تحتاجه وسأقترح البرنامج المناسب، أو تواصل معنا: info@alyafie.my — الصفحة /medical/.
 
 **EN**
 
 Sorry to hear you're unwell! We offer medical tourism in Malaysia (Al-Gharamah Medical Tourism) — full coordination from visa and airport pickup to the hospital, accommodation and follow-up with an Arabic-speaking companion.
 Available programmes: Essential health screening — from 600 RM; Comprehensive (executive) health screening — from 1500 RM; Cardiac assessment & angiography — from 9000 RM; Knee replacement — from 28888 RM; IVF programme — from 14000 RM; Bariatric & metabolic surgery — from 25000 RM.
-Tell me your condition or treatment and I'll suggest the right programme, or contact m.info@northstars.my — see /medical/.
+Tell me your condition or treatment and I'll suggest the right programme, or contact info@alyafie.my — see /medical/.
 
 ## FAQ · How to get married
 
@@ -1851,11 +1851,11 @@ Travel packages start from 150 RM (Airport pickup & drop-off), soy milk from 3 R
 
 **AR**
 
-للاسترداد أو التعديل أو الإلغاء، تواصل مع فريقنا على group@northstars.my أو واتساب +60 11-5782 9925 وسنساعدك.
+للاسترداد أو التعديل أو الإلغاء، تواصل مع فريقنا على group@alyafie.my أو واتساب +60 11-5782 9925 وسنساعدك.
 
 **EN**
 
-For a refund, change or cancellation, contact our team at group@northstars.my or WhatsApp +60 11-5782 9925 and we will help you.
+For a refund, change or cancellation, contact our team at group@alyafie.my or WhatsApp +60 11-5782 9925 and we will help you.
 
 ## FAQ · Privacy policy and terms
 
@@ -1877,11 +1877,11 @@ Privacy policy: /privacy/ — Terms & conditions: /terms/. The site sets no firs
 
 **AR**
 
-تواصل معنا عبر واتساب +60 11-5782 9925 أو البريد group@northstars.my — للسياحة: t.info@northstars.my، للسياحة العلاجية: m.info@northstars.my، للمتجر: e.info@northstars.my، ولاليافعي فينتشرز: v.info@northstars.my.
+تواصل معنا عبر واتساب +60 11-5782 9925 أو البريد group@alyafie.my — للسياحة: info@alyafie.my، للسياحة العلاجية: info@alyafie.my، للمتجر: info@alyafie.my، ولاليافعي فينتشرز: info@alyafie.my.
 
 **EN**
 
-Reach us on WhatsApp +60 11-5782 9925 or email group@northstars.my — travel: t.info@northstars.my, medical tourism: m.info@northstars.my, store: e.info@northstars.my, Alyafie Ventures: v.info@northstars.my.
+Reach us on WhatsApp +60 11-5782 9925 or email group@alyafie.my — travel: info@alyafie.my, medical tourism: info@alyafie.my, store: info@alyafie.my, Alyafie Ventures: info@alyafie.my.
 
 ## FAQ · Office location
 
@@ -1929,11 +1929,11 @@ Same-city motorbike delivery in Kuala Lumpur for eligible orders, and nationwide
 
 **AR**
 
-نرتب التأشيرة ضمن خدمات السياحة العلاجية، ونساعدك في إجراءات السفر للباقات. تواصل معنا على group@northstars.my أو واتساب +60 11-5782 9925.
+نرتب التأشيرة ضمن خدمات السياحة العلاجية، ونساعدك في إجراءات السفر للباقات. تواصل معنا على group@alyafie.my أو واتساب +60 11-5782 9925.
 
 **EN**
 
-We arrange visas as part of medical tourism and help with travel procedures for packages. Contact us at group@northstars.my or WhatsApp +60 11-5782 9925.
+We arrange visas as part of medical tourism and help with travel procedures for packages. Contact us at group@alyafie.my or WhatsApp +60 11-5782 9925.
 
 ## FAQ · Halal food
 
@@ -2046,11 +2046,11 @@ Al-Gharamah Arab Food & Grocery in Kuala Lumpur: imported Arab products and inst
 
 **AR**
 
-اليافعي فينتشرز (Alyafie Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: v.sales@northstars.my — الصفحة /ventures/.
+اليافعي فينتشرز (Alyafie Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: sales@alyafie.my — الصفحة /ventures/.
 
 **EN**
 
-Alyafie Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: v.sales@northstars.my — see /ventures/.
+Alyafie Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: sales@alyafie.my — see /ventures/.
 
 ## FAQ · Second home and MM2H
 
@@ -2059,11 +2059,11 @@ Alyafie Ventures helps with foreign company setup in Malaysia, partnerships and 
 
 **AR**
 
-اليافعي فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: v.info@northstars.my.
+اليافعي فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: info@alyafie.my.
 
 **EN**
 
-Alyafie Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: v.info@northstars.my.
+Alyafie Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: info@alyafie.my.
 
 ## FAQ · About the company
 

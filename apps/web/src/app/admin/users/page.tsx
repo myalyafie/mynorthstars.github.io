@@ -615,7 +615,7 @@ export default function AdminUsers() {
                     required
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder="admin@northstars.my"
+                    placeholder="admin@alyafie.my"
                     dir="ltr"
                     className="w-full rounded-xl border border-line px-4 py-3 text-sm focus:border-emerald-600 focus:outline-none"
                   />

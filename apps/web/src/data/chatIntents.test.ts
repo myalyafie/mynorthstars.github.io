@@ -38,9 +38,9 @@ describe('isGreeting', () => {
 
 describe('splitEmails', () => {
   it('separates email addresses from the surrounding text', () => {
-    expect(splitEmails('Contact e.sales@northstars.my to suggest it.')).toEqual([
+    expect(splitEmails('Contact sales@alyafie.my to suggest it.')).toEqual([
       { kind: 'text', value: 'Contact ' },
-      { kind: 'email', value: 'e.sales@northstars.my' },
+      { kind: 'email', value: 'sales@alyafie.my' },
       { kind: 'text', value: ' to suggest it.' }
     ]);
     expect(splitEmails('no address here')).toEqual([{ kind: 'text', value: 'no address here' }]);

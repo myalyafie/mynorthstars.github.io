@@ -210,8 +210,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'سمنة'
     ],
     answer: {
-      ar: `أتمنى لك الشفاء العاجل! نوفّر السياحة العلاجية في ماليزيا (الغرامة للسياحة العلاجية) — تنسيق كامل من التأشيرة والاستقبال إلى المستشفى والإقامة والمتابعة مع مرافق ناطق بالعربية.\nالبرامج المتاحة: ${MEDICAL_AR}.\nأخبرني بحالتك أو العلاج الذي تحتاجه وسأقترح البرنامج المناسب، أو تواصل معنا: m.info@northstars.my — الصفحة /medical/.`,
-      en: `Sorry to hear you're unwell! We offer medical tourism in Malaysia (Al-Gharamah Medical Tourism) — full coordination from visa and airport pickup to the hospital, accommodation and follow-up with an Arabic-speaking companion.\nAvailable programmes: ${MEDICAL_EN}.\nTell me your condition or treatment and I'll suggest the right programme, or contact m.info@northstars.my — see /medical/.`
+      ar: `أتمنى لك الشفاء العاجل! نوفّر السياحة العلاجية في ماليزيا (الغرامة للسياحة العلاجية) — تنسيق كامل من التأشيرة والاستقبال إلى المستشفى والإقامة والمتابعة مع مرافق ناطق بالعربية.\nالبرامج المتاحة: ${MEDICAL_AR}.\nأخبرني بحالتك أو العلاج الذي تحتاجه وسأقترح البرنامج المناسب، أو تواصل معنا: info@alyafie.my — الصفحة /medical/.`,
+      en: `Sorry to hear you're unwell! We offer medical tourism in Malaysia (Al-Gharamah Medical Tourism) — full coordination from visa and airport pickup to the hospital, accommodation and follow-up with an Arabic-speaking companion.\nAvailable programmes: ${MEDICAL_EN}.\nTell me your condition or treatment and I'll suggest the right programme, or contact info@alyafie.my — see /medical/.`
     }
   },
   {
@@ -469,8 +469,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'تعديل الحجز'
     ],
     answer: {
-      ar: 'للاسترداد أو التعديل أو الإلغاء، تواصل مع فريقنا على group@northstars.my أو واتساب +60 11-5782 9925 وسنساعدك.',
-      en: 'For a refund, change or cancellation, contact our team at group@northstars.my or WhatsApp +60 11-5782 9925 and we will help you.'
+      ar: 'للاسترداد أو التعديل أو الإلغاء، تواصل مع فريقنا على group@alyafie.my أو واتساب +60 11-5782 9925 وسنساعدك.',
+      en: 'For a refund, change or cancellation, contact our team at group@alyafie.my or WhatsApp +60 11-5782 9925 and we will help you.'
     }
   },
   {
@@ -528,8 +528,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'بريدكم'
     ],
     answer: {
-      ar: `تواصل معنا عبر واتساب ${COMPANY.whatsapp} أو البريد group@northstars.my — للسياحة: t.info@northstars.my، للسياحة العلاجية: m.info@northstars.my، للمتجر: e.info@northstars.my، ولاليافعي فينتشرز: v.info@northstars.my.`,
-      en: `Reach us on WhatsApp ${COMPANY.whatsapp} or email group@northstars.my — travel: t.info@northstars.my, medical tourism: m.info@northstars.my, store: e.info@northstars.my, Alyafie Ventures: v.info@northstars.my.`
+      ar: `تواصل معنا عبر واتساب ${COMPANY.whatsapp} أو البريد group@alyafie.my — للسياحة: info@alyafie.my، للسياحة العلاجية: info@alyafie.my، للمتجر: info@alyafie.my، ولاليافعي فينتشرز: info@alyafie.my.`,
+      en: `Reach us on WhatsApp ${COMPANY.whatsapp} or email group@alyafie.my — travel: info@alyafie.my, medical tourism: info@alyafie.my, store: info@alyafie.my, Alyafie Ventures: info@alyafie.my.`
     }
   },
   {
@@ -613,8 +613,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
     topic: 'travel',
     keywords: ['visa', 'passport', 'entry', 'تأشيرة', 'فيزا', 'جواز السفر', 'دخول ماليزيا'],
     answer: {
-      ar: 'نرتب التأشيرة ضمن خدمات السياحة العلاجية، ونساعدك في إجراءات السفر للباقات. تواصل معنا على group@northstars.my أو واتساب +60 11-5782 9925.',
-      en: 'We arrange visas as part of medical tourism and help with travel procedures for packages. Contact us at group@northstars.my or WhatsApp +60 11-5782 9925.'
+      ar: 'نرتب التأشيرة ضمن خدمات السياحة العلاجية، ونساعدك في إجراءات السفر للباقات. تواصل معنا على group@alyafie.my أو واتساب +60 11-5782 9925.',
+      en: 'We arrange visas as part of medical tourism and help with travel procedures for packages. Contact us at group@alyafie.my or WhatsApp +60 11-5782 9925.'
     }
   },
   {
@@ -792,8 +792,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'جملة'
     ],
     answer: {
-      ar: 'اليافعي فينتشرز (Alyafie Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: v.sales@northstars.my — الصفحة /ventures/.',
-      en: 'Alyafie Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: v.sales@northstars.my — see /ventures/.'
+      ar: 'اليافعي فينتشرز (Alyafie Ventures) يساعدكم في تأسيس الشركات الأجنبية في ماليزيا، والشراكات والضمان المحلي، والاستشارات وإدارة العمليات. تواصلوا معنا: sales@alyafie.my — الصفحة /ventures/.',
+      en: 'Alyafie Ventures helps with foreign company setup in Malaysia, partnerships and a local guarantor, consulting and operations. Contact us: sales@alyafie.my — see /ventures/.'
     }
   },
   {
@@ -813,8 +813,8 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'الإقامة في ماليزيا'
     ],
     answer: {
-      ar: 'اليافعي فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: v.info@northstars.my.',
-      en: 'Alyafie Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: v.info@northstars.my.'
+      ar: 'اليافعي فينتشرز يقدم استشارات السكن الثاني وبرنامج MM2H وباقات استكشاف السكن الثاني — الصفحة /ventures/#second-home-packages. للتواصل: info@alyafie.my.',
+      en: 'Alyafie Ventures offers second-home consulting, the MM2H programme and second-home explorer packages — see /ventures/#second-home-packages. Contact: info@alyafie.my.'
     }
   },
   {

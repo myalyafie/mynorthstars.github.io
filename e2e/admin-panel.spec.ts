@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 
 const SUPER_ADMIN = {
   id: 'u1',
-  email: 'boss@northstars.my',
+  email: 'boss@alyafie.my',
   role: 'super_admin',
   business: 'group',
   permissions: []
@@ -42,7 +42,7 @@ test('a signed-in admin sees the users page (cookie session path)', async ({ pag
         users: [
           {
             id: 'u1',
-            email: 'boss@northstars.my',
+            email: 'boss@alyafie.my',
             name: 'Boss',
             role: 'super_admin',
             business: 'group',
@@ -64,5 +64,5 @@ test('a signed-in admin sees the users page (cookie session path)', async ({ pag
     route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
   );
   await page.goto('/admin/users/');
-  await expect(page.getByText('boss@northstars.my')).toBeVisible();
+  await expect(page.getByText('boss@alyafie.my')).toBeVisible();
 });

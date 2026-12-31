@@ -99,8 +99,8 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
         'دعم'
       ],
       ar: [
-        `البريد العام للمجموعة: group@northstars.my`,
-        `بريد التواصل: contact@northstars.my`,
+        `البريد العام للمجموعة: group@alyafie.my`,
+        `بريد التواصل: contact@alyafie.my`,
         `بريد الرئيس التنفيذي: ${COMPANY.ceo.email}`,
         `واتساب: ${COMPANY.whatsapp}`,
         `العنوان: ${COMPANY.addressAr}`,
@@ -110,8 +110,8 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
         `Ventures: ${businessEmails('ventures')}`
       ].join('\n'),
       en: [
-        'General group inbox: group@northstars.my',
-        'Contact address: contact@northstars.my',
+        'General group inbox: group@alyafie.my',
+        'Contact address: contact@alyafie.my',
         `CEO email: ${COMPANY.ceo.email}`,
         `WhatsApp: ${COMPANY.whatsapp}`,
         `Address: ${COMPANY.address}`,
@@ -251,8 +251,8 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
         'مورد',
         'جملة'
       ],
-      ar: 'للتعاون التجاري والشراكات والاستثمار والتوريد: Alyafie Ventures – v.sales@northstars.my أو v.contact@northstars.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@northstars.my أو group@northstars.my. الصفحة: /ventures/',
-      en: 'For business deals, partnerships, investment or wholesale: Alyafie Ventures – v.sales@northstars.my or v.contact@northstars.my. You can also reach the CEO: yusof@northstars.my or group@northstars.my. Page: /ventures/'
+      ar: 'للتعاون التجاري والشراكات والاستثمار والتوريد: Alyafie Ventures – sales@alyafie.my أو contact@alyafie.my. يمكن أيضًا التواصل مع الرئيس التنفيذي: yusof@alyafie.my أو group@alyafie.my. الصفحة: /ventures/',
+      en: 'For business deals, partnerships, investment or wholesale: Alyafie Ventures – sales@alyafie.my or contact@alyafie.my. You can also reach the CEO: yusof@alyafie.my or group@alyafie.my. Page: /ventures/'
     },
     {
       id: 'conversation',
@@ -274,12 +274,12 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
       ],
       ar: [
         'أنا خادم زربيان، مساعدك المخصص. أساعدك في المنتجات والخدمات والباقات والسفر والحجوزات والمتجر، وأجيب عن أسئلة الشركة والفريق والتواصل.',
-        'للتحدث مع إنسان: group@northstars.my أو واتساب +60 11-5782 9925.',
+        'للتحدث مع إنسان: group@alyafie.my أو واتساب +60 11-5782 9925.',
         'اللغات: العربية والإنجليزية. المقر: كوالالمبور، ماليزيا.'
       ].join('\n'),
       en: [
         'I am Khadem Zurbian, your dedicated assistant. I help with products, services, packages, travel, bookings and the store, and I answer questions about the company, team and contact.',
-        'To talk to a human: group@northstars.my or WhatsApp +60 11-5782 9925.',
+        'To talk to a human: group@alyafie.my or WhatsApp +60 11-5782 9925.',
         'Languages: Arabic and English. Office: Kuala Lumpur, Malaysia.'
       ].join('\n')
     },
@@ -338,8 +338,8 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
         'بطاقة',
         'تقسيط'
       ],
-      ar: 'الدفع الإلكتروني عبر Stripe (بطاقات، FPX، Apple Pay). للباقات: دفع كامل أو 20% دفعة حجز والباقي لاحقًا. يمكن أيضًا إتمام الحجز عبر واتساب. للاستفسار: group@northstars.my.',
-      en: 'Online payment via Stripe (cards, FPX, Apple Pay). Packages can be paid in full or with a 20% deposit, the rest later. Booking via WhatsApp is also available. Inquiries: group@northstars.my.'
+      ar: 'الدفع الإلكتروني عبر Stripe (بطاقات، FPX، Apple Pay). للباقات: دفع كامل أو 20% دفعة حجز والباقي لاحقًا. يمكن أيضًا إتمام الحجز عبر واتساب. للاستفسار: group@alyafie.my.',
+      en: 'Online payment via Stripe (cards, FPX, Apple Pay). Packages can be paid in full or with a 20% deposit, the rest later. Booking via WhatsApp is also available. Inquiries: group@alyafie.my.'
     },
     {
       id: 'legal',

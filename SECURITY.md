@@ -7,7 +7,7 @@ Alyafie Group runs the website and API behind `https://alyafie.my` and its
 
 Please **do not** open a public GitHub issue for security problems.
 
-- Email **group@northstars.my** with a description of the issue, the affected
+- Email **group@alyafie.my** with a description of the issue, the affected
   URL or endpoint, and steps to reproduce.
 - Do not include real customer data, payment details or access tokens.
 - We aim to acknowledge reports within 2 business days and to provide a fix

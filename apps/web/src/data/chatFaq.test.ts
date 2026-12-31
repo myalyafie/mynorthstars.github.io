@@ -82,7 +82,7 @@ describe('matchFaq', () => {
     expect(matchFaq('أريد علاج في مستشفى')?.id).toBe('medical');
     const answer = matchFaq('i am sick')!.answer.en;
     expect(answer).toContain('medical tourism');
-    expect(answer).toContain('m.info@northstars.my');
+    expect(answer).toContain('info@alyafie.my');
   });
 
   it('covers ecommerce and ventures intents', () => {

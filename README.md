@@ -6,7 +6,7 @@ Website for **Alyafie Group** (Alyafie Travel, Al-Gharamah Medical Tourism, Alya
 > - **Alyafie Group (this repo):** local path `C:\Users\fucha\Desktop\Maryam\Alyafie_Web_App` → GitHub `myalyafie/nextjs-web-app.github.io` → **Cloudflare** → `alyafie.my`. Use this repo when the user says **`alyafie.my`**.
 > - **NorthStar Travel:** separate local path `C:\Users\fucha\Desktop\Maryam\NorthStars_Website` → GitHub `northstar20251/travel` → **GitHub Pages + Namecheap DNS** → `northstars.my`. Never in Cloudflare and never Alyafie-branded.
 >
-> Email stays `@northstars.my` and Stripe stays on NORTH STAR SERVICES until the planned migration in `docs/alyafie-migration.md`. See also root `AGENTS.md` and `agent.md`.
+> Email uses `@alyafie.my` (shared `contact@alyafie.my` for every business); Stripe stays on NORTH STAR SERVICES until the planned migration in `docs/alyafie-migration.md`. See also root `AGENTS.md` and `agent.md`.
 
 **Live site:** https://alyafie.my
 **Admin panel:** https://alyafie.my/admin/ (OTP-protected, RBAC: super_admin / admin / staff)
@@ -224,7 +224,7 @@ To add a new shared package, create it under `packages/` with a `package.json`, 
 - **Partner static site (`northstars.my`):** separate NorthStar-branded static site in its own repository: `https://github.com/northstar20251/travel`, served via GitHub Pages + Namecheap DNS. It is **not** an Alyafie property, carries no Alyafie branding, and is no longer hosted or routed through Cloudflare.
 - **API:** Worker `northstar-api` on the `/api/*` routes for `alyafie.my` and the `*.alyafie.my` aliases (`workers/api/wrangler.toml`).
 - **SEO canonical:** `https://alyafie.my` (canonical/OG/JSON-LD, sitemap, robots).
-- **Email (inbound):** Zoho Mail — MX, SPF, DKIM and DMARC records in Cloudflare DNS; mailboxes remain `@northstars.my`. Per-business mailboxes are documented in `docs/email-architecture.md`. The domain is centralized (`NEXT_PUBLIC_EMAIL_DOMAIN` on the site, `EMAIL_DOMAIN` on the Worker) for the future `@alyafie.my` migration.
+- **Email (inbound):** Zoho Mail — MX, SPF, DKIM and DMARC records in Cloudflare DNS; mailboxes use `@alyafie.my`. Per-business mailboxes are documented in `docs/email-architecture.md`. All businesses share `contact@alyafie.my`; the domain is centralized (`NEXT_PUBLIC_EMAIL_DOMAIN` on the site, `EMAIL_DOMAIN` on the Worker).
 - **Stripe:** webhook endpoint `https://alyafie.my/api/stripe-webhook`; checkout return URLs are on `https://alyafie.my` (each business will get its own Stripe account later). The dedicated Alyafie Group account can be introduced with `config:stripe_key_group` — see `docs/alyafie-migration.md`.
 - **SSL/TLS:** Full (strict), Always Use HTTPS, HSTS.
 - **Security headers:** Cloudflare Transform Rule, kept in sync with `apps/web/public/_headers`, plus the Pages nonce-CSP middleware (`functions/_middleware.js`).

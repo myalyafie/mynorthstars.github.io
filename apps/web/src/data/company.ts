@@ -8,7 +8,7 @@ export const COMPANY = {
     name: 'Yusof Nasir Al-Gharamah',
     title: 'Founder & CEO',
     titleAr: 'المؤسس والرئيس التنفيذي',
-    email: 'yusof@northstars.my'
+    email: 'yusof@alyafie.my'
   },
   supremeLeaders: ['Maryam Nasir', 'Yusof Nasir'],
   whatsapp: '+60 11-5782 9925',

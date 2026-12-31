@@ -65,37 +65,40 @@ describe('brands', () => {
 describe('email architecture', () => {
   it('gives every business its own info, sales and contact mailbox', () => {
     expect(EMAILS.travel).toEqual({
-      info: 't.info@northstars.my',
-      sales: 't.sales@northstars.my',
-      contact: 't.contact@northstars.my'
+      info: 'info@alyafie.my',
+      sales: 'sales@alyafie.my',
+      contact: 'contact@alyafie.my'
     });
     expect(EMAILS.ecommerce).toEqual({
-      info: 'e.info@northstars.my',
-      sales: 'e.sales@northstars.my',
-      contact: 'e.contact@northstars.my'
+      info: 'info@alyafie.my',
+      sales: 'sales@alyafie.my',
+      contact: 'contact@alyafie.my'
     });
     expect(EMAILS.ventures).toEqual({
-      info: 'v.info@northstars.my',
-      sales: 'v.sales@northstars.my',
-      contact: 'v.contact@northstars.my'
+      info: 'info@alyafie.my',
+      sales: 'sales@alyafie.my',
+      contact: 'contact@alyafie.my'
     });
     expect(EMAILS.medical).toEqual({
-      info: 'm.info@northstars.my',
-      sales: 'm.sales@northstars.my',
-      contact: 'm.contact@northstars.my'
+      info: 'info@alyafie.my',
+      sales: 'sales@alyafie.my',
+      contact: 'contact@alyafie.my'
     });
   });
 
   it('keeps group@ as the parent inbox', () => {
-    expect(GROUP_EMAIL).toBe('group@northstars.my');
+    expect(GROUP_EMAIL).toBe('group@alyafie.my');
     expect(EMAILS.group.info).toBe(GROUP_EMAIL);
     expect(EMAILS.group.sales).toBe(GROUP_EMAIL);
-    expect(EMAILS.group.contact).toBe('contact@northstars.my');
+    expect(EMAILS.group.contact).toBe('contact@alyafie.my');
     expect(emailFor('group', 'info')).toBe(GROUP_EMAIL);
   });
 
-  it('does not share a mailbox between businesses', () => {
-    const businessEmails = BUSINESS_ORDER.flatMap((key) => Object.values(EMAILS[key]));
-    expect(new Set(businessEmails).size).toBe(businessEmails.length);
+  it('shares the general info, sales and contact inboxes across all businesses', () => {
+    BUSINESS_ORDER.forEach((key) => {
+      expect(EMAILS[key].info).toBe('info@alyafie.my');
+      expect(EMAILS[key].sales).toBe('sales@alyafie.my');
+      expect(EMAILS[key].contact).toBe('contact@alyafie.my');
+    });
   });
 });

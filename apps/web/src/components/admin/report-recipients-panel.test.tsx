@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReportRecipientsPanel } from './report-recipients-panel';
 
 const GROUPS = [
-  { key: 'group', name: 'Alyafie Group', recipients: ['group@northstars.my'] },
-  { key: 'travel', name: 'Alyafie Travel', recipients: ['travel@northstars.my'] },
-  { key: 'ecommerce', name: 'Alyafie eCommerce', recipients: ['ecommerce@northstars.my'] },
-  { key: 'ventures', name: 'Alyafie Ventures', recipients: ['ventures@northstars.my'] },
-  { key: 'medical', name: 'Al-Gharamah Medical Tourism', recipients: ['medical@northstars.my'] }
+  { key: 'group', name: 'Alyafie Group', recipients: ['group@alyafie.my'] },
+  { key: 'travel', name: 'Alyafie Travel', recipients: ['travel@alyafie.my'] },
+  { key: 'ecommerce', name: 'Alyafie eCommerce', recipients: ['ecommerce@alyafie.my'] },
+  { key: 'ventures', name: 'Alyafie Ventures', recipients: ['ventures@alyafie.my'] },
+  { key: 'medical', name: 'Al-Gharamah Medical Tourism', recipients: ['medical@alyafie.my'] }
 ];
 
 let putBody: { business: string; recipients: string[] } | null = null;
@@ -42,7 +42,7 @@ describe('ReportRecipientsPanel', () => {
   it('lists each group and adds/removes recipients', async () => {
     render(<ReportRecipientsPanel lang="en" />);
     expect(await screen.findByText('Alyafie Group')).toBeInTheDocument();
-    expect(screen.getByText('group@northstars.my')).toBeInTheDocument();
+    expect(screen.getByText('group@alyafie.my')).toBeInTheDocument();
 
     const input = screen.getByLabelText('Alyafie Travel — New email address');
     fireEvent.change(input, { target: { value: 'rahman@alyafie.my' } });
@@ -54,14 +54,14 @@ describe('ReportRecipientsPanel', () => {
     await waitFor(() =>
       expect(putBody).toEqual({
         business: 'travel',
-        recipients: ['travel@northstars.my', 'rahman@alyafie.my']
+        recipients: ['travel@alyafie.my', 'rahman@alyafie.my']
       })
     );
     expect(await screen.findByText('rahman@alyafie.my')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove rahman@alyafie.my' }));
     await waitFor(() =>
-      expect(putBody).toEqual({ business: 'travel', recipients: ['travel@northstars.my'] })
+      expect(putBody).toEqual({ business: 'travel', recipients: ['travel@alyafie.my'] })
     );
   });
 

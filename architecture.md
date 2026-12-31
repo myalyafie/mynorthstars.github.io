@@ -282,9 +282,10 @@ Cloudflare edge rules (zone `alyafie.my`) decide the entry view:
   Group account) → `config:stripe_key`/`STRIPE_KEY`. The planned Alyafie Group
   account is a KV change only (`config:stripe_key_group` +
   `config:stripe_webhook_secret_group`) — see `docs/alyafie-migration.md`.
-- **Email**: mailboxes stay `@northstars.my` (Zoho inbound). The domain is
-  centralized: `NEXT_PUBLIC_EMAIL_DOMAIN` for the site build and `EMAIL_DOMAIN`
-  (`wrangler.toml` `[vars]`) for the Worker; both default to `northstars.my`.
+- **Email**: mailboxes use `@alyafie.my` (Zoho inbound); `contact@alyafie.my` is
+  the shared contact inbox for every business. The domain is centralized:
+  `NEXT_PUBLIC_EMAIL_DOMAIN` for the site build and `EMAIL_DOMAIN`
+  (`wrangler.toml` `[vars]`) for the Worker; both default to `alyafie.my`.
 
 ## 10. Testing & verification
 

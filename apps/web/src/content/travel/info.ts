@@ -412,9 +412,9 @@ export const BOOKING_TERMS: readonly TermsSection[] = [
       L('واتساب: +60 11-5782 9925', 'WhatsApp: +60 11-5782 9925', 'WhatsApp: +60 11-5782 9925'),
       L('الهاتف: +60 18-251 8164', 'Phone: +60 18-251 8164', 'Telefon: +60 18-251 8164'),
       L(
-        'بريد المبيعات: t.sales@northstars.my',
-        'Sales email: t.sales@northstars.my',
-        'E-mel jualan: t.sales@northstars.my'
+        'بريد المبيعات: sales@alyafie.my',
+        'Sales email: sales@alyafie.my',
+        'E-mel jualan: sales@alyafie.my'
       )
     ]
   },

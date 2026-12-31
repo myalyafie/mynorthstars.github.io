@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const ADMIN = {
   id: 'u1',
-  email: 'boss@northstars.my',
+  email: 'boss@alyafie.my',
   role: 'super_admin',
   permissions: []
 };

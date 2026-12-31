@@ -88,7 +88,7 @@
 //   RESEND_KEY             Resend email API key (for OTP delivery)
 //   EMAIL_FROM             default verified sender for group/system mail
 //   EMAIL_FROM_TRAVEL      optional per-business sender overrides
-//   EMAIL_FROM_ECOMMERCE   (fallback: <business name> <{t,e,v}.info@northstars.my>)
+//   EMAIL_FROM_ECOMMERCE   (fallback: <business name> <{t,e,v}.info@alyafie.my>)
 //   EMAIL_FROM_VENTURES
 //   ADMIN_SEED_EMAIL       email of the first super_admin (auto-created on init)
 //   WHATSAPP_TOKEN, PHONE_NUMBER_ID, ADMIN_PHONE, WHATSAPP_TEMPLATE

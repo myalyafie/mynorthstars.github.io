@@ -46,7 +46,7 @@ function superAdminD1(extra = () => undefined) {
         id: 'sess_test',
         user_id: 'admin_test',
         u_id: 'admin_test',
-        email: 'boss@northstars.my',
+        email: 'boss@alyafie.my',
         role: 'super_admin',
         business: 'group',
         is_active: 1,
@@ -69,7 +69,7 @@ function sessionD1({ role = 'super_admin', business = 'group' } = {}, extra = ()
         id: 'sess_test',
         user_id: 'admin_test',
         u_id: 'admin_test',
-        email: 'admin_test@northstars.my',
+        email: 'admin_test@alyafie.my',
         role,
         business,
         is_active: 1,
@@ -200,8 +200,8 @@ test('travel quote leads notify t.sales@ from the Travel mailbox', async () => {
   assert.equal(response.status, 200);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to.length, 1);
-  assert.equal(sent[0].to[0], 't.sales@northstars.my');
-  assert.equal(sent[0].from, 'Alyafie Travel <t.sales@northstars.my>');
+  assert.equal(sent[0].to[0], 'sales@alyafie.my');
+  assert.equal(sent[0].from, 'Alyafie Travel <sales@alyafie.my>');
 });
 
 test('quote leads acknowledge the customer once per day via Resend', async () => {
@@ -238,8 +238,8 @@ test('quote leads acknowledge the customer once per day via Resend', async () =>
   assert.equal(resend.length, 1);
   assert.equal(resend[0].url, 'https://api.resend.com/emails');
   assert.equal(resend[0].body.to[0], 'customer@example.com');
-  assert.equal(resend[0].body.from, 'Alyafie Travel <t.info@northstars.my>');
-  assert.equal(resend[0].body.reply_to, 't.sales@northstars.my');
+  assert.equal(resend[0].body.from, 'Alyafie Travel <info@alyafie.my>');
+  assert.equal(resend[0].body.reply_to, 'sales@alyafie.my');
 
   const second = await send();
   assert.equal((await second.json()).ack, false);
@@ -442,7 +442,7 @@ test('admin IP allowlist blocks requests from unknown IPs', async () => {
     makeRequest('/api/admin/auth/request-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '198.51.100.9' },
-      body: jsonBody({ email: 'admin@northstars.my' })
+      body: jsonBody({ email: 'admin@alyafie.my' })
     })
   );
   assert.equal(response.status, 403);
@@ -462,7 +462,7 @@ test('admin IP allowlist accepts a matching CIDR', async () => {
     makeRequest('/api/admin/auth/request-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': '203.0.113.42' },
-      body: jsonBody({ email: 'admin@northstars.my' })
+      body: jsonBody({ email: 'admin@alyafie.my' })
     })
   );
   assert.equal(response.status, 200);
@@ -638,10 +638,10 @@ test('direct chats stay inside the business unit unless a leader starts them', a
 
 test('staff colleagues are limited to the business unit and the leaders', async () => {
   const rows = [
-    { id: 'u_travel', email: 'a@northstars.my', name: 'A', role: 'staff', business: 'travel' },
+    { id: 'u_travel', email: 'a@alyafie.my', name: 'A', role: 'staff', business: 'travel' },
     {
       id: 'u_leader',
-      email: 'leader@northstars.my',
+      email: 'leader@alyafie.my',
       name: 'Leader',
       role: 'super_admin',
       business: 'group'
@@ -706,7 +706,7 @@ test('a denied permission wins over the role default', async () => {
 test('a Supreme Leader cannot have permissions edited', async () => {
   const db = sessionD1({ role: 'super_admin', business: 'group' }, (sql) => {
     if (sql.includes('SELECT id, email, role, business FROM admin_users WHERE id = ?')) {
-      return { id: 'admin_leader', email: 'leader@northstars.my', role: 'super_admin' };
+      return { id: 'admin_leader', email: 'leader@alyafie.my', role: 'super_admin' };
     }
     return undefined;
   });
@@ -729,7 +729,7 @@ test('permission overrides are validated and saved', async () => {
   const inserted = [];
   const db = sessionD1({ role: 'super_admin', business: 'group' }, (sql, args, kind) => {
     if (sql.includes('SELECT id, email, role, business FROM admin_users WHERE id = ?')) {
-      return { id: 'user_staff', email: 'staff@northstars.my', role: 'staff' };
+      return { id: 'user_staff', email: 'staff@alyafie.my', role: 'staff' };
     }
     if (sql.includes('DELETE FROM user_permissions') && kind === 'run') {
       deleted = true;
@@ -770,7 +770,7 @@ test('a delegated admin cannot delete a Supreme Leader', async () => {
       return { results: [{ permission: 'users.delete', allowed: 1 }] };
     }
     if (sql.includes('SELECT id, email, role, business FROM admin_users WHERE id = ?')) {
-      return { id: args[0], email: 'leader@northstars.my', role: 'super_admin' };
+      return { id: args[0], email: 'leader@alyafie.my', role: 'super_admin' };
     }
     return undefined;
   });
@@ -790,7 +790,7 @@ test('a delegated admin cannot promote anyone to Supreme Leader', async () => {
       return { results: [{ permission: 'users.role', allowed: 1 }] };
     }
     if (sql.includes('SELECT id, email, role, business FROM admin_users WHERE id = ?')) {
-      return { id: args[0], email: 'staff@northstars.my', role: 'staff', business: 'travel' };
+      return { id: args[0], email: 'staff@alyafie.my', role: 'staff', business: 'travel' };
     }
     return undefined;
   });
@@ -814,7 +814,7 @@ test('a delegated manager cannot grant a permission they do not hold', async () 
       return { results: [{ permission: 'users.permissions', allowed: 1 }] };
     }
     if (sql.includes('SELECT id, email, role, business FROM admin_users WHERE id = ?')) {
-      return { id: args[0], email: 'staff@northstars.my', role: 'staff', business: 'travel' };
+      return { id: args[0], email: 'staff@alyafie.my', role: 'staff', business: 'travel' };
     }
     return undefined;
   });
@@ -887,7 +887,7 @@ test('new staff join their unit channels and guidance automatically', async () =
       method: 'POST',
       headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
       body: jsonBody({
-        email: 'new@northstars.my',
+        email: 'new@alyafie.my',
         role: 'staff',
         business: 'ventures'
       })
@@ -3066,7 +3066,7 @@ test('a ventures inquiry is routed to the ventures inbox', async () => {
   );
   assert.equal(response.status, 200);
   assert.ok(
-    emails.some((mail) => (mail.to || []).includes('v.sales@northstars.my')),
+    emails.some((mail) => (mail.to || []).includes('sales@alyafie.my')),
     'ventures sales inbox received the lead'
   );
   const leads = await kv.list({ prefix: 'lead:' });
@@ -3218,7 +3218,7 @@ test('a manager cannot create an account with a higher role than their own', asy
     makeRequest('/api/admin/users', {
       method: 'POST',
       headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
-      body: jsonBody({ email: 'new-admin@northstars.my', role: 'admin', business: 'travel' })
+      body: jsonBody({ email: 'new-admin@alyafie.my', role: 'admin', business: 'travel' })
     })
   );
   assert.equal(response.status, 403);
@@ -3229,7 +3229,7 @@ test('a delegated manager cannot change a peer admin’s role', async () => {
   const db = sessionD1({ role: 'admin', business: 'travel' }, (sql, _args, kind) => {
     if (sql.includes('FROM admin_sessions s')) return undefined;
     if (sql.includes('SELECT id, email, role, business FROM admin_users WHERE id = ?')) {
-      return { id: 'peer_admin', email: 'peer@northstars.my', role: 'admin', business: 'travel' };
+      return { id: 'peer_admin', email: 'peer@alyafie.my', role: 'admin', business: 'travel' };
     }
     if (kind === 'all') return { results: [{ permission: 'users.role', allowed: 1 }] };
     return undefined;
@@ -3914,7 +3914,7 @@ test('admin session cookie authenticates without an Authorization header', async
   );
   assert.equal(res.status, 200);
   const data = await res.json();
-  assert.equal(data.user.email, 'boss@northstars.my');
+  assert.equal(data.user.email, 'boss@alyafie.my');
   // The token must come from the cookie, hashed like a Bearer token.
   const sessionQuery = db.calls.find((c) => c.sql.includes('FROM admin_sessions s'));
   assert.ok(sessionQuery);
@@ -4575,8 +4575,8 @@ test('report recipients: super admin lists and updates them per group', async ()
     if (s.startsWith('SELECT business, email FROM report_recipients')) {
       return {
         results: [
-          { business: 'group', email: 'group@northstars.my' },
-          { business: 'travel', email: 'travel@northstars.my' }
+          { business: 'group', email: 'group@alyafie.my' },
+          { business: 'travel', email: 'travel@alyafie.my' }
         ]
       };
     }
@@ -4598,9 +4598,9 @@ test('report recipients: super admin lists and updates them per group', async ()
   assert.equal(listRes.status, 200);
   const list = await listRes.json();
   assert.equal(list.groups.length, 5);
-  assert.deepEqual(list.groups.find((g) => g.key === 'group').recipients, ['group@northstars.my']);
+  assert.deepEqual(list.groups.find((g) => g.key === 'group').recipients, ['group@alyafie.my']);
   assert.deepEqual(list.groups.find((g) => g.key === 'travel').recipients, [
-    'travel@northstars.my'
+    'travel@alyafie.my'
   ]);
 
   inserted.length = 0; // ignore the one-time default seed inserts
@@ -4610,17 +4610,17 @@ test('report recipients: super admin lists and updates them per group', async ()
       headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
       body: jsonBody({
         business: 'travel',
-        recipients: ['Travel@NorthStars.my', 'rahman@alyafie.my', 'rahman@alyafie.my']
+        recipients: ['Travel@alyafie.my', 'rahman@alyafie.my', 'rahman@alyafie.my']
       })
     })
   );
   assert.equal(putRes.status, 200);
   const putData = await putRes.json();
-  assert.deepEqual(putData.recipients, ['travel@northstars.my', 'rahman@alyafie.my']);
+  assert.deepEqual(putData.recipients, ['travel@alyafie.my', 'rahman@alyafie.my']);
   assert.equal(deletedBusiness, 'travel');
   assert.deepEqual(
     inserted.map((args) => args[1]),
-    ['travel@northstars.my', 'rahman@alyafie.my']
+    ['travel@alyafie.my', 'rahman@alyafie.my']
   );
 
   const badEmail = await dispatch(
@@ -4656,7 +4656,7 @@ test('analytics report for a business uses its own sender, recipients and pages 
   const db = sessionD1({}, (sql) => {
     if (normalizeSql(sql).startsWith('SELECT email FROM report_recipients WHERE business')) {
       return {
-        results: [{ email: 'travel@northstars.my' }, { email: 'rahman@alyafie.my' }]
+        results: [{ email: 'travel@alyafie.my' }, { email: 'rahman@alyafie.my' }]
       };
     }
     if (normalizeSql(sql).includes('FROM orders WHERE business')) return { c: 2 };
@@ -4685,10 +4685,10 @@ test('analytics report for a business uses its own sender, recipients and pages 
   const data = await res.json();
   assert.equal(data.business, 'travel');
   assert.equal(data.send.sent, true);
-  assert.deepEqual(data.send.recipients, ['travel@northstars.my', 'rahman@alyafie.my']);
+  assert.deepEqual(data.send.recipients, ['travel@alyafie.my', 'rahman@alyafie.my']);
   assert.equal(sent.length, 1);
-  assert.deepEqual(sent[0].to, ['travel@northstars.my', 'rahman@alyafie.my']);
-  assert.equal(sent[0].from, 'Alyafie Travel <t.info@northstars.my>');
+  assert.deepEqual(sent[0].to, ['travel@alyafie.my', 'rahman@alyafie.my']);
+  assert.equal(sent[0].from, 'Alyafie Travel <info@alyafie.my>');
   assert.match(sent[0].subject, /^Alyafie Travel analytics report/);
   // Only travel pages are included – medical/ecommerce/ventures are excluded.
   assert.ok(sent[0].text.includes('/destinations/malaysia/'));
@@ -4705,7 +4705,7 @@ test('analytics report for the group uses the Alyafie Group sender name', async 
   const db = sessionD1({}, (sql) => {
     if (normalizeSql(sql).startsWith('SELECT email FROM report_recipients WHERE business')) {
       return {
-        results: [{ email: 'group@northstars.my' }, { email: 'alyafie@northstars.my' }]
+        results: [{ email: 'group@alyafie.my' }, { email: 'alyafie@alyafie.my' }]
       };
     }
     return undefined;
@@ -4731,8 +4731,8 @@ test('analytics report for the group uses the Alyafie Group sender name', async 
   );
   assert.equal(res.status, 200);
   assert.equal(sent.length, 1);
-  assert.equal(sent[0].from, 'Alyafie Group <group@northstars.my>');
-  assert.deepEqual(sent[0].to, ['group@northstars.my', 'alyafie@northstars.my']);
+  assert.equal(sent[0].from, 'Alyafie Group <group@alyafie.my>');
+  assert.deepEqual(sent[0].to, ['group@alyafie.my', 'alyafie@alyafie.my']);
   assert.match(sent[0].subject, /^Alyafie Group analytics report/);
   assert.ok(sent[0].text.includes('REAL VISITORS (RUM)'));
 });

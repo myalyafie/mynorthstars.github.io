@@ -50,8 +50,8 @@ const TR = {
     title: 'تسجيل الدخول للإدارة',
     subtitle: 'بوابة الإدارة والموظفين',
     emailLabel: 'البريد الإلكتروني',
-    emailPlaceholder: 'sarah أو sarah@northstars.my أو sarah@alyafie.my',
-    emailHint: 'اكتب الاسم فقط للبريد @northstars.my، أو البريد الكامل مثل sarah@alyafie.my',
+    emailPlaceholder: 'sarah أو sarah@alyafie.my أو sarah@alyafie.my',
+    emailHint: 'اكتب الاسم فقط للبريد @alyafie.my، أو البريد الكامل مثل sarah@alyafie.my',
     otpLabel: 'رمز التحقق (6 أرقام)',
     otpPlaceholder: 'أدخل الرمز الذي وصلك',
     sendOtp: 'إرسال رمز التحقق',
@@ -84,8 +84,8 @@ const TR = {
     title: 'Admin Login',
     subtitle: 'Admin & Staff Portal',
     emailLabel: 'Email Address',
-    emailPlaceholder: 'sarah or sarah@northstars.my or sarah@alyafie.my',
-    emailHint: 'Type just the name for @northstars.my, or the full email such as sarah@alyafie.my',
+    emailPlaceholder: 'sarah or sarah@alyafie.my or sarah@alyafie.my',
+    emailHint: 'Type just the name for @alyafie.my, or the full email such as sarah@alyafie.my',
     otpLabel: 'Verification Code (6 digits)',
     otpPlaceholder: 'Enter the code you received',
     sendOtp: 'Send Verification Code',
@@ -121,7 +121,7 @@ export default function AdminLogin() {
   const router = useRouter();
   const [lang, setLang] = useState<'ar' | 'en'>('ar');
   const [step, setStep] = useState<Step>('email');
-  // Shorthand: a bare name ("sarah") resolves to sarah@northstars.my.
+  // Shorthand: a bare name ("sarah") resolves to sarah@alyafie.my.
   // Any value containing "@" is treated as the full email address.
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
@@ -150,10 +150,10 @@ export default function AdminLogin() {
     return code || t('error');
   };
 
-  /** "sarah" → sarah@northstars.my; "x@gmail.com" stays unchanged. */
+  /** "sarah" → sarah@alyafie.my; "x@gmail.com" stays unchanged. */
   const resolveEmail = (input: string) => {
     const value = input.trim();
-    return value.includes('@') ? value : value ? value + '@northstars.my' : '';
+    return value.includes('@') ? value : value ? value + '@alyafie.my' : '';
   };
 
   useEffect(() => {
