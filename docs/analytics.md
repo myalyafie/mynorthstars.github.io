@@ -126,6 +126,27 @@ CSV export.
 API response shape is documented in `docs/api-map.md`
 (`GET /api/admin/analytics/overview?days=28`).
 
+## Daily email report (Cloudflare cron, 21:00 MYT)
+
+The nightly cron sends the analytics email to the addresses in
+`report_recipients` (Admin → Analytics → Daily report recipients). The
+**Alyafie Group** report goes to `group@alyafie.my` (plus any super-admin
+additions) and now includes an **Extended tracking (first-party)** section
+built from D1 `analytics_sessions` / `analytics_events` for the last 24h
+(compared with the prior 24h):
+
+- unique visitors, sessions, pageviews, average engagement and bounce rate;
+- conversions, conversion rate and attributed revenue;
+- conversion funnel by session (`page_view → view_item → add_to_cart →
+  begin_checkout → purchase → generate_lead → whatsapp_click → phone_click`);
+- top events, traffic sources, devices, top tracked pages and top products
+  (views / add-to-carts / purchases);
+- peak visitor hour (MYT) and inquiries by business.
+
+The per-business reports (travel@, ecommerce@, ventures@) remain scoped to
+their own pages and do not include the group-wide extended tracking.
+Code: `workers/api/src/analytics-report.mjs` → `collectFirstPartyTracking()`;
+tests in `workers/api/test/worker.test.mjs`.
 ## Testing
 
 - Worker tests (`pnpm --filter @northstars/api-worker test`): collector

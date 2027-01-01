@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node ../../scripts/fix-rsc-segments.mjs out && node ../../scripts/prune-ort-wasm.mjs out",
+    "build": "node ../../scripts/validate-env.mjs && next build && node ../../scripts/fix-rsc-segments.mjs out && node ../../scripts/prune-ort-wasm.mjs out",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

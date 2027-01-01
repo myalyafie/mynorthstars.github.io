@@ -96,7 +96,7 @@ crons = ["0 13 * * *"]
 
 # Routes and secrets are managed at deploy time:
 #   route:   alyafie.my/api/*   (Cloudflare dashboard / wrangler)
-#   secrets: STRIPE_WEBHOOK_SECRET, STRIPE_KEY, RESEND_KEY,
+#   secrets: STRIPE_WEBHOOK_SECRET, STRIPE_KEY, RESEND_KEY, AUTH_PEPPER,
 #            EMAIL_FROM, EMAIL_FROM_TRAVEL, EMAIL_FROM_ECOMMERCE,
 #            EMAIL_FROM_VENTURES, ADMIN_SEED_EMAIL,
 #            TURN_KEY_ID, TURN_KEY_API_TOKEN (Cloudflare Realtime TURN),

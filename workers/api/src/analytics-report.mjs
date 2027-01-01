@@ -34,6 +34,181 @@ export function fmt(n) {
   return Number(n || 0).toLocaleString('en-US');
 }
 
+/* ---------- First-party tracking (D1 analytics_events / analytics_sessions) ---------- */
+
+const FUNNEL_STEPS = [
+  'page_view',
+  'view_item',
+  'add_to_cart',
+  'begin_checkout',
+  'purchase',
+  'generate_lead',
+  'whatsapp_click',
+  'phone_click'
+];
+
+export const EMPTY_TRACKING = {
+  available: false,
+  sessions: 0,
+  users: 0,
+  pageviews: 0,
+  prevSessions: 0,
+  prevUsers: 0,
+  avgEngagementSec: 0,
+  bounceRate: 0,
+  conversions: 0,
+  conversionRate: 0,
+  revenue: 0,
+  prevRevenue: 0,
+  peakHour: null,
+  topEvents: [],
+  funnel: [],
+  sources: [],
+  devices: [],
+  topProducts: [],
+  topPages: []
+};
+
+/**
+ * Collect extended on-site tracking for the last 24h (vs the prior 24h) from
+ * the first-party D1 analytics tables. Every query is best-effort: a missing
+ * table or mock DB must never break the daily report.
+ */
+export async function collectFirstPartyTracking(env) {
+  if (!env || !env.ADMIN_DB || typeof env.ADMIN_DB.prepare !== 'function') {
+    return EMPTY_TRACKING;
+  }
+  const db = env.ADMIN_DB;
+  const first = async (sql) => {
+    try {
+      const r = await db.prepare(sql).first();
+      return r || null;
+    } catch {
+      return null;
+    }
+  };
+  const all = async (sql) => {
+    try {
+      const r = await db.prepare(sql).all();
+      return (r && r.results) || [];
+    } catch {
+      return [];
+    }
+  };
+
+  const last = await first(
+    `SELECT COUNT(*) AS sessions, COUNT(DISTINCT vid) AS users,
+            COALESCE(SUM(pageviews), 0) AS pageviews,
+            COALESCE(SUM(engagement_ms), 0) AS engagement_ms,
+            COALESCE(SUM(CASE WHEN converted = 1 THEN 1 ELSE 0 END), 0) AS conversions,
+            COALESCE(SUM(revenue), 0) AS revenue,
+            COALESCE(SUM(CASE WHEN pageviews <= 1 AND engagement_ms < 10000 THEN 1 ELSE 0 END), 0) AS bounces
+     FROM analytics_sessions WHERE started_at >= datetime('now', '-1 day')`
+  );
+  if (!last) return EMPTY_TRACKING;
+
+  const prev = await first(
+    `SELECT COUNT(*) AS sessions, COUNT(DISTINCT vid) AS users,
+            COALESCE(SUM(revenue), 0) AS revenue
+     FROM analytics_sessions
+     WHERE started_at >= datetime('now', '-2 days') AND started_at < datetime('now', '-1 day')`
+  );
+
+  const [topEvents, funnelRows, sources, devices, topProducts, topPages, peak] = await Promise.all([
+    all(
+      `SELECT event, COUNT(*) AS count FROM analytics_events
+       WHERE created_at >= datetime('now', '-1 day') AND event <> 'session_meta'
+       GROUP BY event ORDER BY count DESC LIMIT 12`
+    ),
+    all(
+      `SELECT event, COUNT(DISTINCT sid) AS sessions FROM analytics_events
+       WHERE created_at >= datetime('now', '-1 day')
+         AND event IN ('page_view','view_item','add_to_cart','begin_checkout','purchase','generate_lead','whatsapp_click','phone_click')
+       GROUP BY event`
+    ),
+    all(
+      `SELECT COALESCE(NULLIF(source, ''), 'direct') AS source,
+              COALESCE(NULLIF(medium, ''), 'none') AS medium,
+              COUNT(*) AS sessions
+       FROM analytics_sessions WHERE started_at >= datetime('now', '-1 day')
+       GROUP BY 1, 2 ORDER BY sessions DESC LIMIT 6`
+    ),
+    all(
+      `SELECT COALESCE(NULLIF(device, ''), 'unknown') AS device, COUNT(*) AS sessions
+       FROM analytics_sessions WHERE started_at >= datetime('now', '-1 day')
+       GROUP BY 1 ORDER BY sessions DESC`
+    ),
+    all(
+      `SELECT item_id, COALESCE(MAX(item_name), '') AS item_name,
+              COALESCE(SUM(CASE WHEN event = 'view_item' THEN 1 ELSE 0 END), 0) AS views,
+              COALESCE(SUM(CASE WHEN event = 'add_to_cart' THEN 1 ELSE 0 END), 0) AS add_to_carts,
+              COALESCE(SUM(CASE WHEN event = 'purchase' THEN 1 ELSE 0 END), 0) AS purchases,
+              COALESCE(SUM(CASE WHEN event = 'purchase' THEN value ELSE 0 END), 0) AS revenue
+       FROM analytics_events
+       WHERE created_at >= datetime('now', '-1 day') AND item_id IS NOT NULL AND item_id <> ''
+       GROUP BY item_id ORDER BY add_to_carts DESC, views DESC LIMIT 6`
+    ),
+    all(
+      `SELECT COALESCE(NULLIF(path, ''), '/') AS path, COUNT(*) AS views,
+              COUNT(DISTINCT sid) AS sessions
+       FROM analytics_events
+       WHERE event = 'page_view' AND created_at >= datetime('now', '-1 day') AND path <> ''
+       GROUP BY path ORDER BY views DESC LIMIT 8`
+    ),
+    first(
+      `SELECT CAST(strftime('%H', started_at, '+8 hours') AS INTEGER) AS hour,
+              COUNT(*) AS sessions
+       FROM analytics_sessions WHERE started_at >= datetime('now', '-1 day')
+       GROUP BY 1 ORDER BY sessions DESC LIMIT 1`
+    )
+  ]);
+
+  const sessions = Number(last.sessions || 0);
+  const funnelMap = new Map(funnelRows.map((r) => [r.event, Number(r.sessions || 0)]));
+  const funnel = FUNNEL_STEPS.map((step) => ({
+    event: step,
+    sessions: funnelMap.get(step) || 0
+  })).filter((f) => f.sessions > 0);
+
+  return {
+    available: true,
+    sessions,
+    users: Number(last.users || 0),
+    pageviews: Number(last.pageviews || 0),
+    prevSessions: Number((prev && prev.sessions) || 0),
+    prevUsers: Number((prev && prev.users) || 0),
+    avgEngagementSec: sessions ? Math.round(Number(last.engagement_ms || 0) / sessions / 1000) : 0,
+    bounceRate: sessions ? Math.round((Number(last.bounces || 0) / sessions) * 100) : 0,
+    conversions: Number(last.conversions || 0),
+    conversionRate: sessions
+      ? Math.round((Number(last.conversions || 0) / sessions) * 1000) / 10
+      : 0,
+    revenue: Number(last.revenue || 0),
+    prevRevenue: Number((prev && prev.revenue) || 0),
+    peakHour: peak && peak.hour != null ? Number(peak.hour) : null,
+    topEvents: topEvents.map((e) => ({ event: e.event, count: Number(e.count || 0) })),
+    funnel,
+    sources: sources.map((s) => ({
+      label: s.source + (s.medium && s.medium !== 'none' ? ' / ' + s.medium : ''),
+      sessions: Number(s.sessions || 0)
+    })),
+    devices: devices.map((d) => ({ label: d.device, sessions: Number(d.sessions || 0) })),
+    topProducts: topProducts.map((p) => ({
+      id: p.item_id,
+      name: p.item_name || p.item_id,
+      views: Number(p.views || 0),
+      addToCarts: Number(p.add_to_carts || 0),
+      purchases: Number(p.purchases || 0),
+      revenue: Number(p.revenue || 0)
+    })),
+    topPages: topPages.map((p) => ({
+      path: p.path,
+      views: Number(p.views || 0),
+      sessions: Number(p.sessions || 0)
+    }))
+  };
+}
+
 export async function analyticsGraphql(env, query, variables) {
   const token = env.CF_ANALYTICS_TOKEN;
   if (!token) throw new Error('analytics_not_configured');
@@ -224,6 +399,10 @@ export async function buildAnalyticsReport(env, business = 'group') {
     /* KV optional */
   }
 
+  // 2b) Extended first-party tracking (group report only): unique visitors,
+  // engagement, conversions, funnel, campaigns, devices, products, peak hour.
+  const tracking = groupKey === 'group' ? await collectFirstPartyTracking(env) : EMPTY_TRACKING;
+
   // 3) Web Analytics RUM (account-scoped) – real browser sessions, not bots.
   const rum = {
     loads: 0,
@@ -363,6 +542,38 @@ export async function buildAnalyticsReport(env, business = 'group') {
   if (rum.ttfb && rum.ttfb > 800) {
     callouts.push('🐢 Slow TTFB: median ' + Math.round(rum.ttfb) + 'ms (target < 800ms).');
   }
+  if (tracking.available) {
+    if (tracking.prevSessions) {
+      const sChange = pctChange(tracking.sessions, tracking.prevSessions);
+      if (Math.abs(sChange) >= 20) {
+        callouts.push(
+          (sChange > 0 ? '📈 Tracked sessions up ' : '📉 Tracked sessions down ') +
+            Math.abs(sChange) +
+            '% (' +
+            fmt(tracking.sessions) +
+            ' vs ' +
+            fmt(tracking.prevSessions) +
+            ' previous 24h).'
+        );
+      }
+    }
+    if (tracking.conversionRate > 0) {
+      callouts.push(
+        '💎 Conversion rate ' +
+          tracking.conversionRate +
+          '% · ' +
+          fmt(tracking.conversions) +
+          ' converting sessions · ' +
+          fmt(Math.round(tracking.revenue)) +
+          ' MYR attributed revenue.'
+      );
+    }
+    if (tracking.peakHour != null && tracking.sessions > 0) {
+      callouts.push(
+        '🕗 Peak visitor hour (MYT): ' + String(tracking.peakHour).padStart(2, '0') + ':00.'
+      );
+    }
+  }
   if (!callouts.length) {
     callouts.push('✅ No major changes – performance is in the normal range.');
   }
@@ -377,6 +588,68 @@ export async function buildAnalyticsReport(env, business = 'group') {
     : { label: 'Top countries (Edge requests)', items: topCountries };
 
   const NL = String.fromCharCode(10);
+  const leadsByBiz = Object.entries(businessLeads)
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => k + ': ' + fmt(n))
+    .join(' · ');
+  const joinLabelCount = (items, labelKey, countKey) =>
+    items.length
+      ? items.map((i) => i[labelKey] + ': ' + fmt(i[countKey])).join(' · ')
+      : 'not available';
+  const trackingLines = tracking.available
+    ? [
+        '',
+        'EXTENDED TRACKING (first-party, last 24h)',
+        'Unique visitors: ' +
+          fmt(tracking.users) +
+          (tracking.prevUsers ? ' (prior 24h: ' + fmt(tracking.prevUsers) + ')' : ''),
+        'Sessions: ' +
+          fmt(tracking.sessions) +
+          ' · Page views: ' +
+          fmt(tracking.pageviews) +
+          ' · Avg engagement: ' +
+          tracking.avgEngagementSec +
+          's · Bounce rate: ' +
+          tracking.bounceRate +
+          '%',
+        'Conversions: ' +
+          fmt(tracking.conversions) +
+          ' (' +
+          tracking.conversionRate +
+          '%) · Attributed revenue: ' +
+          fmt(Math.round(tracking.revenue)) +
+          ' MYR',
+        'Peak hour (MYT): ' +
+          (tracking.peakHour == null
+            ? 'n/a'
+            : String(tracking.peakHour).padStart(2, '0') + ':00'),
+        'Funnel (sessions): ' +
+          (tracking.funnel.length
+            ? tracking.funnel.map((f) => f.event + ' ' + fmt(f.sessions)).join(' → ')
+            : 'not available'),
+        'Top events: ' + joinLabelCount(tracking.topEvents, 'event', 'count'),
+        'Traffic sources: ' + joinLabelCount(tracking.sources, 'label', 'sessions'),
+        'Devices: ' + joinLabelCount(tracking.devices, 'label', 'sessions'),
+        'Top products: ' +
+          (tracking.topProducts.length
+            ? tracking.topProducts
+                .map(
+                  (p) =>
+                    p.name +
+                    ': ' +
+                    fmt(p.views) +
+                    ' views · ' +
+                    fmt(p.addToCarts) +
+                    ' carts · ' +
+                    fmt(p.purchases) +
+                    ' purchases'
+                )
+                .join(' | ')
+            : 'not available'),
+        'Top tracked pages: ' + joinLabelCount(tracking.topPages, 'path', 'views'),
+        'Inquiries by business: ' + (leadsByBiz || 'none')
+      ]
+    : ['', 'EXTENDED TRACKING (first-party, last 24h): not available'];
   const subject = groupName + ' analytics report – ' + new Date(now).toISOString().slice(0, 10);
   const text = [
     subject,
@@ -426,6 +699,7 @@ export async function buildAnalyticsReport(env, business = 'group') {
       ' new inquiries · ' +
       activity.orders +
       ' paid orders',
+    ...trackingLines,
     '',
     'Admin panel: https://alyafie.my/admin/'
   ].join(NL);
@@ -705,6 +979,58 @@ export async function buildAnalyticsReport(env, business = 'group') {
   const oceanAccent = { bg: '#eceefa', border: '#ccd0f0', text: '#232f78' };
   const greenAccent = { bg: '#e9f9f1', border: '#9fe0c6', text: '#0c4d38' };
 
+  // Extended first-party tracking section (funnel, events, sources, products).
+  const trackingPairTable = (titleText, items, cellA, cellB) =>
+    sectionTitle(titleText) +
+    '<table role="presentation" width="100%" style="border-collapse:collapse;">' +
+    (items.length
+      ? items
+          .map(
+            (item) =>
+              '<tr>' +
+              '<td style="padding:3px 0;font-size:12px;color:#475569;" dir="ltr">' +
+              escapeHtml(cellA(item)) +
+              '</td>' +
+              '<td style="padding:3px 0;font-size:12px;font-weight:700;color:#132420;text-align:right;" dir="ltr">' +
+              escapeHtml(cellB(item)) +
+              '</td></tr>'
+          )
+          .join('')
+      : '<tr><td style="font-size:12px;color:#54646e;">not available</td></tr>') +
+    '</table>';
+
+  const trackingHtml = tracking.available
+    ? sectionTitle('Extended tracking (first-party, last 24h)') +
+      '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
+      kpiCard('Unique visitors', fmt(tracking.users), tracking.prevUsers ? 'prev 24h ' + fmt(tracking.prevUsers) : '') +
+      kpiCard('Sessions', fmt(tracking.sessions), tracking.prevSessions ? 'prev 24h ' + fmt(tracking.prevSessions) : '') +
+      kpiCard('Avg engagement', tracking.avgEngagementSec + 's', 'bounce ' + tracking.bounceRate + '%') +
+      kpiCard('Conversion rate', tracking.conversionRate + '%', fmt(Math.round(tracking.revenue)) + ' MYR') +
+      '</tr></table>' +
+      '<table role="presentation" width="100%" style="border-collapse:collapse;"><tr>' +
+      '<td style="padding-right:12px;width:50%;vertical-align:top;">' +
+      trackingPairTable('Conversion funnel (sessions)', tracking.funnel, (f) => f.event, (f) => fmt(f.sessions)) +
+      trackingPairTable('Top events', tracking.topEvents, (e) => e.event, (e) => fmt(e.count)) +
+      trackingPairTable('Traffic sources', tracking.sources, (s) => s.label, (s) => fmt(s.sessions)) +
+      trackingPairTable('Devices', tracking.devices, (d) => d.label, (d) => fmt(d.sessions)) +
+      '</td>' +
+      '<td style="padding-left:12px;width:50%;vertical-align:top;">' +
+      trackingPairTable('Top tracked pages', tracking.topPages, (p) => p.path, (p) => fmt(p.views)) +
+      trackingPairTable('Top products', tracking.topProducts, (p) => p.name, (p) => fmt(p.views) + ' views · ' + fmt(p.purchases) + ' sold') +
+      (tracking.peakHour == null
+        ? ''
+        : '<p style="margin:8px 0 0;font-size:12px;color:#475569;">Peak hour (MYT): <strong>' +
+          String(tracking.peakHour).padStart(2, '0') +
+          ':00</strong></p>') +
+      (leadsByBiz
+        ? '<p style="margin:8px 0 0;font-size:12px;color:#475569;">Inquiries by business: <strong>' +
+          escapeHtml(leadsByBiz) +
+          '</strong></p>'
+        : '') +
+      '</td></tr></table>'
+    : sectionTitle('Extended tracking (first-party)') +
+      '<p style="font-size:13px;color:#54646e;">Not available (no first-party tracking rows in the last 24h).</p>';
+
   const html =
     '<div dir="ltr" style="font-family:Segoe UI,Tahoma,Arial,sans-serif;max-width:640px;margin:0 auto;background:#f3f4f8;">' +
     '<div style="max-width:640px;margin:0 auto;border-radius:16px;border:1px solid #e2e8f2;overflow:hidden;background:#ffffff;">' +
@@ -785,6 +1111,7 @@ export async function buildAnalyticsReport(env, business = 'group') {
     activityCard('Paid orders', activity.orders, greenAccent) +
     '</tr></table>' +
     '</div>' +
+    trackingHtml +
     '<p style="margin-top:20px;font-size:12px;color:#64748b;text-align:center;">' +
     '<a href="https://alyafie.my/admin/" style="color:#146a8e;font-weight:700;">Admin panel</a>' +
     '</p>' +
@@ -805,7 +1132,8 @@ export async function buildAnalyticsReport(env, business = 'group') {
       topPages,
       topReferrers,
       topCountries,
-      activity
+      activity,
+      tracking
     }
   };
 }

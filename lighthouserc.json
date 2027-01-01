@@ -1,0 +1,34 @@
+{
+  "ci": {
+    "collect": {
+      "numberOfRuns": 1,
+      "startServerCommand": "pnpm exec node scripts/serve-out.mjs apps/web/out 3000",
+      "startServerReadyPattern": "Serving",
+      "url": [
+        "http://localhost:3000/",
+        "http://localhost:3000/en/",
+        "http://localhost:3000/ms/",
+        "http://localhost:3000/ecommerce/",
+        "http://localhost:3000/ventures/",
+        "http://localhost:3000/medical/",
+        "http://localhost:3000/group/",
+        "http://localhost:3000/products/soya-milk/"
+      ]
+    },
+    "assert": {
+      "preset": "lighthouse:no-pwa",
+      "assertions": {
+        "performance": { "minScore": 0.8 },
+        "accessibility": { "minScore": 0.9 },
+        "best-practices": { "minScore": 0.85 },
+        "seo": { "minScore": 0.9 },
+        "largest-contentful-paint": { "maxNumericValue": 3000 },
+        "cumulative-layout-shift": { "maxNumericValue": 0.1 },
+        "total-blocking-time": { "maxNumericValue": 300 }
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}

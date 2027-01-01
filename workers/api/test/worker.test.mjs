@@ -543,7 +543,8 @@ test('backup codes are generated once and stored hashed', async () => {
   const { dispatch } = await setup({
     bindings: {
       STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
-      ADMIN_DB: db
+      ADMIN_DB: db,
+      AUTH_PEPPER: 'test-pepper-do-not-use-in-production'
     }
   });
   const headers = {
@@ -4764,6 +4765,106 @@ test('analytics report for the group uses the Alyafie Group sender name', async 
   assert.deepEqual(sent[0].to, ['group@alyafie.my', 'alyafie@alyafie.my']);
   assert.match(sent[0].subject, /^Alyafie Group analytics report/);
   assert.ok(sent[0].text.includes('REAL VISITORS (RUM)'));
+});
+
+test('group analytics report includes extended first-party tracking', async () => {
+  const sent = [];
+  const db = sessionD1({}, (sql) => {
+    const s = normalizeSql(sql);
+    if (s.startsWith('SELECT email FROM report_recipients WHERE business')) {
+      return { results: [{ email: 'group@alyafie.my' }] };
+    }
+    if (s.includes('FROM analytics_sessions') && s.includes('AS pageviews')) {
+      return {
+        sessions: 120,
+        users: 100,
+        pageviews: 260,
+        engagement_ms: 600000,
+        conversions: 6,
+        revenue: 1200,
+        bounces: 36
+      };
+    }
+    if (s.includes('FROM analytics_sessions') && s.includes('started_at < datetime')) {
+      return { sessions: 100, users: 90, revenue: 1000 };
+    }
+    if (s.includes('FROM analytics_sessions') && s.includes('AS peak')) {
+      return { hour: 20, sessions: 40 };
+    }
+    if (s.includes("strftime('%H'")) return { hour: 20, sessions: 40 };
+    if (s.includes('FROM analytics_sessions') && s.includes('source')) {
+      return { results: [{ source: 'google', medium: 'cpc', sessions: 60 }] };
+    }
+    if (s.includes('FROM analytics_sessions') && s.includes('device')) {
+      return { results: [{ device: 'mobile', sessions: 80 }] };
+    }
+    if (s.includes('FROM analytics_events') && s.includes('item_id')) {
+      return {
+        results: [
+          {
+            item_id: 'p1',
+            item_name: 'Soya Milk',
+            views: 20,
+            add_to_carts: 5,
+            purchases: 2,
+            revenue: 60
+          }
+        ]
+      };
+    }
+    if (s.includes('FROM analytics_events') && s.includes('AS path')) {
+      return { results: [{ path: '/ecommerce/', views: 80, sessions: 50 }] };
+    }
+    if (s.includes('FROM analytics_events') && s.includes('AS sessions') && s.includes('GROUP BY event') && s.includes('IN (')) {
+      return {
+        results: [
+          { event: 'page_view', sessions: 100 },
+          { event: 'purchase', sessions: 4 }
+        ]
+      };
+    }
+    if (s.includes('FROM analytics_events') && s.includes('GROUP BY event')) {
+      return {
+        results: [
+          { event: 'page_view', count: 200 },
+          { event: 'add_to_cart', count: 10 }
+        ]
+      };
+    }
+    return undefined;
+  });
+  const { dispatch } = await setup({
+    bindings: {
+      ADMIN_DB: db,
+      CF_ANALYTICS_TOKEN: 'test-token',
+      EMAIL: {
+        send: async (message) => {
+          sent.push(message);
+        }
+      }
+    },
+    fetchMock: analyticsGraphqlMock()
+  });
+  const res = await dispatch(
+    makeRequest('/api/admin/analytics/report', {
+      method: 'POST',
+      headers: { ...AUTH_HEADER, 'Content-Type': 'application/json' },
+      body: jsonBody({ send: true })
+    })
+  );
+  assert.equal(res.status, 200);
+  assert.equal(sent.length, 1);
+  const textOut = sent[0].text;
+  assert.ok(textOut.includes('EXTENDED TRACKING (first-party, last 24h)'));
+  assert.ok(textOut.includes('Unique visitors: 100'));
+  assert.ok(textOut.includes('Sessions: 120'));
+  assert.ok(textOut.includes('page_view 100'));
+  assert.ok(textOut.includes('purchase 4'));
+  assert.ok(textOut.includes('google / cpc: 60'));
+  assert.ok(textOut.includes('mobile: 80'));
+  assert.ok(textOut.includes('Soya Milk: 20 views'));
+  assert.ok(textOut.includes('Peak hour (MYT): 20:00'));
+  assert.ok(sent[0].html.includes('Extended tracking (first-party, last 24h)'));
 });
 
 test('analytics report is skipped when a group has no recipients', async () => {

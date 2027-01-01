@@ -1320,5 +1320,9 @@
   "يرجى إكمال التحقق الأمني أولًا.": "Please complete the security check first.",
   "فشل التحقق الأمني، حاولوا مرة أخرى.": "Security verification failed. Please try again.",
   "طعام": "Food",
-  "تراث": "Heritage"
+  "تراث": "Heritage",
+  "إشعار بملفات تعريف الارتباط": "Cookie notice",
+  "ملفات تعريف ارتباط الموقع": "Website cookies",
+  "نستخدم ملفات تعريف الارتباط لتحليل الزيارات بشكل مجهول وتحسين الموقع. لا تُستخدم ملفات تعريف الارتباط الإعلانية إلا بموافقتكم. يمكن تعديل هذا الاختيار في أي وقت من إعدادات ملفات تعريف الارتباط في تذييل الصفحة.": "We use cookies to analyse visits anonymously and improve the site. Advertising cookies are only used with your consent. You can change this choice anytime from the cookie settings in the page footer.",
+  "قبول": "Accept"
 }

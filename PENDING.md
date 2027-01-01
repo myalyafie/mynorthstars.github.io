@@ -137,6 +137,41 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
   Stripe Dashboard and store it in a password manager. Admins can set and
   verify a personal recovery email in `/admin/profile/` and then use it for
   login codes; panel backup codes remain optional.
+- **Auth e2e tests** - real OTP login, backup-code regeneration/email, and
+  customer-profile mutation journeys need Playwright coverage against a preview
+  environment (hardening backlog item #6, still open).
+- **Cron report failure alerting** - the `0 13 * * *` (21:00 MYT) daily report
+  has no alert if it fails; PENDING item #8 is still a manual check. Add
+  Cloudflare Workers trigger alerting or a health-check cron that verifies
+  today's report exists.
+- **Customer profile: recovery-code re-reveal** - the one-time recovery code is
+  shown only at registration; if the user misses it there is no re-display path
+  except full password recovery. Add a "show my recovery code again (after
+  re-auth)" option in the customer profile.
+- **Admin users: permission effective preview** - the `/admin/users/` permission
+  editor grants/denies 30+ flags. Add a "effective vs. granted" diff preview
+  before saving overrides to prevent accidental over-permissioning (e.g.
+  granting `orders.refund` to staff, which the role template withholds).
+- **Stock back-order policy** - owner decision needed: stop sales at zero stock
+  or allow back-orders? Seeded demo stock (soya milk ×100) still needs real
+  counts entered in `/admin/stock` plus threshold tuning.
+- **Stripe TEST-mode key** - only a live key exists (`C:\...\stripe.key`,
+  `rk_live_...`). Provide a test key (`sk_test_...`) + test webhook secret so
+  the payment/webhook flow can be verified without a real charge, or approve a
+  controlled RM 10 live purchase test.
+- **Email domain migration to `@alyafie.my`** - mailboxes and `EMAIL_DOMAIN` /
+  `NEXT_PUBLIC_EMAIL_DOMAIN` still point to northstars.y; migration is prepared
+  but not executed. Run once `@alyafie.my` mailboxes exist (Zoho/DNS).
+- **Dedicated Alyafie Group Stripe account** - all revenue flows to the shared
+  NORTH STAR SERVICES account. Per-thread keys (`config:stripe_key_ecommerce`,
+  `config:stripe_key_ventures`) are prepared but not activated; enable when
+  ecommerce/Ventures need separate bank reconciliation.
+- **PDPA cookie-consent banner** - implemented (2026-12-31) via
+  `CookieConsentBanner`; confirm coverage satisfies Malaysia PDPA requirements.
+- **Build-time env validation** - implemented (2026-12-31) via
+  `scripts/validate-env.mjs` wired into the Next.js build.
+- **Lighthouse CI** - implemented (2026-12-31) via `lighthouserc.json` + CI
+  `lighthouse` job with performance/accessibility/best-practices/SEO budgets.
 
 ---
 
@@ -145,6 +180,11 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
 | Date | Item |
 |------|------|
 | 2026-12-31 | Full audit fixes (see `docs/hardening-2026-12-31.md`): repaired the corrupted Stripe checkout names in KV `price_map`, CSPRNG booking refs + GET rate limits, customer-profile PII scoping (`reports.view` + unit scope + audit), per-(account,IP) OTP lockout + generic responses, Turnstile widget for the travel wizard & store checkout (train checkout was failing closed), login styling/copy, guest-label lead bug, session revoke on customer password change, oversell alert, root canonical/sitemap + Arabic JSON-LD, package-price editor names/add-missing, session-id order links (no email in QR), new indexes + cron purges, public `/api/health`, docs sync. |
+| 2026-12-31 | **Backup codes emailed on generation** – `POST /api/admin/auth/backup-codes` now mails the 10 plaintext codes to the admin's work email (same Resend channel as OTP) via `sendBackupCodesEmail()` + `backupCodesEmailHtml()`, while still returning them in the response; the Worker fetches the user's email from `admin_users`, sends best-effort, and logs `emailed` / `email not configured` in the audit entry. Requires `RESEND_KEY` (already set). |
+| 2026-12-31 | **OTP/backup-code hashing fail-closed** – `hashSecret()` now throws `AUTH_PEPPER_not_configured` when `AUTH_PEPPER` is missing instead of falling back to plain SHA-256; added to `.dev.vars.example` and `wrangler.toml` secrets list. |
+| 2026-12-31 | **Build-time env validation** – new `scripts/validate-env.mjs` runs before `next build` and fails on missing required vars; wired into `apps/web/package.json`. |
+| 2026-12-31 | **Lighthouse CI** – new `lighthouserc.json` with budgets (perf ≥0.80, a11y ≥0.90, best-practices ≥0.85, SEO ≥0.90, LCP ≤3s, CLS ≤0.1, TBT ≤300ms) across 8 key routes; CI `lighthouse` job builds, serves `apps/web/out` and asserts. |
+| 2026-12-31 | **Cookie consent banner (PDPA)** – new `CookieConsentBanner` component on every business page (Accept/Decline, stored in `ns_consent`), gating analytics until consent; translations added to `en.json` and `ms.json`. |
 | 2026-12-30 | Security & platform hardening: removed hard-coded super-admin seeding (use optional `ADMIN_BOOTSTRAP_USERS` secret for a fresh DB), Stripe webhook now fails closed on unresolved prices, atomic refund claims + Stripe idempotency, rate limits for `/api/checkout` and `/api/inquiries`, bounded inquiry fields and event allowlist, business-unit lead/stats scoping, deploy-hook secret is write-only, admin session age cap, admin email changes disabled, Turnstile required when configured, customer photo delete + `/api/profile/bookings` + `/api/profile/inquiries`, `/travel/` route + sitemap fixes, Malay chat UI, safer CSV exports and permission-aligned admin controls. |
 | 2026-12-21 | Email sending live: domain verified on Resend; reports + every inquiry reach all 9 recipients from reports@northstars.my (tested end-to-end) |
 | 2026-12-21 | Cron trigger `0 13 * * *` (21:00 MYT) configured via API |
@@ -299,6 +339,7 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
 | Optional: `AUTH_PEPPER` Worker secret | **Done 2026-12-26** – random 64-hex secret set on the `northstar-api` Worker (`wrangler secret put AUTH_PEPPER`). Login OTPs and 2FA backup codes are now peppered. This invalidated pending OTPs and existing backup codes – admins should regenerate backup codes from `/admin/profile/`. |
 | Email migration to `@alyafie.my` | **Done 2026-12-31** – every email moved from `@northstars.my` to `@alyafie.my` in the site, Worker, prompts, knowledge snapshot, dictionaries, tests and docs. One general inbox per purpose shared by all businesses: `info@`, `sales@`, `contact@` (+ `group@`); all `t.`/`m.`/`e.`/`v.` prefixes removed. Worker `EMAIL_DOMAIN=alyafie.my`, `allowed_destination_addresses` = `group@`, `travel@`, `ecommerce@`, `ventures@`, `info@`, `sales@`, `contact@`. D1 admin users/report recipients/customer updated; all `@northstars.my` Cloudflare destinations deleted; `EMAIL_FROM`/`ADMIN_SEED_EMAIL` secrets updated. Committed `b2f8fe0`. |
 | Cloudflare hardening + DNS | **Done 2026-12-31** – Zoho mail DNS (MX ×3, SPF `include:zohomail.com`, DKIM `alyafie._domainkey`, DKIM `zoho-verification` TXT), DMARC `p=none; rua=group@; ruf=maryam@; sp=none; adkim=r; aspf=r; pct=100`. Min TLS 1.2, Always Use HTTPS on, Cloudflare Free Managed Ruleset WAF deployed. Brevo domain auth records added (`brevo-code` TXT, `brevo1/brevo2._domainkey`, branded CNAMEs `brevo`/`r.brevo`/`img.brevo`). DNSSEC still disabled (API would not enable). |
+| Daily analytics report – extended tracking | **Done 2027-01-01** – group report (sent to `group@alyafie.my` via `report_recipients`) now includes an **Extended tracking (first-party)** section from D1 `analytics_sessions` / `analytics_events`: unique visitors, sessions, pageviews, avg engagement, bounce rate, conversions, conversion rate, attributed revenue, conversion funnel by session, top events, traffic sources, devices, top tracked pages, top products, peak hour (MYT) and inquiries per business. New `collectFirstPartyTracking()` in `analytics-report.mjs`; test added (worker 139 pass). |
 | Brevo transactional email | **In progress 2026-12-31** – `BREVO_API_KEY` + `BREVO_SENDER_EMAIL=brevo@alyafie.my` + `OTP_SECRET` set as Worker secrets; Brevo keys stored in Windows Credential Manager (`brevo_api`, `brevo_smtp`); Brevo domain `alyafie.my` authenticated/verified; sender `brevo@alyafie.my` active; Cloudflare IP ranges + PC IP authorized. **Blocked:** Brevo account activation ("SMTP account is not yet activated" — needs contact@brevo.com). |
 
 ## 🔴 Critical path (next steps for owner)

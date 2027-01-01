@@ -9,6 +9,10 @@ TURNSTILE_SECRET_KEY="0x0000000000000000000000000000000000000000"
 TURN_KEY_ID=""
 TURN_KEY_API_TOKEN=""
 
+# AUTH_PEPPER is mandatory for OTP/backup-code hashing (fail-closed if missing).
+# Set a random value in production via `wrangler secret put AUTH_PEPPER`.
+AUTH_PEPPER="dev-pepper-placeholder-change-in-production"
+
 # Customer password-reset OTP via Brevo (separate from the Resend admin/staff flow).
 # Fill in TEST values only. Production secrets live in Cloudflare.
 BREVO_API_KEY="test_placeholder"

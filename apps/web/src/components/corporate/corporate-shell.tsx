@@ -7,6 +7,7 @@ import { SiteAdminBar } from '@/components/site-admin/site-admin-bar';
 
 import { AnalyticsTracker } from './analytics-tracker';
 import { BusinessTabs } from './business-tabs';
+import { CookieConsentBanner } from './cookie-consent-banner';
 import { MarketingTags } from './marketing-tags';
 import { ParentCompanyHeader } from './parent-company-header';
 
@@ -25,6 +26,7 @@ export function CorporateShell({ locale, children }: { locale: Locale; children:
       {children}
       <SiteAdminBar locale={locale} />
       <PageContentEditor />
+      <CookieConsentBanner />
     </LanguageProvider>
   );
 }

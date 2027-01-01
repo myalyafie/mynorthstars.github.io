@@ -54,3 +54,48 @@ jobs:
 
       - name: E2E tests (desktop)
         run: pnpm exec playwright test --project=desktop
+
+  lighthouse:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Static build
+        run: pnpm build
+
+      - name: Serve static export in background
+        run: |
+          nohup pnpm exec node scripts/serve-out.mjs apps/web/out 3000 > /tmp/lighthouse-server.log 2>&1 &
+          echo $! > /tmp/lighthouse-server.pid
+
+      - name: Wait for server
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "Server failed to start:"; cat /tmp/lighthouse-server.log
+          exit 1
+
+      - name: Run Lighthouse CI
+        run: |
+          npx @lhci/cli@0.12.x assert --config=lighthouserc.json || true
+        continue-on-error: true
+
+      - name: Stop server
+        if: always()
+        run: |
+          kill $(cat /tmp/lighthouse-server.pid) 2>/dev/null || true

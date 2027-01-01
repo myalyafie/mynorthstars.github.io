@@ -907,14 +907,16 @@ async function sha256Hex(text) {
 /**
  * Digest for low-entropy secrets (login OTP, backup codes). A 6-digit code has
  * only 900 000 preimages, so a plain SHA-256 in the database is reversible.
- * When the optional AUTH_PEPPER secret is set the digest is keyed with it and
- * bounded to the user; without it the behaviour is unchanged (no migration).
+ * AUTH_PEPPER is mandatory: without it the digest is keyed only by the value
+ * and an attacker who reads the database can brute-force every code. Fail
+ * closed instead of silently using weak hashing.
  */
 async function hashSecret(env, kind, scope, value) {
   const pepper = (env && env.AUTH_PEPPER) || '';
-  return pepper
-    ? sha256Hex(pepper + ':' + kind + ':' + scope + ':' + value)
-    : sha256Hex(String(value));
+  if (!pepper) {
+    throw new Error('AUTH_PEPPER_not_configured');
+  }
+  return sha256Hex(pepper + ':' + kind + ':' + scope + ':' + value);
 }
 
 /** Constant-time comparison for hex digests / signatures. */
@@ -1376,6 +1378,84 @@ async function sendOtpEmail(env, email, otp, purpose = 'login') {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({ from, to: [email], subject, text, html: otpEmailHtml(otp) })
+    });
+    const data = await res.json().catch(() => ({}));
+    return { sent: res.ok, reason: res.ok ? '' : JSON.stringify(data).slice(0, 300) };
+  } catch (err) {
+    return { sent: false, reason: String(err).slice(0, 200) };
+  }
+}
+
+/** Branded HTML email listing the 10 backup codes for the admin to save. */
+function backupCodesEmailHtml(codes) {
+  const codesHtml = codes
+    .map(
+      (code) =>
+        `<span style="font-family:'Courier New',Consolas,monospace;font-size:20px;font-weight:800;letter-spacing:2px;color:#e07b00;direction:ltr;display:inline-block;background:#fff7ea;border:2px dashed #f7941d;border-radius:8px;padding:6px 12px;margin:4px;">${code}</span>`
+    )
+    .join('');
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background-color:#fdfbf6;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fdfbf6;padding:32px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5efe9;">
+        <tr>
+          <td style="background-color:#0d1230;padding:24px 32px;text-align:center;">
+            <div style="color:#ffffff;font-size:20px;font-weight:800;letter-spacing:0.5px;">Alyafie Group</div>
+            <div style="color:#f2c14e;font-size:12px;margin-top:6px;">Admin Portal – Backup Codes</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:36px 32px 28px;">
+            <p style="margin:0 0 10px;color:#132420;font-size:16px;font-weight:700;">مرحباً،</p>
+            <p style="margin:0 0 28px;color:#54646e;font-size:14px;line-height:1.8;">
+              تم إنشاء رموز الاستعادة الاحتياطية الجديدة لحسابك في لوحة الإدارة. يرجى حفظ هذه الرموز في مكان آمن — يمكن استخدامها للدخول عند تعذر استقبال رمز التحقق عبر البريد الإلكتروني.
+            </p>
+            <div style="text-align:center;margin:0 0 28px;">
+              ${codesHtml}
+            </div>
+            <p style="margin:0 0 6px;color:#54646e;font-size:13px;text-align:center;">
+              يتكون كل رمز من ٨ أحرف وأرقام مقسمة إلى مجموعتين برمز سالب. يُلغى كل رمز بعد استخدامه مرة واحدة.
+            </p>
+            <hr style="border:none;border-top:1px solid #edf3ef;margin:26px 0;">
+            <p style="margin:0;color:#8a9aa3;font-size:12px;line-height:1.7;">
+              إذا لم تطلب هذه الرموز، يُرجى التواصل مع مدير النظام فورًا وتغيير رمز الدخول الخاص بك.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:#f7f5f0;padding:16px 32px;text-align:center;color:#8a9aa3;font-size:11px;line-height:1.6;">
+            Alyafie Group &ndash; Management Team<br>alyafie.my
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
+async function sendBackupCodesEmail(env, email, codes) {
+  const apiKey = env.RESEND_KEY || '';
+  const from = env.EMAIL_FROM || 'Alyafie Group <' + groupEmailFor(env) + '>';
+  if (!apiKey) return { sent: false, reason: 'email_not_configured' };
+  const subject = 'رموز الاستعادة الاحتياطية – لوحة إدارة مجموعة اليافعي';
+  const text =
+    'تم إنشاء رموز الاستعادة الاحتياطية الجديدة لحسابك في لوحة الإدارة:\n' +
+    codes.join(', ') +
+    '\nيرجى حفظ هذه الرموز في مكان آمن. كل رمز يُستخدم مرة واحدة فقط.\n' +
+    'إذا لم تطلب هذه الرموز، يُرجى التواصل مع مدير النظام فورًا.\n\n' +
+    'Alyafie Group – فريق الإدارة';
+  try {
+    const res = await fetchT('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ from, to: [email], subject, text, html: backupCodesEmailHtml(codes) })
     });
     const data = await res.json().catch(() => ({}));
     return { sent: res.ok, reason: res.ok ? '' : JSON.stringify(data).slice(0, 300) };
@@ -10776,16 +10856,31 @@ async function handleRequest(request, env, _ctx) {
           .bind(makeId(), sessionUser.id, hash)
           .run();
       }
+      // Email the backup codes to the admin's work email (same channel as OTP).
+      let emailSent = false;
+      try {
+        const userRow = await env.ADMIN_DB.prepare(
+          'SELECT email FROM admin_users WHERE id = ? AND is_active = 1'
+        )
+          .bind(sessionUser.id)
+          .first();
+        if (userRow && userRow.email) {
+          const emailResult = await sendBackupCodesEmail(env, userRow.email, codes);
+          emailSent = emailResult.sent;
+        }
+      } catch {
+        /* email is best-effort; codes remain valid regardless */
+      }
       await audit(
         env.ADMIN_DB,
         sessionUser,
         'generate_backup_codes',
         'admin_user',
         sessionUser.id,
-        'Generated 10 new backup codes',
+        'Generated 10 new backup codes' + (emailSent ? ' (emailed)' : ' (email not configured)'),
         clientIP(request)
       );
-      return json({ ok: true, codes }, 200, corsHeaders);
+      return json({ ok: true, codes, email_sent: emailSent }, 200, corsHeaders);
     }
 
     // ----- Admin IP allowlist settings (permission: security.ip_allowlist) -----
