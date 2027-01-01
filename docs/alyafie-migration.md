@@ -1,5 +1,14 @@
 # Migration to full Alyafie branding (email + Stripe)
 
+> **Cloudflare resource-name cleanup (deferred 2027-01-01 to the Stripe cutover):**
+> Cloudflare login is now `cloudflare@alyafie.my`, account name is **Alyafie Group**,
+> KV namespaces are `alyafie-orders` / `alyafie-orders-preview`. Still on the old
+> `northstar*` names (keep for now): Worker `northstar-api` (+ `northstar-api-preview`,
+> `northstar-api-tail`, `northstars-preview`), Pages project `northstars-my`,
+> D1 `northstar-admin`, R2 `northstar-media`, workers.dev subdomain `northstars-my`.
+> Renaming requires recreating those resources (Worker secrets cannot be copied via
+> API, R2 needs object migration, Pages custom domains must be re-attached).
+
 Current state (2026-12-31):
 
 - **Two separate projects:**
