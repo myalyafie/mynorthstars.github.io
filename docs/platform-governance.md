@@ -210,5 +210,5 @@ The permission catalog and the full gate list are in `access-control.md` and
 
 - **GitHub repository:** myalyafie/nextjs-web-app.github.io
 - **Supreme Leader removal:** direct D1 access only (not available in the platform UI)
-- **Cloudflare account:** cloudflare@northstars.my (Global API Key in Windows Credential Manager)
+- **Cloudflare account:** cloudflare@alyafie.my (Global API Key in Windows Credential Manager)
 - **Stripe account:** NORTH STAR SERVICES (Malaysia, MYR) — live key in the approved temp path
