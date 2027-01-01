@@ -35,11 +35,11 @@ test('currency switch updates cards and summary consistently', async ({ page }) 
   await expect(card).toContainText('4,900 ر.م');
 
   await page.getByTestId('travel-header').locator('select').selectOption('USD');
-  await expect(card).toContainText('1,107 دولار');
-  await expect(page.getByTestId('wizard-package-info')).toContainText('1,107');
+  await expect(card).toContainText('1,176 دولار');
+  await expect(page.getByTestId('wizard-package-info')).toContainText('1,176');
 
   await page.getByTestId('travel-header').locator('select').selectOption('SAR');
-  await expect(card).toContainText('4,165 ر.س');
+  await expect(card).toContainText('4,410 ر.س');
 });
 
 test('package selection and date survive a refresh', async ({ page }) => {

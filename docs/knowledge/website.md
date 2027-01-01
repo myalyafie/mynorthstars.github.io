@@ -58,11 +58,11 @@ Ventures: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
 
 **AR**
 
-Alyafie Travel (اليافعي للسياحة والسفر) – تنسيق محلي داخل ماليزيا فقط: باقات عائلية، سائق أو منسّق ناطق بالعربية، استقبال مطار، ودعم واتساب. الوجهات: ماليزيا، كوالالمبور، بوتراجايا، جنتنغ هايلاندز، صنواي لاجون، إيبوه، كاميرون هايلاندز، بانكور، ميلاكا، بورت ديكسون، ديسارو كوست، بينانج، لنكاوي، ريدانغ، بيرهنتيان، بورنيو، كوتا كينابالو، كيندانسانغ. الجزر الشرقية (ريدانغ وبيرهنتيان) موسمية (منتصف أكتوبر–مارس) ويغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا؛ البديل المقترح لنكاوي أو بينانغ، ويُستحسن حمل نقد MYR للجزيرة. البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. الصفحة: /travel/
+Alyafie Travel (اليافعي للسياحة والسفر) – خدمة من المطار إلى المطار داخل ماليزيا فقط: باقات عائلية، سائق ومنسّق ناطق بالعربية، استقبال وتوديع، ودعم واتساب. الوجهات: ماليزيا، كوالالمبور، بوتراجايا، جنتنغ هايلاندز، صنواي لاجون، إيبوه، كاميرون هايلاندز، بانكور، ميلاكا، بورت ديكسون، ديسارو كوست، بينانج، لنكاوي، ريدانغ، بيرهنتيان، بورنيو، كوتا كينابالو، كيندانسانغ. الجزر الشرقية (ريدانغ وبيرهنتيان) موسمية (منتصف أكتوبر–مارس) ويغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا؛ البديل المقترح لنكاوي أو بينانغ، ويُستحسن حمل نقد MYR للجزيرة. البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. الصفحة: /travel/
 
 **EN**
 
-Alyafie Travel – Malaysia-only local coordination: family packages, Arabic-speaking driver or coordinator, airport pickup and WhatsApp support. Destinations: Malaysia, Kuala Lumpur, Putrajaya, Genting Highlands, Sunway Lagoon, Ipoh, Cameron Highlands, Pangkor, Melaka, Port Dickson, Desaru Coast, Penang, Langkawi, Redang, Perhentian Islands, Borneo, Kota Kinabalu, Kundasang. East-coast islands (Redang, Perhentian) are seasonal (mid-October–March) and Kuala Besut Jetty / most resorts usually close; suggested alternatives are Langkawi or Penang, and bring MYR cash for the island. Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. Page: /travel/
+Alyafie Travel – airport-to-airport Malaysia-only service: family packages, Arabic-speaking driver and coordinator, airport pickup/drop-off and WhatsApp support. Destinations: Malaysia, Kuala Lumpur, Putrajaya, Genting Highlands, Sunway Lagoon, Ipoh, Cameron Highlands, Pangkor, Melaka, Port Dickson, Desaru Coast, Penang, Langkawi, Redang, Perhentian Islands, Borneo, Kota Kinabalu, Kundasang. East-coast islands (Redang, Perhentian) are seasonal (mid-October–March) and Kuala Besut Jetty / most resorts usually close; suggested alternatives are Langkawi or Penang, and bring MYR cash for the island. Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. Page: /travel/
 
 ## Al-Gharamah Medical Tourism
 
@@ -381,11 +381,11 @@ Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights | Malaysia | 220
 
 **AR**
 
-ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (Malaysia family heart – 5 days / 4 nights) | ماليزيا | 3900 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-9 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (Malaysia family heart – 5 days / 4 nights) | ماليزيا | 3990 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-9 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia family heart – 5 days / 4 nights | Malaysia | 3900 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-9 or WhatsApp +60 11-5782 9925.
+Malaysia family heart – 5 days / 4 nights | Malaysia | 3990 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-9 or WhatsApp +60 11-5782 9925.
 
 ## Malaysia highlands and west coast – 6 days / 5 nights
 
@@ -394,11 +394,11 @@ Malaysia family heart – 5 days / 4 nights | Malaysia | 3900 RM | Pay in full o
 
 **AR**
 
-ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ (Malaysia highlands and west coast – 6 days / 5 nights) | ماليزيا | 4600 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | إيبوه · كاميرون هايلاندز · بانكور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-10 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ (Malaysia highlands and west coast – 6 days / 5 nights) | ماليزيا | 4890 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | إيبوه · كاميرون هايلاندز · بانكور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-10 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia highlands and west coast – 6 days / 5 nights | Malaysia | 4600 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-10 or WhatsApp +60 11-5782 9925.
+Malaysia highlands and west coast – 6 days / 5 nights | Malaysia | 4890 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-10 or WhatsApp +60 11-5782 9925.
 
 ## Malaysia north and islands – 9 days / 8 nights
 
@@ -407,11 +407,11 @@ Malaysia highlands and west coast – 6 days / 5 nights | Malaysia | 4600 RM | P
 
 **AR**
 
-ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ (Malaysia north and islands – 9 days / 8 nights) | ماليزيا | 6800 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويُسعّر منفصلًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-11 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ (Malaysia north and islands – 9 days / 8 nights) | ماليزيا | 6990 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويُسعّر منفصلًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-11 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia north and islands – 9 days / 8 nights | Malaysia | 6800 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-11 or WhatsApp +60 11-5782 9925.
+Malaysia north and islands – 9 days / 8 nights | Malaysia | 6990 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-11 or WhatsApp +60 11-5782 9925.
 
 ## Malaysia Melaka and Desaru Coast – 5 days / 4 nights
 
@@ -446,11 +446,11 @@ Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights | Malaysia | 4800 RM 
 
 **AR**
 
-ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي) (Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)) | ماليزيا | 4200 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR. الحجز والدفع: /?tab=malaysia#pkg-malaysia-14 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي) (Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)) | ماليزيا | 4390 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR. الحجز والدفع: /?tab=malaysia#pkg-malaysia-14 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia Perhentian Islands – 5 days / 4 nights (seasonal) | Malaysia | 4200 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-14 or WhatsApp +60 11-5782 9925.
+Malaysia Perhentian Islands – 5 days / 4 nights (seasonal) | Malaysia | 4390 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-14 or WhatsApp +60 11-5782 9925.
 
 ## Arab restaurant tour
 

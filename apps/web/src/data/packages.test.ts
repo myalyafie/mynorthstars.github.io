@@ -61,7 +61,7 @@ describe('Chin-Chao package catalogue', () => {
   it('resolves packages by id and formats a price label', () => {
     const pkg = packageById('malaysia-11');
     expect(pkg?.name).toContain('ماليزيا');
-    expect(priceLabel(pkg!)).toContain('6,800 RM');
+    expect(priceLabel(pkg!)).toContain('6,990 RM');
   });
 
   it('keeps the assistant catalogue Malaysia-only', () => {

@@ -150,15 +150,15 @@ export type Currency =
  */
 export const RATES: Record<Currency, number> = Object.freeze({
   MYR: 1,
-  SAR: 0.85,
-  AED: 0.83,
-  QAR: 0.822,
-  KWD: 0.069,
-  BHD: 0.085,
-  OMR: 0.087,
-  EGP: 11.5,
-  JOD: 0.16,
-  USD: 0.226
+  SAR: 0.9,
+  AED: 0.88,
+  QAR: 0.874,
+  KWD: 0.073,
+  BHD: 0.09,
+  OMR: 0.092,
+  EGP: 12,
+  JOD: 0.17,
+  USD: 0.24
 });
 
 export const CURRENCY_LABELS: Record<Currency, string> = {

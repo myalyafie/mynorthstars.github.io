@@ -116,9 +116,9 @@ export function buildKnowledgeVault(): KnowledgeSection[] {
       id: 'business-travel',
       title: 'Alyafie Travel',
       tags: ['travel', 'tourism', 'booking', 'سفر', 'سياحة', 'حجز', 'باقات'],
-      ar: `Alyafie Travel (${COMPANY.businesses.travel.nameAr}) – تنسيق محلي داخل ماليزيا فقط: باقات عائلية، سائق أو منسّق ناطق بالعربية، استقبال مطار، ودعم واتساب. الوجهات: ${MALAYSIA_DESTINATIONS.join('، ')}. الجزر الشرقية (ريدانغ وبيرهنتيان) موسمية (منتصف أكتوبر–مارس) ويغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا؛ البديل المقترح لنكاوي أو بينانغ، ويُستحسن حمل نقد MYR للجزيرة. البريد: ${businessEmails('travel')}. الصفحة: /travel/`,
+      ar: `Alyafie Travel (${COMPANY.businesses.travel.nameAr}) – خدمة من المطار إلى المطار داخل ماليزيا فقط: باقات عائلية، سائق ومنسّق ناطق بالعربية، استقبال وتوديع، ودعم واتساب. الوجهات: ${MALAYSIA_DESTINATIONS.join('، ')}. الجزر الشرقية (ريدانغ وبيرهنتيان) موسمية (منتصف أكتوبر–مارس) ويغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا؛ البديل المقترح لنكاوي أو بينانغ، ويُستحسن حمل نقد MYR للجزيرة. البريد: ${businessEmails('travel')}. الصفحة: /travel/`,
       en:
-        'Alyafie Travel – Malaysia-only local coordination: family packages, Arabic-speaking driver or coordinator, airport pickup and WhatsApp support. Destinations: ' +
+        'Alyafie Travel – airport-to-airport Malaysia-only service: family packages, Arabic-speaking driver and coordinator, airport pickup/drop-off and WhatsApp support. Destinations: ' +
         MALAYSIA_DESTINATIONS.map((destination) => translate(destination, 'en')).join(', ') +
         '. East-coast islands (Redang, Perhentian) are seasonal (mid-October–March) and Kuala Besut Jetty / most resorts usually close; suggested alternatives are Langkawi or Penang, and bring MYR cash for the island. Email: ' +
         businessEmails('travel') +

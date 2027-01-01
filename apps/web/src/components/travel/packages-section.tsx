@@ -84,6 +84,16 @@ const PRICE_UNITS: Record<string, string> = {
   day: 'لليوم'
 };
 
+const FAMILY_GUIDE = [
+  { size: 'بالغان (2)', vehicle: 'سيارة خاصة سيدان', note: 'السعر الأساسي المعروض' },
+  { size: '3–4 أفراد', vehicle: 'سيارة MPV خاصة', note: 'عرض سعر عبر واتساب' },
+  { size: '5–7 أفراد', vehicle: 'فان عائلي واسع / Staria', note: 'عرض سعر عبر واتساب' },
+  { size: '8+ أفراد', vehicle: 'حافلة صغيرة / Coaster', note: 'عرض سعر خاص عبر واتساب' }
+] as const;
+
+const FAMILY_QUOTE_MESSAGE =
+  'السلام عليكم، أرغب بعرض سعر لرحلة عائلية داخل ماليزيا. عدد الأفراد: … · أعمار الأطفال: … · تاريخ السفر التقريبي: … · الوجهات المقترحة: …';
+
 export function PackagesSection({ locale }: { locale: Locale }) {
   const t = (source: string) => translate(source, locale);
   const { query, date, selectedPackageId, selectPackage, clearQuery } = useTravelSearch();
@@ -253,9 +263,40 @@ export function PackagesSection({ locale }: { locale: Locale }) {
           </p>
           <p className="mt-2 text-sm font-semibold text-ocean-500">
             {t(
-              'إجمالي تقديري لشخصين بالغين (سيارة سيدان/فندق 3–4 نجوم)؛ العائلات الأكبر (MPV/فان) يُسعّر لها عبر واتساب. تُدفع القيمة بالرينغت الماليزي (MYR)؛ عرض الريال السعودي والدرهم والدولار تقديري فقط.'
+              'إجمالي تقديري لشخصين بالغين (سيارة سيدان/فندق 3–4 نجوم)؛ العائلات الأكبر (MPV/فان) يُسعّر لها عبر واتساب. تُدفع القيمة بالرينغت الماليزي (MYR)؛ المعدلات التقريبية: 1 MYR ≈ 0.90 SAR ≈ 0.88 AED ≈ 0.24 USD (تقديرية فقط).'
             )}
           </p>
+          <p className="mt-2 text-sm font-bold text-emerald-700">
+            {t('من المطار إلى المطار — سائق ومنسّق عربي يتولى كل التفاصيل في ماليزيا.')}
+          </p>
+
+          <div
+            data-testid="family-size-guide"
+            className="mx-auto mt-6 max-w-4xl rounded-2xl border border-line-soft bg-white p-4 text-start shadow-sm sm:p-5"
+          >
+            <p className="font-display text-sm font-black text-ocean-800">
+              {t('دليل سريع لحجم العائلة')}
+            </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {FAMILY_GUIDE.map((row) => (
+                <div key={row.size} className="rounded-xl bg-sand-50 p-3">
+                  <p className="font-display text-sm font-black text-ocean-800">{t(row.size)}</p>
+                  <p className="mt-1 text-xs font-bold text-emerald-700">{t(row.vehicle)}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-ocean-500">{t(row.note)}</p>
+                </div>
+              ))}
+            </div>
+            <a
+              href={whatsappHref(FAMILY_QUOTE_MESSAGE)}
+              target="_blank"
+              rel="noopener"
+              data-testid="family-quote-whatsapp"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 font-display text-sm font-bold text-white transition-colors hover:bg-emerald-700"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {t('احصلوا على سعر عائلتكم عبر واتساب')}
+            </a>
+          </div>
         </div>
 
         {query ? (
@@ -340,7 +381,9 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                       {t('3 باقات مقترحة للبداية')}
                     </h3>
                     <p className="mt-1 text-sm font-medium text-ocean-600">
-                      {t('الأقصر والأسهل للعائلات التي تزور ماليزيا أول مرة.')}
+                      {t(
+                        'الأقصر والأسهل للعائلات التي تزور ماليزيا أول مرة — من المطار إلى المطار مع سائق ومنسّق عربي.'
+                      )}
                     </p>
                   </div>
                 ) : null}
@@ -459,6 +502,17 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                   >
                     {price(product)}
                   </div>
+                  {product.comfortFrom ? (
+                    <p
+                      data-testid="package-comfort-tier"
+                      className={
+                        'mb-5 text-xs font-bold ' + (featured ? 'text-gold-200' : 'text-ocean-600')
+                      }
+                    >
+                      {t('فئة الراحة (4–5 نجوم) تبدأ من')}{' '}
+                      <span dir="ltr">{product.comfortFrom.toLocaleString('en-US')} MYR</span>
+                    </p>
+                  ) : null}
                   <ul className="mb-8 space-y-3 text-sm">
                     {product.includes.map((item) => {
                       const Icon = INCLUSION_ICONS[item.icon] ?? Check;

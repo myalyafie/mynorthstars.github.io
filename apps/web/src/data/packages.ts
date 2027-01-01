@@ -143,7 +143,7 @@ export const PACKAGES: readonly PackageInfo[] = [
     name: 'ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ',
     nameEn: 'Malaysia family heart – 5 days / 4 nights',
     country: 'ماليزيا',
-    priceMyr: 3900,
+    priceMyr: 3990,
     unit: TWO,
     summary: 'كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون',
     tags: ['عائلة', 'مدن', 'تلال', 'ملاهي']
@@ -153,7 +153,7 @@ export const PACKAGES: readonly PackageInfo[] = [
     name: 'ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ',
     nameEn: 'Malaysia highlands and west coast – 6 days / 5 nights',
     country: 'ماليزيا',
-    priceMyr: 4600,
+    priceMyr: 4890,
     unit: TWO,
     summary: 'إيبوه · كاميرون هايلاندز · بانكور',
     tags: ['عائلة', 'طبيعة', 'ساحل']
@@ -163,7 +163,7 @@ export const PACKAGES: readonly PackageInfo[] = [
     name: 'ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ',
     nameEn: 'Malaysia north and islands – 9 days / 8 nights',
     country: 'ماليزيا',
-    priceMyr: 6800,
+    priceMyr: 6990,
     unit: TWO,
     summary:
       'بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويُسعّر منفصلًا',
@@ -194,7 +194,7 @@ export const PACKAGES: readonly PackageInfo[] = [
     name: 'ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي)',
     nameEn: 'Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)',
     country: 'ماليزيا',
-    priceMyr: 4200,
+    priceMyr: 4390,
     unit: TWO,
     summary:
       'ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR',

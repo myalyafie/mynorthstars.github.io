@@ -144,17 +144,17 @@ describe('payment schemes', () => {
 describe('currency display', () => {
   it('converts from MYR', () => {
     expect(convert(100, 'MYR')).toBe(100);
-    expect(convert(100, 'SAR')).toBe(85);
-    expect(convert(100, 'USD')).toBe(23);
+    expect(convert(100, 'SAR')).toBe(90);
+    expect(convert(100, 'USD')).toBe(24);
   });
 
   it('keeps cents for small amounts', () => {
-    expect(convert(1, 'USD')).toBe(0.23);
+    expect(convert(1, 'USD')).toBe(0.24);
   });
 
   it('formats with the currency label', () => {
     expect(formatMoney(4900, 'MYR')).toBe('4,900 ر.م');
-    expect(formatMoney(4900, 'SAR')).toBe('4,165 ر.س');
+    expect(formatMoney(4900, 'SAR')).toBe('4,410 ر.س');
   });
 });
 

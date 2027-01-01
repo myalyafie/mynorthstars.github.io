@@ -59,6 +59,8 @@ export interface PackageProduct extends ProductBase {
   pacingNote?: string;
   /** Domestic-flight / transfer clarification shown on the package card. */
   transferNote?: string;
+  /** Optional Comfort (4–5★) upgrade starting price in MYR. */
+  comfortFrom?: number;
   /** One of the three recommended starter packages shown first. */
   starter?: boolean;
   featured?: boolean;
@@ -248,7 +250,8 @@ export const PACKAGES: readonly PackageProduct[] = [
     tier: 'المدن والتلال',
     title: 'قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ',
     cities: 'كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون',
-    myr: 3900,
+    myr: 3990,
+    comfortFrom: 5490,
     priceUnit: 'two-travellers',
     badge: 'الأفضل للعائلات',
     starter: true,
@@ -270,7 +273,8 @@ export const PACKAGES: readonly PackageProduct[] = [
     tier: 'المرتفعات والجانب الغربي',
     title: 'المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ',
     cities: 'إيبوه · كاميرون هايلاندز · بانكور',
-    myr: 4600,
+    myr: 4890,
+    comfortFrom: 6590,
     priceUnit: 'two-travellers',
     badge: 'طبيعة وهدوء',
     starter: true,
@@ -292,7 +296,8 @@ export const PACKAGES: readonly PackageProduct[] = [
     tier: 'الشمال والجزر',
     title: 'الشمال والجزر – 9 أيام / 8 ليالٍ',
     cities: 'بينانغ · لنكاوي · ريدانغ',
-    myr: 6800,
+    myr: 6990,
+    comfortFrom: 9490,
     priceUnit: 'two-travellers',
     badge: 'الأكثر طلبًا للعائلات',
     pacingNote:
@@ -359,7 +364,7 @@ export const PACKAGES: readonly PackageProduct[] = [
     tier: 'الجزر الشرقية',
     title: 'بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي)',
     cities: 'ميناء كوالا بيسوت (Kuala Besut Jetty) · جزر بيرهنتيان',
-    myr: 4200,
+    myr: 4390,
     priceUnit: 'two-travellers',
     badge: 'موسمي: منتصف أكتوبر–مارس',
     pacingNote:

@@ -32,6 +32,14 @@ test('hero and package cards lead with a Malaysia-only WhatsApp concierge', asyn
   expect(message).toContain('عدد الأفراد');
   expect(message).toContain('تاريخ السفر');
 
+  // Airport-to-airport positioning, starter pricing and family-size guide.
+  const familyGuide = page.getByTestId('family-size-guide');
+  await expect(familyGuide).toContainText('MPV');
+  await expect(familyGuide).toContainText('Staria');
+  const coreStarter = page.locator('[data-product-id="malaysia-9"]');
+  await expect(coreStarter).toContainText('3,990');
+  await expect(coreStarter).toContainText('5,490 MYR');
+
   // Pricing basis, pacing warning and seasonal island warning are visible.
   const islands = page.locator('[data-product-id="malaysia-11"]');
   await expect(islands).toContainText('9 أيام / 8 ليالٍ');

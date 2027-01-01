@@ -64,7 +64,7 @@ Malaysia-only Arabic concierge".
   - `malaysia-13` (5D/4N): Kota Kinabalu · Kundasang · Kinabalu Park
   - `malaysia-14` (5D/4N, seasonal): Kuala Terengganu · Perhentian Islands
 - **Pacing honesty:** `malaysia-11` (Penang · Langkawi · Redang) was stretched
-  to **9D/8N** (MYR 6,800) and displays a fast-pace warning recommending an
+  to **9D/8N** (MYR 6,990 in the Round 4 price ladder) and displays a fast-pace warning recommending an
   extra rest day or only two islands with children. `malaysia-14` displays its
   monsoon/closure warning.
 - **Pricing clarity:** two-traveller package prices are now labelled
@@ -97,6 +97,29 @@ Malaysia-only Arabic concierge".
   remains the primary CTA everywhere.
 - **Repo hygiene:** legacy outbound URLs are redirected by Pages middleware;
   `robots.txt` and `sitemap.xml` are served live for Search Console.
+
+## Round 4 pricing & conversion tuning
+
+Target segment: middle-to-upper-middle-class Arab families who pay for a
+zero-stress, airport-to-airport Arabic-hosted trip.
+
+- **Price anchors (total for 2 adults):**
+  - `malaysia-9` → **MYR 3,990** standard · Comfort 4–5★ from **MYR 5,490**
+  - `malaysia-10` → **MYR 4,890** standard · Comfort from **MYR 6,590**
+  - `malaysia-11` → **MYR 6,990** standard · Comfort from **MYR 9,490**
+  - `malaysia-14` → **MYR 4,390** seasonal
+- **FX references:** indicative 1 MYR ≈ 0.90 SAR ≈ 0.88 AED ≈ 0.24 USD
+  (charged in MYR); the site's display converter uses the same references.
+- **Positioning:** hero, starter block and pricing notes now lead with
+  "من المطار إلى المطار — سائق ومنسّق عربي يتولى كل التفاصيل في ماليزيا".
+- **Family Size Quick Guide:** four scannable rows under the pricing note:
+  - 2 adults → private sedan, base price shown
+  - 3–4 travellers → private MPV, WhatsApp quote
+  - 5–7 travellers → spacious family van / Staria, WhatsApp quote
+  - 8+ travellers → minibus / Coaster, WhatsApp quote
+  - One pre-filled WhatsApp CTA at the end of the guide.
+- **Synced data:** `packages.ts`, chatbot fallback, knowledge snapshot and
+  EN/MS dictionaries updated.
 
 ## Verification
 
