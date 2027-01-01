@@ -29,17 +29,12 @@ const QUICK_LINKS = [
 
 const DESTINATION_LINKS = [
   { label: 'ماليزيا', href: '/destinations/malaysia/' },
-  { label: 'إندونيسيا', href: '/destinations/indonesia/' },
-  { label: 'تايلاند', href: '/destinations/thailand/' },
-  { label: 'سنغافورة', href: '/destinations/singapore/' },
-  { label: 'تركيا', href: '/destinations/turkey/' },
-  { label: 'المالديف', href: '/destinations/maldives/' },
-  { label: 'سريلانكا', href: '/destinations/sri-lanka/' },
-  { label: 'فيتنام', href: '/destinations/vietnam/' },
-  { label: 'مصر', href: '/destinations/egypt/' },
-  { label: 'الصين', href: '/destinations/china/' },
-  { label: 'بريطانيا', href: '/destinations/united-kingdom/' },
-  { label: 'روسيا', href: '/destinations/russia/' }
+  { label: 'كوالالمبور', href: '/destinations/malaysia/kuala-lumpur/' },
+  { label: 'لنكاوي', href: '/destinations/malaysia/langkawi/' },
+  { label: 'بينانج', href: '/destinations/malaysia/penang/' },
+  { label: 'جنتنغ هايلاندز', href: '/destinations/malaysia/genting-highlands/' },
+  { label: 'كاميرون هايلاندز', href: '/destinations/malaysia/cameron-highlands/' },
+  { label: 'كوتا كينابالو', href: '/destinations/malaysia/kota-kinabalu/' }
 ] as const;
 
 export function TravelFooter({ locale }: { locale: Locale }) {
@@ -91,7 +86,7 @@ export function TravelFooter({ locale }: { locale: Locale }) {
             </div>
             <p className="mb-3 text-sm leading-relaxed text-sand-100/60">
               {t(
-                'وكالة سياحة فاخرة للمسافرين الناطقين بالعربية، مقرها كوالالمبور، تصمم رحلات مخصصة إلى ماليزيا وجنوب شرق آسيا وتركيا وأكثر.'
+                'فريق محلي في كوالالمبور يرتّب للعائلات الناطقة بالعربية رحلات داخل ماليزيا فقط: إقامة، تنقلات بسائق عربي، جولات هادئة، ودعم مباشر عبر واتساب.'
               )}
             </p>
             <p className="mb-4 text-sm text-sand-100/60" dir="ltr">

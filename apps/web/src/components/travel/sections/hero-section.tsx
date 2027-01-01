@@ -1,14 +1,19 @@
-import { PlayCircle, Search, ShieldCheck, Star, Users } from 'lucide-react';
+import { MessageCircle, PlayCircle, ShieldCheck, Star, Users } from 'lucide-react';
 
 import { translate, type Locale } from '@northstars/i18n';
+
+import { whatsappHref } from '@/catalogue';
 
 import { SearchWidget } from '../search-widget';
 
 const TRUST = [
-  { icon: ShieldCheck, label: 'رحلات معتمدة حلال 100%' },
-  { icon: Star, label: 'مرشدون ناطقون بالعربية' },
-  { icon: Users, label: 'مكتب في كوالالمبور (KLCC)' }
+  { icon: ShieldCheck, label: 'تنسيق محلي داخل ماليزيا فقط' },
+  { icon: Star, label: 'سائقون ومنسّقون ناطقون بالعربية' },
+  { icon: Users, label: 'دعم مباشر عبر واتساب من كوالالمبور' }
 ] as const;
+
+const CONCIERGE_MESSAGE =
+  'السلام عليكم، أرغب بترتيب رحلة عائلية داخل ماليزيا. عدد الأفراد: … · تاريخ السفر التقريبي: … · الوجهات المقترحة: …';
 
 export function HeroSection({ locale }: { locale: Locale }) {
   const t = (source: string) => translate(source, locale);
@@ -29,29 +34,31 @@ export function HeroSection({ locale }: { locale: Locale }) {
             {t('وجهتكم القادمة تبدأ من هنا')}
           </p>
           <h1 className="mb-7 font-display text-4xl font-black sm:text-5xl md:text-6xl">
-            {t('اكتشفوا العالم مع اليافعي:')}
+            {t('اكتشفوا ماليزيا مع اليافعي:')}
             <br />
-            <span className="text-gold-300">{t('رحلات فاخرة')}</span> {t('بلا حدود')}
+            <span className="text-gold-300">{t('ضيافة عربية')}</span> {t('من الوصول إلى المغادرة')}
           </h1>
           <p className="mb-10 max-w-2xl text-lg leading-relaxed text-sand-100/90 md:text-xl">
             {t(
-              'من أبراج كوالالمبور وجزر لنكاوي إلى تايلاند وإندونيسيا وسنغافورة وتركيا — نصمم للمسافر العربي رحلات مخصصة بمراعاة كاملة لثقافتكم واحتياجاتكم، مع مرشدين ناطقين بالعربية وبرامج معتمدة حلال.'
+              'من أبراج كوالالمبور وبوتراجايا إلى جنتنغ وصنواي لاجون، ثم كاميرون وميلاكا وبورت ديكسون، وبينانغ ولنكاوي وريدانغ — نرتّب إقامتكم وتنقلاتكم وجولاتكم داخل ماليزيا فقط، مع سائق أو منسّق ناطق بالعربية ودعم مباشر عبر واتساب.'
             )}
           </p>
           <div className="flex flex-wrap gap-4">
             <a
-              href="#search-widget"
+              href={whatsappHref(CONCIERGE_MESSAGE)}
+              target="_blank"
+              rel="noopener"
               className="inline-flex items-center gap-2 rounded-full bg-gold-400 px-7 py-4 font-display text-lg font-bold text-ocean-900 shadow-gold transition-colors hover:bg-gold-500"
             >
-              <Search className="h-5 w-5" aria-hidden="true" />
-              {t('ابحث عن رحلتك')}
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+              {t('تحدثوا مع المنسّق عبر واتساب')}
             </a>
             <a
               href="#packages"
               className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-7 py-4 font-display text-lg font-bold backdrop-blur transition-colors hover:bg-white/20"
             >
               <PlayCircle className="h-5 w-5" aria-hidden="true" />
-              {t('استعرض الباقات')}
+              {t('استعرض باقات ماليزيا')}
             </a>
           </div>
 

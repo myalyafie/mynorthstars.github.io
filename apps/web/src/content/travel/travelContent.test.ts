@@ -63,7 +63,7 @@ describe('travel content hub', () => {
     expect(paths).toContain('blog/best-time-to-visit-malaysia');
     expect(paths).toContain('hotels/impiana-klcc');
     expect(paths).toContain('places/petronas-twin-towers');
-    expect(paths.length).toBeGreaterThan(100);
+    expect(paths.length).toBeGreaterThan(30);
     for (const path of paths) {
       for (const locale of ['ar', 'en', 'ms'] as const) {
         const route = resolveTravelContent(path, locale);

@@ -21,11 +21,7 @@ export interface NavigationTarget {
 }
 
 const COUNTRY_LABELS: Record<string, { ar: string; en: string }> = {
-  malaysia: { ar: 'ماليزيا', en: 'Malaysia' },
-  thailand: { ar: 'تايلاند', en: 'Thailand' },
-  indonesia: { ar: 'إندونيسيا', en: 'Indonesia' },
-  singapore: { ar: 'سنغافورة', en: 'Singapore' },
-  turkey: { ar: 'تركيا', en: 'Turkey' }
+  malaysia: { ar: 'ماليزيا', en: 'Malaysia' }
 };
 
 const targets: Record<string, NavigationTarget> = {

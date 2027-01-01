@@ -22,8 +22,10 @@ describe('Chin-Chao package catalogue', () => {
     const byArabic = findPackagesInText('أنصحك بماليزيا · 7 أيام / 6 ليالٍ لأنها مناسبة');
     expect(byArabic.map((p) => p.id)).toEqual(['malaysia-0']);
 
-    const byEnglish = findPackagesInText('Try the Cappadocia 4 days / 3 nights option.');
-    expect(byEnglish.map((p) => p.id)).toEqual(['turkey-2']);
+    const byEnglish = findPackagesInText(
+      'Try the Malaysia family heart – 5 days / 4 nights option.'
+    );
+    expect(byEnglish.map((p) => p.id)).toEqual(['malaysia-9']);
 
     expect(findPackagesInText('مرحبا كيف حالك')).toEqual([]);
   });
@@ -57,8 +59,12 @@ describe('Chin-Chao package catalogue', () => {
   });
 
   it('resolves packages by id and formats a price label', () => {
-    const pkg = packageById('thailand-2');
-    expect(pkg?.name).toContain('تايلاند');
-    expect(priceLabel(pkg!)).toContain('9,599 RM');
+    const pkg = packageById('malaysia-11');
+    expect(pkg?.name).toContain('ماليزيا');
+    expect(priceLabel(pkg!)).toContain('6,200 RM');
+  });
+
+  it('keeps the assistant catalogue Malaysia-only', () => {
+    expect(PACKAGES.every((p) => p.country === 'ماليزيا')).toBe(true);
   });
 });

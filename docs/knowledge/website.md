@@ -195,10 +195,6 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - group: مجموعة اليافعي (/group/)
 - travel-guide: دليل السفر (/travel-guide/)
 - tab-malaysia: تبويب ماليزيا (/travel/?tab=malaysia#packages)
-- tab-thailand: تبويب تايلاند (/travel/?tab=thailand#packages)
-- tab-indonesia: تبويب إندونيسيا (/travel/?tab=indonesia#packages)
-- tab-singapore: تبويب سنغافورة (/travel/?tab=singapore#packages)
-- tab-turkey: تبويب تركيا (/travel/?tab=turkey#packages)
 - pkg-malaysia-0: ماليزيا · 7 أيام / 6 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-0)
 - pkg-malaysia-1: ماليزيا · 8 أيام / 7 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-1)
 - pkg-malaysia-2: ماليزيا · 10 أيام / 9 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-2)
@@ -208,26 +204,9 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - pkg-malaysia-6: باقة الاستكشاف (/ventures/#pkg-malaysia-6)
 - pkg-malaysia-7: جولة استكشاف السكن الثاني في ماليزيا (/ventures/#pkg-malaysia-7)
 - pkg-malaysia-8: باقة الجولة الإسلامية – 7 أيام / 6 ليالٍ (/ventures/#pkg-malaysia-8)
-- pkg-thailand-0: تايلاند · 7 أيام / 6 ليالٍ (/travel/?tab=thailand#pkg-thailand-0)
-- pkg-thailand-1: تايلاند · 8 أيام / 7 ليالٍ (/travel/?tab=thailand#pkg-thailand-1)
-- pkg-thailand-2: تايلاند · 10 أيام / 9 ليالٍ (/travel/?tab=thailand#pkg-thailand-2)
-- pkg-thailand-3: بانكوك السريعة – 4 أيام / 3 ليالٍ (/travel/?tab=thailand#pkg-thailand-3)
-- pkg-indonesia-0: إندونيسيا · 7 أيام / 6 ليالٍ (/travel/?tab=indonesia#pkg-indonesia-0)
-- pkg-indonesia-1: إندونيسيا · 8 أيام / 7 ليالٍ (/travel/?tab=indonesia#pkg-indonesia-1)
-- pkg-indonesia-2: إندونيسيا · 10 أيام / 9 ليالٍ (/travel/?tab=indonesia#pkg-indonesia-2)
-- pkg-indonesia-3: بالي السريعة – 4 أيام / 3 ليالٍ (/travel/?tab=indonesia#pkg-indonesia-3)
-- pkg-singapore-0: سنغافورة · 5 أيام / 4 ليالٍ (/travel/?tab=singapore#pkg-singapore-0)
-- pkg-singapore-1: سنغافورة السريعة – 3 أيام / ليلتان (/travel/?tab=singapore#pkg-singapore-1)
-- pkg-turkey-0: تركيا · اسطنبول – 7 أيام / 6 ليالٍ (/travel/?tab=turkey#pkg-turkey-0)
-- pkg-turkey-1: تركيا · طرابزون – 7 أيام / 6 ليالٍ (/travel/?tab=turkey#pkg-turkey-1)
-- pkg-turkey-2: تركيا · كابادوكيا – 4 أيام / 3 ليالٍ (/travel/?tab=turkey#pkg-turkey-2)
-- pkg-maldives-0: المالديف · 5 أيام / 4 ليالٍ (/travel/?tab=maldives#pkg-maldives-0)
-- pkg-srilanka-0: سريلانكا · 7 أيام / 6 ليالٍ (/travel/?tab=srilanka#pkg-srilanka-0)
-- pkg-vietnam-0: فيتنام · 7 أيام / 6 ليالٍ (/travel/?tab=vietnam#pkg-vietnam-0)
-- pkg-egypt-0: مصر · 7 أيام / 6 ليالٍ (/travel/?tab=egypt#pkg-egypt-0)
-- pkg-china-0: الصين · 7 أيام / 6 ليالٍ (/travel/?tab=china#pkg-china-0)
-- pkg-uk-0: بريطانيا · لندن – 6 أيام / 5 ليالٍ (/travel/?tab=uk#pkg-uk-0)
-- pkg-russia-0: روسيا · موسكو وسانت بطرسبرغ – 7 أيام / 6 ليالٍ (/travel/?tab=russia#pkg-russia-0)
+- pkg-malaysia-9: ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-9)
+- pkg-malaysia-10: ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-10)
+- pkg-malaysia-11: ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-11)
 - pkg-services-0: جولة الطعام الحلال (/travel/#svc-services-0)
 - pkg-services-1: سائق خاص ليوم كامل (/travel/#svc-services-1)
 - pkg-services-2: تخطيط رحلة مخصص (/travel/#svc-services-2)
@@ -253,10 +232,6 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - group: Alyafie Group (/group/)
 - travel-guide: Travel guide (/travel-guide/)
 - tab-malaysia: Malaysia tab (/travel/?tab=malaysia#packages)
-- tab-thailand: Thailand tab (/travel/?tab=thailand#packages)
-- tab-indonesia: Indonesia tab (/travel/?tab=indonesia#packages)
-- tab-singapore: Singapore tab (/travel/?tab=singapore#packages)
-- tab-turkey: Turkey tab (/travel/?tab=turkey#packages)
 - pkg-malaysia-0: Malaysia 7 days / 6 nights (/travel/?tab=malaysia#pkg-malaysia-0)
 - pkg-malaysia-1: Malaysia 8 days / 7 nights (/travel/?tab=malaysia#pkg-malaysia-1)
 - pkg-malaysia-2: Malaysia 10 days / 9 nights (/travel/?tab=malaysia#pkg-malaysia-2)
@@ -266,26 +241,9 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - pkg-malaysia-6: Explorer package (/ventures/#pkg-malaysia-6)
 - pkg-malaysia-7: Malaysia second-home scouting tour (/ventures/#pkg-malaysia-7)
 - pkg-malaysia-8: Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights (/ventures/#pkg-malaysia-8)
-- pkg-thailand-0: Thailand 7 days / 6 nights (/travel/?tab=thailand#pkg-thailand-0)
-- pkg-thailand-1: Thailand 8 days / 7 nights (/travel/?tab=thailand#pkg-thailand-1)
-- pkg-thailand-2: Thailand 10 days / 9 nights (/travel/?tab=thailand#pkg-thailand-2)
-- pkg-thailand-3: Bangkok express 4 days / 3 nights (/travel/?tab=thailand#pkg-thailand-3)
-- pkg-indonesia-0: Indonesia 7 days / 6 nights (/travel/?tab=indonesia#pkg-indonesia-0)
-- pkg-indonesia-1: Indonesia 8 days / 7 nights (/travel/?tab=indonesia#pkg-indonesia-1)
-- pkg-indonesia-2: Indonesia 10 days / 9 nights (/travel/?tab=indonesia#pkg-indonesia-2)
-- pkg-indonesia-3: Bali express 4 days / 3 nights (/travel/?tab=indonesia#pkg-indonesia-3)
-- pkg-singapore-0: Singapore 5 days / 4 nights (/travel/?tab=singapore#pkg-singapore-0)
-- pkg-singapore-1: Singapore express 3 days / 2 nights (/travel/?tab=singapore#pkg-singapore-1)
-- pkg-turkey-0: Turkey Istanbul 7 days / 6 nights (/travel/?tab=turkey#pkg-turkey-0)
-- pkg-turkey-1: Turkey Trabzon 7 days / 6 nights (/travel/?tab=turkey#pkg-turkey-1)
-- pkg-turkey-2: Turkey Cappadocia 4 days / 3 nights (/travel/?tab=turkey#pkg-turkey-2)
-- pkg-maldives-0: Maldives 5 days / 4 nights (/travel/?tab=maldives#pkg-maldives-0)
-- pkg-srilanka-0: Sri Lanka 7 days / 6 nights (/travel/?tab=srilanka#pkg-srilanka-0)
-- pkg-vietnam-0: Vietnam 7 days / 6 nights (/travel/?tab=vietnam#pkg-vietnam-0)
-- pkg-egypt-0: Egypt 7 days / 6 nights (/travel/?tab=egypt#pkg-egypt-0)
-- pkg-china-0: China 7 days / 6 nights (/travel/?tab=china#pkg-china-0)
-- pkg-uk-0: United Kingdom London 6 days / 5 nights (/travel/?tab=uk#pkg-uk-0)
-- pkg-russia-0: Russia Moscow and St Petersburg 7 days / 6 nights (/travel/?tab=russia#pkg-russia-0)
+- pkg-malaysia-9: Malaysia family heart – 5 days / 4 nights (/travel/?tab=malaysia#pkg-malaysia-9)
+- pkg-malaysia-10: Malaysia highlands and coast – 6 days / 5 nights (/travel/?tab=malaysia#pkg-malaysia-10)
+- pkg-malaysia-11: Malaysia north and islands – 8 days / 7 nights (/travel/?tab=malaysia#pkg-malaysia-11)
 - pkg-services-0: Halal food tour (/travel/#svc-services-0)
 - pkg-services-1: Private driver for a full day (/travel/#svc-services-1)
 - pkg-services-2: Custom trip planning (/travel/#svc-services-2)
@@ -410,265 +368,44 @@ Malaysia second-home scouting tour | Malaysia | 2500 RM | Pay in full or 20% dep
 
 Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights | Malaysia | 2200 RM | Pay in full or 20% deposit. Book: /ventures/#pkg-malaysia-8 or WhatsApp +60 11-5782 9925.
 
-## Thailand 7 days / 6 nights
+## Malaysia family heart – 5 days / 4 nights
 
-- id: `package-thailand-0`
-- tags: تايلاند · 7 أيام / 6 ليالٍ, Thailand 7 days / 6 nights, تايلاند, Thailand, بانكوك · فوكت, عائلة, شاطئ, شهر عسل
-
-**AR**
-
-تايلاند · 7 أيام / 6 ليالٍ (Thailand 7 days / 6 nights) | تايلاند | 5199 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | بانكوك · فوكت. الحجز والدفع: /?tab=thailand#pkg-thailand-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Thailand 7 days / 6 nights | Thailand | 5199 RM | Pay in full or 20% deposit. Book: /?tab=thailand#pkg-thailand-0 or WhatsApp +60 11-5782 9925.
-
-## Thailand 8 days / 7 nights
-
-- id: `package-thailand-1`
-- tags: تايلاند · 8 أيام / 7 ليالٍ, Thailand 8 days / 7 nights, تايلاند, Thailand, بانكوك · فوكت · كرابي, عائلة, شاطئ, شهر عسل
+- id: `package-malaysia-9`
+- tags: ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ, Malaysia family heart – 5 days / 4 nights, ماليزيا, Malaysia, كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون, عائلة, مدن, تلال, ملاهي
 
 **AR**
 
-تايلاند · 8 أيام / 7 ليالٍ (Thailand 8 days / 7 nights) | تايلاند | 5999 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | بانكوك · فوكت · كرابي. الحجز والدفع: /?tab=thailand#pkg-thailand-1 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (Malaysia family heart – 5 days / 4 nights) | ماليزيا | 3900 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-9 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Thailand 8 days / 7 nights | Thailand | 5999 RM | Pay in full or 20% deposit. Book: /?tab=thailand#pkg-thailand-1 or WhatsApp +60 11-5782 9925.
+Malaysia family heart – 5 days / 4 nights | Malaysia | 3900 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-9 or WhatsApp +60 11-5782 9925.
 
-## Thailand 10 days / 9 nights
+## Malaysia highlands and coast – 6 days / 5 nights
 
-- id: `package-thailand-2`
-- tags: تايلاند · 10 أيام / 9 ليالٍ, Thailand 10 days / 9 nights, تايلاند, Thailand, بانكوك · فوكت · كرابي · شنغماي أو كوه ساموي – الأكثر شمولًا, شامل, شهر عسل, عائلة
+- id: `package-malaysia-10`
+- tags: ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ, Malaysia highlands and coast – 6 days / 5 nights, ماليزيا, Malaysia, كاميرون هايلاندز · ميلاكا · بورت ديكسون, عائلة, طبيعة, ساحل
 
 **AR**
 
-تايلاند · 10 أيام / 9 ليالٍ (Thailand 10 days / 9 nights) | تايلاند | 9599 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | بانكوك · فوكت · كرابي · شنغماي أو كوه ساموي – الأكثر شمولًا. الحجز والدفع: /?tab=thailand#pkg-thailand-2 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ (Malaysia highlands and coast – 6 days / 5 nights) | ماليزيا | 4600 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | كاميرون هايلاندز · ميلاكا · بورت ديكسون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-10 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Thailand 10 days / 9 nights | Thailand | 9599 RM | Pay in full or 20% deposit. Book: /?tab=thailand#pkg-thailand-2 or WhatsApp +60 11-5782 9925.
+Malaysia highlands and coast – 6 days / 5 nights | Malaysia | 4600 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-10 or WhatsApp +60 11-5782 9925.
 
-## Bangkok express 4 days / 3 nights
+## Malaysia north and islands – 8 days / 7 nights
 
-- id: `package-thailand-3`
-- tags: بانكوك السريعة – 4 أيام / 3 ليالٍ, Bangkok express 4 days / 3 nights, تايلاند, Thailand, بانكوك · الأسواق العائمة · المعابد – فندق 3 نجوم, قصيرة, اقتصادي, عائلة
+- id: `package-malaysia-11`
+- tags: ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ, Malaysia north and islands – 8 days / 7 nights, ماليزيا, Malaysia, بينانغ · لنكاوي · ريدانغ, عائلة, جزر, شاطئ
 
 **AR**
 
-بانكوك السريعة – 4 أيام / 3 ليالٍ (Bangkok express 4 days / 3 nights) | تايلاند | 2200 RM للشخصين | بانكوك · الأسواق العائمة · المعابد – فندق 3 نجوم. الحجز والدفع: /?tab=thailand#pkg-thailand-3 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ (Malaysia north and islands – 8 days / 7 nights) | ماليزيا | 6200 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | بينانغ · لنكاوي · ريدانغ. الحجز والدفع: /?tab=malaysia#pkg-malaysia-11 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Bangkok express 4 days / 3 nights | Thailand | 2200 RM | Pay in full or 20% deposit. Book: /?tab=thailand#pkg-thailand-3 or WhatsApp +60 11-5782 9925.
-
-## Indonesia 7 days / 6 nights
-
-- id: `package-indonesia-0`
-- tags: إندونيسيا · 7 أيام / 6 ليالٍ, Indonesia 7 days / 6 nights, إندونيسيا, Indonesia, جاكرتا · بالي, شاطئ, شهر عسل, عائلة
-
-**AR**
-
-إندونيسيا · 7 أيام / 6 ليالٍ (Indonesia 7 days / 6 nights) | إندونيسيا | 5299 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | جاكرتا · بالي. الحجز والدفع: /?tab=indonesia#pkg-indonesia-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Indonesia 7 days / 6 nights | Indonesia | 5299 RM | Pay in full or 20% deposit. Book: /?tab=indonesia#pkg-indonesia-0 or WhatsApp +60 11-5782 9925.
-
-## Indonesia 8 days / 7 nights
-
-- id: `package-indonesia-1`
-- tags: إندونيسيا · 8 أيام / 7 ليالٍ, Indonesia 8 days / 7 nights, إندونيسيا, Indonesia, جاكرتا · بالي · بونشاك, شاطئ, طبيعة, عائلة
-
-**AR**
-
-إندونيسيا · 8 أيام / 7 ليالٍ (Indonesia 8 days / 7 nights) | إندونيسيا | 6199 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | جاكرتا · بالي · بونشاك. الحجز والدفع: /?tab=indonesia#pkg-indonesia-1 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Indonesia 8 days / 7 nights | Indonesia | 6199 RM | Pay in full or 20% deposit. Book: /?tab=indonesia#pkg-indonesia-1 or WhatsApp +60 11-5782 9925.
-
-## Indonesia 10 days / 9 nights
-
-- id: `package-indonesia-2`
-- tags: إندونيسيا · 10 أيام / 9 ليالٍ, Indonesia 10 days / 9 nights, إندونيسيا, Indonesia, جاكرتا · بالي · بونشاك · باندونج – الأكثر شمولًا, شامل, شهر عسل, عائلة
-
-**AR**
-
-إندونيسيا · 10 أيام / 9 ليالٍ (Indonesia 10 days / 9 nights) | إندونيسيا | 8599 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | جاكرتا · بالي · بونشاك · باندونج – الأكثر شمولًا. الحجز والدفع: /?tab=indonesia#pkg-indonesia-2 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Indonesia 10 days / 9 nights | Indonesia | 8599 RM | Pay in full or 20% deposit. Book: /?tab=indonesia#pkg-indonesia-2 or WhatsApp +60 11-5782 9925.
-
-## Bali express 4 days / 3 nights
-
-- id: `package-indonesia-3`
-- tags: بالي السريعة – 4 أيام / 3 ليالٍ, Bali express 4 days / 3 nights, إندونيسيا, Indonesia, بالي · أوبود · شاطئ كوتا · معبد أولواتو, قصيرة, شاطئ, شهر عسل
-
-**AR**
-
-بالي السريعة – 4 أيام / 3 ليالٍ (Bali express 4 days / 3 nights) | إندونيسيا | 2400 RM للشخصين | بالي · أوبود · شاطئ كوتا · معبد أولواتو. الحجز والدفع: /?tab=indonesia#pkg-indonesia-3 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Bali express 4 days / 3 nights | Indonesia | 2400 RM | Pay in full or 20% deposit. Book: /?tab=indonesia#pkg-indonesia-3 or WhatsApp +60 11-5782 9925.
-
-## Singapore 5 days / 4 nights
-
-- id: `package-singapore-0`
-- tags: سنغافورة · 5 أيام / 4 ليالٍ, Singapore 5 days / 4 nights, سنغافورة, Singapore, سنغافورة – فندق + سائق خاص + استقبال مطار, مدينة, عائلة, قصيرة
-
-**AR**
-
-سنغافورة · 5 أيام / 4 ليالٍ (Singapore 5 days / 4 nights) | سنغافورة | 5699 RM للشخصين | سنغافورة – فندق + سائق خاص + استقبال مطار. الحجز والدفع: /?tab=singapore#pkg-singapore-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Singapore 5 days / 4 nights | Singapore | 5699 RM | Pay in full or 20% deposit. Book: /?tab=singapore#pkg-singapore-0 or WhatsApp +60 11-5782 9925.
-
-## Singapore express 3 days / 2 nights
-
-- id: `package-singapore-1`
-- tags: سنغافورة السريعة – 3 أيام / ليلتان, Singapore express 3 days / 2 nights, سنغافورة, Singapore, مارينا باي · جزيرة سنتوسا – فندق 3 نجوم, قصيرة, اقتصادي, مدينة
-
-**AR**
-
-سنغافورة السريعة – 3 أيام / ليلتان (Singapore express 3 days / 2 nights) | سنغافورة | 1800 RM للشخصين | مارينا باي · جزيرة سنتوسا – فندق 3 نجوم. الحجز والدفع: /?tab=singapore#pkg-singapore-1 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Singapore express 3 days / 2 nights | Singapore | 1800 RM | Pay in full or 20% deposit. Book: /?tab=singapore#pkg-singapore-1 or WhatsApp +60 11-5782 9925.
-
-## Turkey Istanbul 7 days / 6 nights
-
-- id: `package-turkey-0`
-- tags: تركيا · اسطنبول – 7 أيام / 6 ليالٍ, Turkey Istanbul 7 days / 6 nights, تركيا, Turkey, اسطنبول – فندق + سائق خاص + استقبال مطار, تاريخي, عائلة, شهر عسل
-
-**AR**
-
-تركيا · اسطنبول – 7 أيام / 6 ليالٍ (Turkey Istanbul 7 days / 6 nights) | تركيا | 4799 RM للشخصين | اسطنبول – فندق + سائق خاص + استقبال مطار. الحجز والدفع: /?tab=turkey#pkg-turkey-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Turkey Istanbul 7 days / 6 nights | Turkey | 4799 RM | Pay in full or 20% deposit. Book: /?tab=turkey#pkg-turkey-0 or WhatsApp +60 11-5782 9925.
-
-## Turkey Trabzon 7 days / 6 nights
-
-- id: `package-turkey-1`
-- tags: تركيا · طرابزون – 7 أيام / 6 ليالٍ, Turkey Trabzon 7 days / 6 nights, تركيا, Turkey, طرابزون – طبيعة وبحر, طبيعة, عائلة, شهر عسل
-
-**AR**
-
-تركيا · طرابزون – 7 أيام / 6 ليالٍ (Turkey Trabzon 7 days / 6 nights) | تركيا | 4799 RM للشخصين | طرابزون – طبيعة وبحر. الحجز والدفع: /?tab=turkey#pkg-turkey-1 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Turkey Trabzon 7 days / 6 nights | Turkey | 4799 RM | Pay in full or 20% deposit. Book: /?tab=turkey#pkg-turkey-1 or WhatsApp +60 11-5782 9925.
-
-## Turkey Cappadocia 4 days / 3 nights
-
-- id: `package-turkey-2`
-- tags: تركيا · كابادوكيا – 4 أيام / 3 ليالٍ, Turkey Cappadocia 4 days / 3 nights, تركيا, Turkey, كابادوكيا · بالونات الهواء الساخن · وادي غوريم – فندق كهفي, مغامرة, شهر عسل, قصيرة
-
-**AR**
-
-تركيا · كابادوكيا – 4 أيام / 3 ليالٍ (Turkey Cappadocia 4 days / 3 nights) | تركيا | 3200 RM للشخصين | كابادوكيا · بالونات الهواء الساخن · وادي غوريم – فندق كهفي. الحجز والدفع: /?tab=turkey#pkg-turkey-2 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Turkey Cappadocia 4 days / 3 nights | Turkey | 3200 RM | Pay in full or 20% deposit. Book: /?tab=turkey#pkg-turkey-2 or WhatsApp +60 11-5782 9925.
-
-## Maldives 5 days / 4 nights
-
-- id: `package-maldives-0`
-- tags: المالديف · 5 أيام / 4 ليالٍ, Maldives 5 days / 4 nights, المالديف, Maldives, ماليه · فيَلّات مائية · شعاب مرجانية – إفطار وعشاء, شهر عسل, بحر, فخم
-
-**AR**
-
-المالديف · 5 أيام / 4 ليالٍ (Maldives 5 days / 4 nights) | المالديف | 6900 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | ماليه · فيَلّات مائية · شعاب مرجانية – إفطار وعشاء. الحجز والدفع: /?tab=maldives#pkg-maldives-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Maldives 5 days / 4 nights | Maldives | 6900 RM | Pay in full or 20% deposit. Book: /?tab=maldives#pkg-maldives-0 or WhatsApp +60 11-5782 9925.
-
-## Sri Lanka 7 days / 6 nights
-
-- id: `package-srilanka-0`
-- tags: سريلانكا · 7 أيام / 6 ليالٍ, Sri Lanka 7 days / 6 nights, سريلانكا, Sri Lanka, كولومبو · كاندي · نوراليا – مزارع شاي ومعابد, طبيعة, عائلة, اقتصادي
-
-**AR**
-
-سريلانكا · 7 أيام / 6 ليالٍ (Sri Lanka 7 days / 6 nights) | سريلانكا | 5200 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | كولومبو · كاندي · نوراليا – مزارع شاي ومعابد. الحجز والدفع: /?tab=srilanka#pkg-srilanka-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Sri Lanka 7 days / 6 nights | Sri Lanka | 5200 RM | Pay in full or 20% deposit. Book: /?tab=srilanka#pkg-srilanka-0 or WhatsApp +60 11-5782 9925.
-
-## Vietnam 7 days / 6 nights
-
-- id: `package-vietnam-0`
-- tags: فيتنام · 7 أيام / 6 ليالٍ, Vietnam 7 days / 6 nights, فيتنام, Vietnam, هانوي · خليج هالونغ · هوي أن, طبيعة, ثقافة, اقتصادي
-
-**AR**
-
-فيتنام · 7 أيام / 6 ليالٍ (Vietnam 7 days / 6 nights) | فيتنام | 5100 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | هانوي · خليج هالونغ · هوي أن. الحجز والدفع: /?tab=vietnam#pkg-vietnam-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Vietnam 7 days / 6 nights | Vietnam | 5100 RM | Pay in full or 20% deposit. Book: /?tab=vietnam#pkg-vietnam-0 or WhatsApp +60 11-5782 9925.
-
-## Egypt 7 days / 6 nights
-
-- id: `package-egypt-0`
-- tags: مصر · 7 أيام / 6 ليالٍ, Egypt 7 days / 6 nights, مصر, Egypt, القاهرة · شرم الشيخ – أهرامات وبحر, تاريخي, بحر, عائلة
-
-**AR**
-
-مصر · 7 أيام / 6 ليالٍ (Egypt 7 days / 6 nights) | مصر | 4800 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | القاهرة · شرم الشيخ – أهرامات وبحر. الحجز والدفع: /?tab=egypt#pkg-egypt-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Egypt 7 days / 6 nights | Egypt | 4800 RM | Pay in full or 20% deposit. Book: /?tab=egypt#pkg-egypt-0 or WhatsApp +60 11-5782 9925.
-
-## China 7 days / 6 nights
-
-- id: `package-china-0`
-- tags: الصين · 7 أيام / 6 ليالٍ, China 7 days / 6 nights, الصين, China, بكين · شنغهاي – سور الصين العظيم وأفق المدينة, تاريخي, تسوق, عائلة
-
-**AR**
-
-الصين · 7 أيام / 6 ليالٍ (China 7 days / 6 nights) | الصين | 6200 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | بكين · شنغهاي – سور الصين العظيم وأفق المدينة. الحجز والدفع: /?tab=china#pkg-china-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-China 7 days / 6 nights | China | 6200 RM | Pay in full or 20% deposit. Book: /?tab=china#pkg-china-0 or WhatsApp +60 11-5782 9925.
-
-## United Kingdom London 6 days / 5 nights
-
-- id: `package-uk-0`
-- tags: بريطانيا · لندن – 6 أيام / 5 ليالٍ, United Kingdom London 6 days / 5 nights, بريطانيا, United Kingdom, لندن – فندق 4 نجوم + جولات المدينة, عائلة, ثقافة, تسوق
-
-**AR**
-
-بريطانيا · لندن – 6 أيام / 5 ليالٍ (United Kingdom London 6 days / 5 nights) | بريطانيا | 7400 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | لندن – فندق 4 نجوم + جولات المدينة. الحجز والدفع: /?tab=uk#pkg-uk-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-United Kingdom London 6 days / 5 nights | United Kingdom | 7400 RM | Pay in full or 20% deposit. Book: /?tab=uk#pkg-uk-0 or WhatsApp +60 11-5782 9925.
-
-## Russia Moscow and St Petersburg 7 days / 6 nights
-
-- id: `package-russia-0`
-- tags: روسيا · موسكو وسانت بطرسبرغ – 7 أيام / 6 ليالٍ, Russia Moscow and St Petersburg 7 days / 6 nights, روسيا, Russia, موسكو · سانت بطرسبرغ – الساحة الحمراء ومتحف الإرميتاج, ثقافة, تاريخي, عائلة
-
-**AR**
-
-روسيا · موسكو وسانت بطرسبرغ – 7 أيام / 6 ليالٍ (Russia Moscow and St Petersburg 7 days / 6 nights) | روسيا | 6600 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | موسكو · سانت بطرسبرغ – الساحة الحمراء ومتحف الإرميتاج. الحجز والدفع: /?tab=russia#pkg-russia-0 أو عبر واتساب +60 11-5782 9925.
-
-**EN**
-
-Russia Moscow and St Petersburg 7 days / 6 nights | Russia | 6600 RM | Pay in full or 20% deposit. Book: /?tab=russia#pkg-russia-0 or WhatsApp +60 11-5782 9925.
+Malaysia north and islands – 8 days / 7 nights | Malaysia | 6200 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-11 or WhatsApp +60 11-5782 9925.
 
 ## Halal food tour
 
@@ -1773,11 +1510,11 @@ I can see you're in a romantic mood! Settle your relationship first, then book a
 
 **AR**
 
-لباقة شهر العسل، هذه أفضل الخيارات للشخصين: بالي السريعة – 4 أيام / 3 ليالٍ — 2400 RM للشخصين، تركيا · كابادوكيا – 4 أيام / 3 ليالٍ — 3200 RM للشخصين، تركيا · اسطنبول – 7 أيام / 6 ليالٍ — 4799 RM للشخصين. أخبرني بالوجهة والتواريخ وسأساعدك في الحجز.
+لباقة شهر العسل، هذه أفضل الخيارات للشخصين: ماليزيا · 7 أيام / 6 ليالٍ — 4900 RM للشخصين، ماليزيا · 8 أيام / 7 ليالٍ — 5900 RM للشخصين، ماليزيا · 10 أيام / 9 ليالٍ — 7900 RM للشخصين. أخبرني بالوجهة والتواريخ وسأساعدك في الحجز.
 
 **EN**
 
-For a honeymoon, these are great couple options: Bali express 4 days / 3 nights — 2400 RM for two; Turkey Cappadocia 4 days / 3 nights — 3200 RM for two; Turkey Istanbul 7 days / 6 nights — 4799 RM for two. Tell me your destination and dates and I'll help you book.
+For a honeymoon, these are great couple options: Malaysia 7 days / 6 nights — 4900 RM for two; Malaysia 8 days / 7 nights — 5900 RM for two; Malaysia 10 days / 9 nights — 7900 RM for two. Tell me your destination and dates and I'll help you book.
 
 ## FAQ · Personal and intimate items
 

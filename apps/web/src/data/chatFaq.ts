@@ -960,32 +960,22 @@ const COUNTRY_KEYS: Array<{ country: string; en: string; keys: string[] }> = [
       'langkawi',
       'لنكاوي',
       'penang',
-      'بينانج'
-    ]
-  },
-  {
-    country: 'تايلاند',
-    en: 'Thailand',
-    keys: ['thailand', 'تايلاند', 'تايلند', 'bangkok', 'بانكوك', 'phuket', 'فوكيت']
-  },
-  {
-    country: 'إندونيسيا',
-    en: 'Indonesia',
-    keys: ['indonesia', 'اندونيسيا', 'bali', 'بالي', 'jakarta', 'جاكرتا']
-  },
-  { country: 'سنغافورة', en: 'Singapore', keys: ['singapore', 'سنغافورة', 'سنغافوره'] },
-  {
-    country: 'تركيا',
-    en: 'Turkey',
-    keys: [
-      'turkey',
-      'تركيا',
-      'istanbul',
-      'اسطنبول',
-      'trabzon',
-      'طرابزون',
-      'cappadocia',
-      'كابادوكيا'
+      'بينانج',
+      'putrajaya',
+      'بوتراجايا',
+      'genting',
+      'جنتنغ',
+      'cameron',
+      'كاميرون',
+      'melaka',
+      'malacca',
+      'ميلاكا',
+      'port dickson',
+      'بورت ديكسون',
+      'redang',
+      'ريدانغ',
+      'kota kinabalu',
+      'كوتا كينابالو'
     ]
   }
 ];

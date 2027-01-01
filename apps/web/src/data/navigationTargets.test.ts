@@ -34,10 +34,10 @@ describe('Chin-Chao navigation targets', () => {
 
   it('strips every tag and keeps the first valid target', () => {
     const { text, target } = splitGoTag(
-      'جرب [GO:does-not-exist] أو [GO:tab-turkey] [GO:pkg-turkey-0]'
+      'جرب [GO:does-not-exist] أو [GO:tab-malaysia] [GO:pkg-malaysia-0]'
     );
     expect(text).not.toContain('[GO:');
-    expect(target?.tabId).toBe('turkey');
+    expect(target?.tabId).toBe('malaysia');
   });
 
   it('points each service at its own card', () => {
@@ -63,7 +63,7 @@ describe('Chin-Chao navigation targets', () => {
 
   it('auto-jumps only for explicit navigation requests', () => {
     expect(isExplicitNavigationRequest('خذني إلى باقة ماليزيا')).toBe(true);
-    expect(isExplicitNavigationRequest('افتح تبويب تركيا')).toBe(true);
+    expect(isExplicitNavigationRequest('افتح تبويب ماليزيا')).toBe(true);
     expect(isExplicitNavigationRequest('أي باقة تناسب عائلة صغيرة؟')).toBe(false);
   });
 

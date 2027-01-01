@@ -57,20 +57,19 @@ describe('matchFaq', () => {
     expect(matchFaq('how much?')?.id).toBe('pricing');
   });
 
-  it('lists the real packages for a destination price question', () => {
-    const bali = matchFaq('how much for bali');
-    expect(bali?.id).toBe('packages-indonesia');
-    expect(bali?.answer.en).toContain('Bali express 4 days / 3 nights — 2400 RM');
-    expect(bali?.answer.en).not.toContain('3800');
-
-    const turkey = matchFaq('best package for turkey');
-    expect(turkey?.id).toBe('packages-turkey');
-    expect(turkey?.answer.en).toContain('Turkey Istanbul 7 days / 6 nights — 4799 RM');
-
+  it('lists the real Malaysia packages for a destination price question', () => {
     const malaysia = matchFaq('how much for a malaysia package');
     expect(malaysia?.id).toBe('packages-malaysia');
+    expect(malaysia?.answer.en).toContain('Malaysia family heart – 5 days / 4 nights');
+    expect(malaysia?.answer.en).toContain('3900 RM');
     // medical keeps priority over destination lookup
     expect(matchFaq('medical trip to malaysia')?.id).toBe('medical');
+    // out-of-scope destinations are no longer answered as package routes
+    expect(matchFaq('how much for bali')?.id).not.toBe('packages-indonesia');
+    expect(matchFaq('best package for turkey')?.id).not.toBe('packages-turkey');
+    expect(String(matchFaq('best package for turkey')?.answer.en ?? '')).not.toContain(
+      'Turkey Istanbul'
+    );
   });
 
   it('routes medical questions to the medical tourism answer', () => {

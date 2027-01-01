@@ -1,6 +1,8 @@
-// Adds the travel content hub URLs (destinations, cities, places, hotels,
-// offers, blog articles and the new info pages) to the static sitemap.
-// Idempotent: run after editing apps/web/src/content/travel/*.ts.
+// Keeps the Malaysia-only travel content hub URLs (destinations, cities,
+// places, hotels, offers, blog articles and the info pages) in the static
+// sitemap. Idempotent: run after editing apps/web/src/content/travel/*.ts.
+// Also removes stale travel URLs that are no longer generated (for example
+// outbound destinations retired when Travel became Malaysia-only).
 //
 // Usage: node scripts/sync-travel-sitemap.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,19 +22,44 @@ const [attractionsBlock, restOfPlaces] = placesSrc.split('export const RESTAURAN
 const [restaurantsBlock, mallsAndHotels] = restOfPlaces.split('export const MALLS');
 const [mallsBlock, hotelsBlock] = mallsAndHotels.split('export const HOTELS');
 
-const destSlugs = [...(destBlock || '').matchAll(/^\s{4}slug: '([^']+)'/gm)].map((m) => m[1]);
+const destSlugs = [...(destBlock || '').matchAll(/^\s{4}slug: '([^']+)'/gm)]
+  .map((m) => m[1])
+  .filter((slug) => slug === 'malaysia');
 const cities = [
   ...(citiesBlock || '').matchAll(/^\s{4}slug: '([^']+)',\s*\n\s{4}country: '([^']+)'/gm)
-].map((m) => ({ slug: m[1], country: m[2] }));
+]
+  .map((m) => ({ slug: m[1], country: m[2] }))
+  .filter((c) => c.country === 'malaysia');
+
+const malaysiaPoiSlugs = (block) =>
+  [
+    ...(block || '').matchAll(
+      /^\s{4}slug: '([^']+)',\s*\n\s{4}type: '[^']+',\s*\n\s{4}country: '([^']+)'/gm
+    )
+  ]
+    .filter((m) => m[2] === 'malaysia')
+    .map((m) => m[1]);
+
 const poiSlugs = [
-  ...(attractionsBlock || '').matchAll(/^\s{4}slug: '([^']+)',\s*\n\s{4}type: '/gm),
-  ...(restaurantsBlock || '').matchAll(/^\s{4}slug: '([^']+)',\s*\n\s{4}type: '/gm),
-  ...(mallsBlock || '').matchAll(/^\s{4}slug: '([^']+)',\s*\n\s{4}type: '/gm)
-].map((m) => m[1]);
-const hotelSlugs = [...(hotelsBlock || '').matchAll(/^\s{4}slug: '([^']+)'/gm)].map((m) => m[1]);
-const articleSlugs = [...(articlesBlock || '').matchAll(/^\s{4}slug: '([^']+)'/gm)].map(
-  (m) => m[1]
-);
+  ...malaysiaPoiSlugs(attractionsBlock),
+  ...malaysiaPoiSlugs(restaurantsBlock),
+  ...malaysiaPoiSlugs(mallsBlock)
+];
+const hotelSlugs = [
+  ...(hotelsBlock || '').matchAll(/^\s{4}slug: '([^']+)',\s*\n\s{4}country: '([^']+)'/gm)
+]
+  .filter((m) => m[2] === 'malaysia')
+  .map((m) => m[1]);
+const MALAYSIA_ARTICLES = new Set([
+  'best-time-to-visit-malaysia',
+  'halal-food-guide-malaysia',
+  'langkawi-honeymoon-guide',
+  'kuala-lumpur-family-itinerary',
+  'malaysia-visa-guidance'
+]);
+const articleSlugs = [...(articlesBlock || '').matchAll(/^\s{4}slug: '([^']+)'/gm)]
+  .map((m) => m[1])
+  .filter((slug) => MALAYSIA_ARTICLES.has(slug));
 
 const paths = new Set([
   '/travel/',
@@ -53,7 +80,20 @@ for (const slug of poiSlugs) paths.add(`/places/${slug}/`);
 for (const slug of hotelSlugs) paths.add(`/hotels/${slug}/`);
 for (const slug of articleSlugs) paths.add(`/blog/${slug}/`);
 
+const sitemapPathRegex =
+  /<loc>https:\/\/alyafie\.my(?:\/en|\/ms)?(\/(?:destinations|offers|places|hotels|blog)\/[^<]*)<\/loc>/;
+const linePath = (line) => {
+  const match = line.match(sitemapPathRegex);
+  return match ? match[1] : null;
+};
+
 const sitemap = readFileSync(sitemapPath, 'utf8');
+const kept = sitemap.split('\n').filter((line) => {
+  const path = linePath(line);
+  return !path || paths.has(path);
+});
+let next = kept.join('\n');
+
 const altLinks = (path) =>
   `<xhtml:link rel="alternate" hreflang="ar" href="https://alyafie.my${path}"/>` +
   `<xhtml:link rel="alternate" hreflang="en" href="https://alyafie.my/en${path}"/>` +
@@ -69,16 +109,13 @@ for (const path of [...paths].sort()) {
 
 const missing = entries.filter((line) => {
   const loc = line.match(/<loc>([^<]+)<\/loc>/)?.[1];
-  return loc && !sitemap.includes(`<loc>${loc}</loc>`);
+  return loc && !next.includes(`<loc>${loc}</loc>`);
 });
 
-if (!missing.length) {
-  console.log(`Sitemap already has all ${entries.length} travel content URLs.`);
-  process.exit(0);
-}
-
-const next = sitemap.replace('</urlset>', missing.join('\n') + '\n</urlset>');
-writeFileSync(sitemapPath, next);
+if (missing.length) next = next.replace('</urlset>', missing.join('\n') + '\n</urlset>');
+if (next !== sitemap) writeFileSync(sitemapPath, next);
 console.log(
-  `Added ${missing.length} URLs (out of ${entries.length}) for ${paths.size} travel content paths.`
+  `Sitemap travel URLs: ${paths.size} paths, ${missing.length} added, ${
+    sitemap.split('\n').length - kept.length
+  } stale lines removed.`
 );

@@ -1,13 +1,49 @@
 // Travel package catalogue.
 import { expect, test } from '@playwright/test';
 
-const COUNTRIES = ['malaysia', 'thailand', 'indonesia', 'singapore', 'turkey'] as const;
-
-test('every country tab shows package cards', async ({ page }) => {
+test('the Malaysia tab shows Malaysia-only package cards', async ({ page }) => {
   await page.goto('/');
-  for (const country of COUNTRIES) {
-    await page.locator(`#country-tab-${country}`).click();
-    await expect(page.getByTestId('package-card').first()).toBeVisible();
+  await expect(page.locator('#country-tab-malaysia')).toBeVisible();
+  await expect(page.locator('#country-tab-thailand')).toHaveCount(0);
+  await page.locator('#country-tab-malaysia').click();
+  await expect(page.getByTestId('package-card').first()).toBeVisible();
+  await expect(page.getByTestId('package-card')).toHaveCount(9);
+  const ids = await page
+    .getByTestId('package-card')
+    .evaluateAll((cards) => cards.map((card) => card.getAttribute('data-product-id')));
+  expect(ids.every((id) => id?.startsWith('malaysia-'))).toBe(true);
+});
+
+test('hero and package cards lead with a Malaysia-only WhatsApp concierge', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
+  const concierge = page.getByRole('link', { name: 'تحدثوا مع المنسّق عبر واتساب' });
+  const href = await concierge.getAttribute('href');
+  expect(href).toMatch(/^https:\/\/wa\.me\/601157829925\?text=/);
+  expect(decodeURIComponent(href ?? '')).toContain('داخل ماليزيا');
+
+  const cardCta = page
+    .locator('[data-product-id="malaysia-9"] [data-testid="package-whatsapp"]')
+    .first();
+  const cardHref = await cardCta.getAttribute('href');
+  const message = decodeURIComponent(cardHref ?? '');
+  expect(message).toContain('قلب ماليزيا العائلي');
+  expect(message).toContain('المدن والتلال');
+  expect(message).toContain('عدد الأفراد');
+  expect(message).toContain('تاريخ السفر');
+
+  const body = await page.locator('main').innerText();
+  for (const outside of [
+    'تايلاند',
+    'تركيا',
+    'المالديف',
+    'سريلانكا',
+    'فيتنام',
+    'الصين',
+    'بريطانيا',
+    'روسيا'
+  ]) {
+    expect(body).not.toContain(outside);
   }
 });
 
@@ -50,18 +86,20 @@ test('the search preselects the matching packages', async ({ page }) => {
   await page.goto('/');
   const width = page.viewportSize()?.width ?? 1280;
   if (width < 768) await page.getByRole('button', { name: 'خيارات أكثر' }).click();
-  await page.locator('#destInput').selectOption({ label: 'تايلاند' });
-  await page.locator('#packageInput').selectOption({ label: '7 أيام / 6 ليالٍ' });
+  await page.locator('#destInput').selectOption({ label: 'جنتنغ هايلاندز' });
+  await page
+    .locator('#packageInput')
+    .selectOption({ label: 'قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ' });
   await page.getByRole('button', { name: 'بحث' }).click();
 
-  await expect(page.locator('#country-tab-thailand')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#country-tab-malaysia')).toHaveAttribute('aria-selected', 'true');
   const matches = page.locator('[data-testid="package-card"][data-match="true"]');
   await expect(matches).toHaveCount(1);
-  await expect(matches).toHaveAttribute('data-product-id', 'thailand-0');
+  await expect(matches).toHaveAttribute('data-product-id', 'malaysia-9');
 
   // The query survives a reload
   await page.reload();
-  await expect(page.locator('#country-tab-thailand')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#country-tab-malaysia')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[data-match="true"]')).toHaveCount(1);
 });
 

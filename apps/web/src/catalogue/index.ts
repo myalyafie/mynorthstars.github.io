@@ -2,48 +2,22 @@
 // Alyafie Travel catalogue – single source of truth
 // =========================================================
 // Every bookable product of the Travel business lives here once:
-// 22 package products across 5 countries + 6 standalone services
-// (plus the 9 on-request services shown in the legacy grid).
-// The homepage search, the package listings, the service cards and
-// (later) the booking wizard all consume this module.
+// 9 Malaysia-only travel packages + 3 second-home packages + 6 standalone
+// bookable services (plus 9 on-request services). The homepage search, the
+// package listings, the service cards and the booking wizard all consume it.
 //
 // Prices are MYR. All calculations (seasonality, deposits, currency,
 // references) stay in @northstars/travel-core.
 import type { PaymentLinks } from '@northstars/travel-core';
 
-export type CountryKey =
-  | 'malaysia'
-  | 'thailand'
-  | 'indonesia'
-  | 'singapore'
-  | 'turkey'
-  | 'maldives'
-  | 'srilanka'
-  | 'vietnam'
-  | 'egypt'
-  | 'china'
-  | 'uk'
-  | 'russia';
+export type CountryKey = 'malaysia';
 
 export interface Country {
   key: CountryKey;
   label: string;
 }
 
-export const COUNTRIES: readonly Country[] = [
-  { key: 'malaysia', label: 'ماليزيا' },
-  { key: 'thailand', label: 'تايلاند' },
-  { key: 'indonesia', label: 'إندونيسيا' },
-  { key: 'singapore', label: 'سنغافورة' },
-  { key: 'turkey', label: 'تركيا' },
-  { key: 'maldives', label: 'المالديف' },
-  { key: 'srilanka', label: 'سريلانكا' },
-  { key: 'vietnam', label: 'فيتنام' },
-  { key: 'egypt', label: 'مصر' },
-  { key: 'china', label: 'الصين' },
-  { key: 'uk', label: 'بريطانيا' },
-  { key: 'russia', label: 'روسيا' }
-];
+export const COUNTRIES: readonly Country[] = [{ key: 'malaysia', label: 'ماليزيا' }];
 
 export type PriceUnit = 'person' | 'two-travellers' | 'car' | 'day' | 'product';
 
@@ -77,9 +51,10 @@ export interface PackageProduct extends ProductBase {
   kind: 'package';
   country: CountryKey;
   cities: string;
-  /** Optional second info line (legacy Singapore card). */
+  /** Optional second info line (legacy card layout). */
   location?: string;
   badge?: string;
+  tier?: string;
   featured?: boolean;
   /**
    * Which business sells the package. `second-home` packages belong to
@@ -104,11 +79,10 @@ const inc = (label: string, icon: string, highlight?: boolean): Inclusion => ({
   ...(highlight ? { highlight } : {})
 });
 
-// International airfare is never baked into the package price (it is
-// expensive and fluctuates daily). Make that explicit on every card so there
-// is no surprise later; we still arrange tickets separately on request.
+// International airfare is never baked into the package price and we do not
+// sell air tickets. Make that explicit on every card so there is no surprise.
 const FLIGHTS_NOT_INCLUDED = inc(
-  'الطيران الدولي غير مشمول — نرتّب لكم التذاكر الدولية والداخلية بشكل منفصل',
+  'الطيران الدولي غير مشمول — لا نبيع تذاكر الطيران، ويمكنكم حجزها بأنفسكم',
   'plane'
 );
 
@@ -261,285 +235,66 @@ export const PACKAGES: readonly PackageProduct[] = [
     ]
   },
 
-  // ---- Thailand ----
   {
-    id: 'thailand-0',
+    id: 'malaysia-9',
     kind: 'package',
-    country: 'thailand',
-    title: '7 أيام / 6 ليالٍ',
-    cities: 'بانكوك · فوكت',
-    myr: 5199,
+    country: 'malaysia',
+    tier: 'المدن والتلال',
+    title: 'قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ',
+    cities: 'كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون',
+    myr: 3900,
     priceUnit: 'two-travellers',
-    stock: 40,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'thailand-1',
-    kind: 'package',
-    country: 'thailand',
-    title: '8 أيام / 7 ليالٍ',
-    cities: 'بانكوك · فوكت · كرابي',
-    myr: 5999,
-    priceUnit: 'two-travellers',
-    stock: 35,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'thailand-2',
-    kind: 'package',
-    country: 'thailand',
-    title: '10 أيام / 9 ليالٍ',
-    cities: 'بانكوك · فوكت · كرابي · شنغماي أو كوه ساموي',
-    myr: 9599,
-    priceUnit: 'two-travellers',
-    badge: 'الأكثر شمولًا',
+    badge: 'الأفضل للعائلات',
     featured: true,
-    stock: 25,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'thailand-3',
-    kind: 'package',
-    country: 'thailand',
-    title: 'بانكوك السريعة – 4 أيام / 3 ليالٍ',
-    cities: 'بانكوك · الأسواق العائمة · المعابد',
-    myr: 2200,
-    priceUnit: 'two-travellers',
-    badge: 'أرخص بداية',
-    stock: 80,
-    includes: [
-      inc('فندق 3 نجوم', 'building-2'),
-      inc('نقل خاص وجولات سياحية', 'car'),
-      FLIGHTS_NOT_INCLUDED
-    ]
-  },
-
-  // ---- Indonesia ----
-  {
-    id: 'indonesia-0',
-    kind: 'package',
-    country: 'indonesia',
-    title: '7 أيام / 6 ليالٍ',
-    cities: 'جاكرتا · بالي',
-    myr: 5299,
-    priceUnit: 'two-travellers',
-    stock: 40,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'indonesia-1',
-    kind: 'package',
-    country: 'indonesia',
-    title: '8 أيام / 7 ليالٍ',
-    cities: 'جاكرتا · بالي · بونشاك',
-    myr: 6199,
-    priceUnit: 'two-travellers',
-    stock: 35,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'indonesia-2',
-    kind: 'package',
-    country: 'indonesia',
-    title: '10 أيام / 9 ليالٍ',
-    cities: 'جاكرتا · بالي · بونشاك · باندونج',
-    myr: 8599,
-    priceUnit: 'two-travellers',
-    badge: 'الأكثر شمولًا',
-    featured: true,
-    stock: 25,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'indonesia-3',
-    kind: 'package',
-    country: 'indonesia',
-    title: 'بالي السريعة – 4 أيام / 3 ليالٍ',
-    cities: 'بالي · أوبود · شاطئ كوتا · معبد أولواتو',
-    myr: 2400,
-    priceUnit: 'two-travellers',
-    badge: 'أرخص بداية',
-    stock: 80,
-    includes: [
-      inc('فندق 3 نجوم', 'building-2'),
-      inc('نقل خاص وجولات سياحية', 'car'),
-      FLIGHTS_NOT_INCLUDED
-    ]
-  },
-
-  // ---- Singapore ----
-  {
-    id: 'singapore-0',
-    kind: 'package',
-    country: 'singapore',
-    title: 'سنغافورة',
-    cities: '5 أيام / 4 ليالٍ',
-    location: 'سنغافورة',
-    myr: 5699,
-    priceUnit: 'two-travellers',
     stock: 40,
     includes: [
-      inc('فندق', 'building-2'),
-      inc('سائق خاص وجولات سياحية', 'car'),
-      inc('استقبال وتوديع من المطار', 'user-check')
-    ]
-  },
-  {
-    id: 'singapore-1',
-    kind: 'package',
-    country: 'singapore',
-    title: 'سنغافورة السريعة – 3 أيام / ليلتان',
-    cities: '3 أيام / 2 ليلة',
-    location: 'سنغافورة · مارينا باي · جزيرة سنتوسا',
-    myr: 1800,
-    priceUnit: 'two-travellers',
-    badge: 'أرخص بداية',
-    stock: 90,
-    includes: [
-      inc('فندق 3 نجوم', 'building-2'),
-      inc('سائق خاص وجولات سياحية', 'car'),
-      inc('استقبال وتوديع من المطار', 'user-check')
-    ]
-  },
-
-  // ---- Turkey ----
-  {
-    id: 'turkey-0',
-    kind: 'package',
-    country: 'turkey',
-    title: 'اسطنبول',
-    cities: 'اسطنبول',
-    location: '7 أيام / 6 ليالٍ',
-    myr: 4799,
-    priceUnit: 'two-travellers',
-    stock: 35,
-    includes: [
-      inc('فندق', 'building-2'),
-      inc('سائق خاص وجولات سياحية', 'car'),
-      inc('استقبال وتوديع من المطار', 'user-check')
-    ]
-  },
-  {
-    id: 'turkey-1',
-    kind: 'package',
-    country: 'turkey',
-    title: 'طرابزون',
-    cities: 'طرابزون',
-    location: '7 أيام / 6 ليالٍ',
-    myr: 4799,
-    priceUnit: 'two-travellers',
-    stock: 35,
-    includes: [
-      inc('فندق', 'building-2'),
-      inc('سائق خاص وجولات سياحية', 'car'),
-      inc('استقبال وتوديع من المطار', 'user-check')
-    ]
-  },
-  {
-    id: 'turkey-2',
-    kind: 'package',
-    country: 'turkey',
-    title: 'كابادوكيا – 4 أيام / 3 ليالٍ',
-    cities: 'كابادوكيا · بالونات الهواء الساخن · وادي غوريم',
-    myr: 3200,
-    priceUnit: 'two-travellers',
-    badge: 'أرخص بداية',
-    stock: 45,
-    includes: [
-      inc('فندق كهفي (Cave Hotel)', 'building-2'),
-      inc('نقل خاص وجولات سياحية', 'car'),
-      FLIGHTS_NOT_INCLUDED
-    ]
-  },
-
-  // ---- Maldives / Sri Lanka / Vietnam / Egypt / China / UK / Russia ----
-  {
-    id: 'maldives-0',
-    kind: 'package',
-    country: 'maldives',
-    title: 'المالديف – 5 أيام / 4 ليالٍ',
-    cities: 'ماليه · فيَلّات مائية · شعاب مرجانية',
-    myr: 6900,
-    priceUnit: 'two-travellers',
-    badge: 'شهر العسل',
-    stock: 25,
-    includes: [
-      inc('فيلا مائية', 'building-2'),
-      inc('طيران مائي محلي وانتقالات', 'car'),
-      inc('إفطار وعشاء', 'utensils'),
+      inc('فندق عائلي قريب من المساجد', 'building-2'),
+      inc('سيارة خاصة وسائق ناطق بالعربية', 'car'),
+      inc('جولة كوالالمبور وبوتراجايا', 'map-pin'),
+      inc('يوم في جنتنغ هايلاندز ويوم في صنواي لاجون', 'check'),
+      inc('شريحة إنترنت', 'sim-card'),
       FLIGHTS_NOT_INCLUDED
     ]
   },
   {
-    id: 'srilanka-0',
+    id: 'malaysia-10',
     kind: 'package',
-    country: 'srilanka',
-    title: 'سريلانكا – 7 أيام / 6 ليالٍ',
-    cities: 'كولومبو · كاندي · نوراليا',
-    myr: 5200,
+    country: 'malaysia',
+    tier: 'المرتفعات والساحل',
+    title: 'المرتفعات والساحل – 6 أيام / 5 ليالٍ',
+    cities: 'كاميرون هايلاندز · ميلاكا · بورت ديكسون',
+    myr: 4600,
     priceUnit: 'two-travellers',
+    badge: 'طبيعة وهدوء',
     stock: 35,
-    includes: STANDARD_INCLUDES
+    includes: [
+      inc('فندق وإفطار', 'building-2'),
+      inc('سيارة خاصة وسائق ناطق بالعربية', 'car'),
+      inc('جولات المزارع والشاي في كاميرون', 'map-pin'),
+      inc('جولة ميلاكا التاريخية', 'map-pin'),
+      inc('شريحة إنترنت', 'sim-card'),
+      FLIGHTS_NOT_INCLUDED
+    ]
   },
   {
-    id: 'vietnam-0',
+    id: 'malaysia-11',
     kind: 'package',
-    country: 'vietnam',
-    title: 'فيتنام – 7 أيام / 6 ليالٍ',
-    cities: 'هانوي · خليج هالونغ · هوي أن',
-    myr: 5100,
-    priceUnit: 'two-travellers',
-    stock: 35,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'egypt-0',
-    kind: 'package',
-    country: 'egypt',
-    title: 'مصر – 7 أيام / 6 ليالٍ',
-    cities: 'القاهرة · شرم الشيخ',
-    myr: 4800,
-    priceUnit: 'two-travellers',
-    stock: 40,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'china-0',
-    kind: 'package',
-    country: 'china',
-    title: 'الصين – 7 أيام / 6 ليالٍ',
-    cities: 'بكين · شنغهاي',
+    country: 'malaysia',
+    tier: 'الشمال والجزر',
+    title: 'الشمال والجزر – 8 أيام / 7 ليالٍ',
+    cities: 'بينانغ · لنكاوي · ريدانغ',
     myr: 6200,
     priceUnit: 'two-travellers',
+    badge: 'الأكثر طلبًا للعائلات',
     stock: 30,
-    includes: STANDARD_INCLUDES
-  },
-  {
-    id: 'uk-0',
-    kind: 'package',
-    country: 'uk',
-    title: 'بريطانيا – 6 أيام / 5 ليالٍ',
-    cities: 'لندن',
-    myr: 7400,
-    priceUnit: 'two-travellers',
-    stock: 25,
     includes: [
-      inc('فندق 4 نجوم', 'building-2'),
-      inc('جولات المدينة', 'car'),
-      inc('استقبال وتوديع من المطار', 'user-check'),
+      inc('فندق وإفطار', 'building-2'),
+      inc('سيارة خاصة وسائق ناطق بالعربية', 'car'),
+      inc('جولات بينانغ ولنكاوي', 'map-pin'),
+      inc('ترتيب التنقلات الداخلية بين الجزر حسب الجدول', 'car'),
+      inc('شريحة إنترنت', 'sim-card'),
       FLIGHTS_NOT_INCLUDED
     ]
-  },
-  {
-    id: 'russia-0',
-    kind: 'package',
-    country: 'russia',
-    title: 'روسيا – 7 أيام / 6 ليالٍ',
-    cities: 'موسكو · سانت بطرسبرغ',
-    myr: 6600,
-    priceUnit: 'two-travellers',
-    stock: 30,
-    includes: STANDARD_INCLUDES
   }
 ];
 
@@ -733,7 +488,7 @@ export const SECOND_HOME_PACKAGES: readonly PackageProduct[] = PACKAGES.filter(
   (product) => product.segment === 'second-home'
 );
 
-/** The 25 bookable Travel products: 19 packages + 6 fixed-price services. */
+/** The 15 bookable Travel products: 9 Malaysia packages + 6 fixed-price services. */
 export const BOOKABLE_PRODUCTS: readonly TravelProduct[] = CATALOGUE.filter((product) =>
   product.kind === 'package' ? product.segment !== 'second-home' : product.category === 'bookable'
 );
@@ -751,21 +506,19 @@ export const PACKAGE_TYPES: readonly string[] = [...new Set(TRAVEL_PACKAGES.map(
 
 /** Homepage destination option → country (legacy options kept). */
 export const DESTINATION_COUNTRIES: Record<string, CountryKey | 'all'> = {
+  ماليزيا: 'malaysia',
   كوالالمبور: 'malaysia',
-  لنكاوي: 'malaysia',
+  بوتراجايا: 'malaysia',
+  'جنتنغ هايلاندز': 'malaysia',
+  'صنواي لاجون': 'malaysia',
+  'كاميرون هايلاندز': 'malaysia',
+  ميلاكا: 'malaysia',
+  'بورت ديكسون': 'malaysia',
   بينانج: 'malaysia',
+  لنكاوي: 'malaysia',
+  ريدانغ: 'malaysia',
   بورنيو: 'malaysia',
-  تايلاند: 'thailand',
-  إندونيسيا: 'indonesia',
-  سنغافورة: 'singapore',
-  تركيا: 'turkey',
-  المالديف: 'maldives',
-  سريلانكا: 'srilanka',
-  فيتنام: 'vietnam',
-  مصر: 'egypt',
-  الصين: 'china',
-  بريطانيا: 'uk',
-  روسيا: 'russia',
+  'كوتا كينابالو': 'malaysia',
   'جميع الوجهات': 'all'
 };
 
@@ -784,28 +537,6 @@ export const PAYMENT_LINKS: PaymentLinks = {
     'malaysia-5:full': 'https://buy.stripe.com/eVqfZj8eR0Rv6S46QgcjS0s',
     'malaysia-5:deposit': 'https://buy.stripe.com/3cI9AV0Mp2ZD90c7UkcjS0t',
     'malaysia-6:full': 'https://buy.stripe.com/cNicN7eDf43H5O0gqQcjS0p',
-    'thailand-0:full': 'https://buy.stripe.com/4gM4gBamZ1Vz6S4a2scjS06',
-    'thailand-0:deposit': 'https://buy.stripe.com/14A6oJ66Jas53FS6QgcjS07',
-    'thailand-1:full': 'https://buy.stripe.com/28E00l9iV57L90c6QgcjS08',
-    'thailand-1:deposit': 'https://buy.stripe.com/bJe6oJ9iVdEhfoA5MccjS09',
-    'thailand-2:full': 'https://buy.stripe.com/cNi3cx66JdEh4JW8YocjS0a',
-    'thailand-2:deposit': 'https://buy.stripe.com/eVqfZjbr3gQtgsE7UkcjS0b',
-    'thailand-3:full': 'https://buy.stripe.com/eVq6oJ66J7fTdgsfmMcjS0u',
-    'thailand-3:deposit': 'https://buy.stripe.com/6oUcN70MpeIla4g0rScjS0v',
-    'indonesia-2:full': 'https://buy.stripe.com/3cI14pfHjgQtdgs0rScjS0g',
-    'indonesia-2:deposit': 'https://buy.stripe.com/eVq5kFcv7gQt4JWb6wcjS0h',
-    'indonesia-3:full': 'https://buy.stripe.com/4gM9AVgLn1Vz6S45MccjS0w',
-    'indonesia-3:deposit': 'https://buy.stripe.com/28EaEZ1Qt1Vzb8ka2scjS0x',
-    'singapore-0:full': 'https://buy.stripe.com/00weVfgLn1Vz7W82A0cjS0i',
-    'singapore-0:deposit': 'https://buy.stripe.com/7sY14pdzbdEh90c6QgcjS0j',
-    'singapore-1:full': 'https://buy.stripe.com/8x214p1QtgQtb8k7UkcjS0y',
-    'singapore-1:deposit': 'https://buy.stripe.com/28EbJ3amZ8jX6S41vWcjS0z',
-    'turkey-0:full': 'https://buy.stripe.com/5kQ5kF0MpdEh6S42A0cjS0k',
-    'turkey-0:deposit': 'https://buy.stripe.com/9B63cx2Ux7fT90cgqQcjS0l',
-    'turkey-1:full': 'https://buy.stripe.com/eVq5kF2Ux6bP6S4a2scjS0m',
-    'turkey-1:deposit': 'https://buy.stripe.com/cNi6oJ66J2ZDekweiIcjS0n',
-    'turkey-2:full': 'https://buy.stripe.com/7sY6oJeDf1Vz7W87UkcjS0A',
-    'turkey-2:deposit': 'https://buy.stripe.com/fZu9AV2Ux0Rv0tGgqQcjS0B',
     'services-0:full': 'https://buy.stripe.com/dRm3cx66JdEhb8kfmMcjS0C',
     'services-1:full': 'https://buy.stripe.com/5kQ6oJ52FeIl90c2A0cjS0D',
     'services-2:full': 'https://buy.stripe.com/7sYfZjfHjbw92BO3E4cjS0E',

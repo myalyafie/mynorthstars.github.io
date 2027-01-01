@@ -20,11 +20,11 @@ async function fillToReview(page: Page, date = OFF_SEASON) {
   await page.getByRole('button', { name: 'التالي' }).click(); // → 4
 }
 
-test('starts on step 1 with a preselected package and 32 cards', async ({ page }) => {
+test('starts on step 1 with a preselected package and 15 cards', async ({ page }) => {
   await openWizard(page);
   await expect(page.getByRole('button', { name: /^1/ })).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#wizPackage')).not.toHaveValue('');
-  await expect(page.getByTestId('wizard-package-cards').getByRole('button')).toHaveCount(32);
+  await expect(page.getByTestId('wizard-package-cards').getByRole('button')).toHaveCount(15);
   await expect(page.getByTestId('wizard-package-info')).toContainText('4,900');
 });
 
@@ -175,7 +175,7 @@ test('the whole journey preserves data between every step', async ({ page }) => 
   await openWizard(page);
 
   // Package
-  await page.locator('#wizPackage').selectOption('thailand-1');
+  await page.locator('#wizPackage').selectOption('malaysia-1');
   await page.getByRole('button', { name: 'التالي' }).click();
 
   // Date + guests + notes

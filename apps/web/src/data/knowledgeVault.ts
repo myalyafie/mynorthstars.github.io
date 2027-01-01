@@ -28,18 +28,7 @@ export interface KnowledgeSection {
 }
 
 const COUNTRY_EN: Record<string, string> = {
-  ماليزيا: 'Malaysia',
-  تايلاند: 'Thailand',
-  إندونيسيا: 'Indonesia',
-  سنغافورة: 'Singapore',
-  تركيا: 'Turkey',
-  المالديف: 'Maldives',
-  سريلانكا: 'Sri Lanka',
-  فيتنام: 'Vietnam',
-  مصر: 'Egypt',
-  الصين: 'China',
-  بريطانيا: 'United Kingdom',
-  روسيا: 'Russia'
+  ماليزيا: 'Malaysia'
 };
 
 function businessEmails(key: keyof typeof EMAILS): string {

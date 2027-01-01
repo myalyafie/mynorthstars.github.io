@@ -138,210 +138,35 @@ export const PACKAGES: readonly PackageInfo[] = [
     tags: ['عائلة', 'مجموعة', 'مساجد', 'إسلامية', 'مأكولات شعبية'],
     venture: true
   },
-  // ---- Thailand ----
   {
-    id: 'thailand-0',
-    name: 'تايلاند · 7 أيام / 6 ليالٍ',
-    nameEn: 'Thailand 7 days / 6 nights',
-    country: 'تايلاند',
-    priceMyr: 5199,
+    id: 'malaysia-9',
+    name: 'ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ',
+    nameEn: 'Malaysia family heart – 5 days / 4 nights',
+    country: 'ماليزيا',
+    priceMyr: 3900,
     unit: TWO,
-    summary: 'بانكوك · فوكت',
-    tags: ['عائلة', 'شاطئ', 'شهر عسل']
+    summary: 'كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون',
+    tags: ['عائلة', 'مدن', 'تلال', 'ملاهي']
   },
   {
-    id: 'thailand-1',
-    name: 'تايلاند · 8 أيام / 7 ليالٍ',
-    nameEn: 'Thailand 8 days / 7 nights',
-    country: 'تايلاند',
-    priceMyr: 5999,
+    id: 'malaysia-10',
+    name: 'ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ',
+    nameEn: 'Malaysia highlands and coast – 6 days / 5 nights',
+    country: 'ماليزيا',
+    priceMyr: 4600,
     unit: TWO,
-    summary: 'بانكوك · فوكت · كرابي',
-    tags: ['عائلة', 'شاطئ', 'شهر عسل']
+    summary: 'كاميرون هايلاندز · ميلاكا · بورت ديكسون',
+    tags: ['عائلة', 'طبيعة', 'ساحل']
   },
   {
-    id: 'thailand-2',
-    name: 'تايلاند · 10 أيام / 9 ليالٍ',
-    nameEn: 'Thailand 10 days / 9 nights',
-    country: 'تايلاند',
-    priceMyr: 9599,
-    unit: TWO,
-    summary: 'بانكوك · فوكت · كرابي · شنغماي أو كوه ساموي – الأكثر شمولًا',
-    tags: ['شامل', 'شهر عسل', 'عائلة']
-  },
-  {
-    id: 'thailand-3',
-    name: 'بانكوك السريعة – 4 أيام / 3 ليالٍ',
-    nameEn: 'Bangkok express 4 days / 3 nights',
-    country: 'تايلاند',
-    priceMyr: 2200,
-    unit: 'للشخصين',
-    summary: 'بانكوك · الأسواق العائمة · المعابد – فندق 3 نجوم',
-    tags: ['قصيرة', 'اقتصادي', 'عائلة']
-  },
-  // ---- Indonesia ----
-  {
-    id: 'indonesia-0',
-    name: 'إندونيسيا · 7 أيام / 6 ليالٍ',
-    nameEn: 'Indonesia 7 days / 6 nights',
-    country: 'إندونيسيا',
-    priceMyr: 5299,
-    unit: TWO,
-    summary: 'جاكرتا · بالي',
-    tags: ['شاطئ', 'شهر عسل', 'عائلة']
-  },
-  {
-    id: 'indonesia-1',
-    name: 'إندونيسيا · 8 أيام / 7 ليالٍ',
-    nameEn: 'Indonesia 8 days / 7 nights',
-    country: 'إندونيسيا',
-    priceMyr: 6199,
-    unit: TWO,
-    summary: 'جاكرتا · بالي · بونشاك',
-    tags: ['شاطئ', 'طبيعة', 'عائلة']
-  },
-  {
-    id: 'indonesia-2',
-    name: 'إندونيسيا · 10 أيام / 9 ليالٍ',
-    nameEn: 'Indonesia 10 days / 9 nights',
-    country: 'إندونيسيا',
-    priceMyr: 8599,
-    unit: TWO,
-    summary: 'جاكرتا · بالي · بونشاك · باندونج – الأكثر شمولًا',
-    tags: ['شامل', 'شهر عسل', 'عائلة']
-  },
-  {
-    id: 'indonesia-3',
-    name: 'بالي السريعة – 4 أيام / 3 ليالٍ',
-    nameEn: 'Bali express 4 days / 3 nights',
-    country: 'إندونيسيا',
-    priceMyr: 2400,
-    unit: 'للشخصين',
-    summary: 'بالي · أوبود · شاطئ كوتا · معبد أولواتو',
-    tags: ['قصيرة', 'شاطئ', 'شهر عسل']
-  },
-  // ---- Singapore ----
-  {
-    id: 'singapore-0',
-    name: 'سنغافورة · 5 أيام / 4 ليالٍ',
-    nameEn: 'Singapore 5 days / 4 nights',
-    country: 'سنغافورة',
-    priceMyr: 5699,
-    unit: 'للشخصين',
-    summary: 'سنغافورة – فندق + سائق خاص + استقبال مطار',
-    tags: ['مدينة', 'عائلة', 'قصيرة']
-  },
-  {
-    id: 'singapore-1',
-    name: 'سنغافورة السريعة – 3 أيام / ليلتان',
-    nameEn: 'Singapore express 3 days / 2 nights',
-    country: 'سنغافورة',
-    priceMyr: 1800,
-    unit: 'للشخصين',
-    summary: 'مارينا باي · جزيرة سنتوسا – فندق 3 نجوم',
-    tags: ['قصيرة', 'اقتصادي', 'مدينة']
-  },
-  // ---- Turkey ----
-  {
-    id: 'turkey-0',
-    name: 'تركيا · اسطنبول – 7 أيام / 6 ليالٍ',
-    nameEn: 'Turkey Istanbul 7 days / 6 nights',
-    country: 'تركيا',
-    priceMyr: 4799,
-    unit: 'للشخصين',
-    summary: 'اسطنبول – فندق + سائق خاص + استقبال مطار',
-    tags: ['تاريخي', 'عائلة', 'شهر عسل']
-  },
-  {
-    id: 'turkey-1',
-    name: 'تركيا · طرابزون – 7 أيام / 6 ليالٍ',
-    nameEn: 'Turkey Trabzon 7 days / 6 nights',
-    country: 'تركيا',
-    priceMyr: 4799,
-    unit: 'للشخصين',
-    summary: 'طرابزون – طبيعة وبحر',
-    tags: ['طبيعة', 'عائلة', 'شهر عسل']
-  },
-  {
-    id: 'turkey-2',
-    name: 'تركيا · كابادوكيا – 4 أيام / 3 ليالٍ',
-    nameEn: 'Turkey Cappadocia 4 days / 3 nights',
-    country: 'تركيا',
-    priceMyr: 3200,
-    unit: 'للشخصين',
-    summary: 'كابادوكيا · بالونات الهواء الساخن · وادي غوريم – فندق كهفي',
-    tags: ['مغامرة', 'شهر عسل', 'قصيرة']
-  },
-  // ---- Maldives / Sri Lanka / Vietnam / Egypt / China / UK / Russia ----
-  {
-    id: 'maldives-0',
-    name: 'المالديف · 5 أيام / 4 ليالٍ',
-    nameEn: 'Maldives 5 days / 4 nights',
-    country: 'المالديف',
-    priceMyr: 6900,
-    unit: TWO,
-    summary: 'ماليه · فيَلّات مائية · شعاب مرجانية – إفطار وعشاء',
-    tags: ['شهر عسل', 'بحر', 'فخم']
-  },
-  {
-    id: 'srilanka-0',
-    name: 'سريلانكا · 7 أيام / 6 ليالٍ',
-    nameEn: 'Sri Lanka 7 days / 6 nights',
-    country: 'سريلانكا',
-    priceMyr: 5200,
-    unit: TWO,
-    summary: 'كولومبو · كاندي · نوراليا – مزارع شاي ومعابد',
-    tags: ['طبيعة', 'عائلة', 'اقتصادي']
-  },
-  {
-    id: 'vietnam-0',
-    name: 'فيتنام · 7 أيام / 6 ليالٍ',
-    nameEn: 'Vietnam 7 days / 6 nights',
-    country: 'فيتنام',
-    priceMyr: 5100,
-    unit: TWO,
-    summary: 'هانوي · خليج هالونغ · هوي أن',
-    tags: ['طبيعة', 'ثقافة', 'اقتصادي']
-  },
-  {
-    id: 'egypt-0',
-    name: 'مصر · 7 أيام / 6 ليالٍ',
-    nameEn: 'Egypt 7 days / 6 nights',
-    country: 'مصر',
-    priceMyr: 4800,
-    unit: TWO,
-    summary: 'القاهرة · شرم الشيخ – أهرامات وبحر',
-    tags: ['تاريخي', 'بحر', 'عائلة']
-  },
-  {
-    id: 'china-0',
-    name: 'الصين · 7 أيام / 6 ليالٍ',
-    nameEn: 'China 7 days / 6 nights',
-    country: 'الصين',
+    id: 'malaysia-11',
+    name: 'ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ',
+    nameEn: 'Malaysia north and islands – 8 days / 7 nights',
+    country: 'ماليزيا',
     priceMyr: 6200,
     unit: TWO,
-    summary: 'بكين · شنغهاي – سور الصين العظيم وأفق المدينة',
-    tags: ['تاريخي', 'تسوق', 'عائلة']
-  },
-  {
-    id: 'uk-0',
-    name: 'بريطانيا · لندن – 6 أيام / 5 ليالٍ',
-    nameEn: 'United Kingdom London 6 days / 5 nights',
-    country: 'بريطانيا',
-    priceMyr: 7400,
-    unit: TWO,
-    summary: 'لندن – فندق 4 نجوم + جولات المدينة',
-    tags: ['عائلة', 'ثقافة', 'تسوق']
-  },
-  {
-    id: 'russia-0',
-    name: 'روسيا · موسكو وسانت بطرسبرغ – 7 أيام / 6 ليالٍ',
-    nameEn: 'Russia Moscow and St Petersburg 7 days / 6 nights',
-    country: 'روسيا',
-    priceMyr: 6600,
-    unit: TWO,
-    summary: 'موسكو · سانت بطرسبرغ – الساحة الحمراء ومتحف الإرميتاج',
-    tags: ['ثقافة', 'تاريخي', 'عائلة']
+    summary: 'بينانغ · لنكاوي · ريدانغ',
+    tags: ['عائلة', 'جزر', 'شاطئ']
   },
   // ---- Standalone services ----
   {
@@ -499,7 +324,7 @@ export function findPackagesInText(text: string): PackageInfo[] {
   const candidates = PACKAGES.map((pkg) => {
     const shortAr = pkg.name.split('·').pop()?.trim() || pkg.name;
     // Country-less English name, e.g. "Cappadocia 4 days / 3 nights".
-    const shortEn = pkg.nameEn.replace(/^(Malaysia|Thailand|Indonesia|Singapore|Turkey)\s*/i, '');
+    const shortEn = pkg.nameEn.replace(/^Malaysia\s*/i, '');
     const needles = [...new Set([pkg.name, pkg.nameEn, shortAr, shortEn])]
       .map((n) => n.toLowerCase())
       .filter((n) => n.length > 4);
@@ -532,11 +357,7 @@ export function priceLabel(pkg: PackageInfo): string {
  */
 export function packagesPrompt(locale: 'ar' | 'en' = 'ar'): string {
   const countryEn: Record<string, string> = {
-    ماليزيا: 'Malaysia',
-    تايلاند: 'Thailand',
-    إندونيسيا: 'Indonesia',
-    سنغافورة: 'Singapore',
-    تركيا: 'Turkey'
+    ماليزيا: 'Malaysia'
   };
   return PACKAGES.map((p) => {
     // Compact one-liners: short unit label (no long parentheticals) keeps the

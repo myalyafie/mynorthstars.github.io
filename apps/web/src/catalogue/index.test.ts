@@ -14,10 +14,7 @@ import {
   productById
 } from './index';
 
-const EXPECTED_PRICE_ARRAY = [
-  4900, 5900, 7900, 180, 150, 1200, 10, 2500, 2200, 5199, 5999, 9599, 2200, 5299, 6199, 8599, 2400,
-  5699, 1800, 4799, 4799, 3200, 6900, 5200, 5100, 4800, 6200, 7400, 6600
-];
+const EXPECTED_PRICE_ARRAY = [4900, 5900, 7900, 180, 150, 1200, 10, 2500, 2200, 3900, 4600, 6200];
 
 const EXPECTED_BOOKABLE_IDS = [
   'malaysia-0',
@@ -26,26 +23,9 @@ const EXPECTED_BOOKABLE_IDS = [
   'malaysia-3',
   'malaysia-4',
   'malaysia-5',
-  'thailand-0',
-  'thailand-1',
-  'thailand-2',
-  'thailand-3',
-  'indonesia-0',
-  'indonesia-1',
-  'indonesia-2',
-  'indonesia-3',
-  'singapore-0',
-  'singapore-1',
-  'turkey-0',
-  'turkey-1',
-  'turkey-2',
-  'maldives-0',
-  'srilanka-0',
-  'vietnam-0',
-  'egypt-0',
-  'china-0',
-  'uk-0',
-  'russia-0',
+  'malaysia-9',
+  'malaysia-10',
+  'malaysia-11',
   'services-0',
   'services-1',
   'services-2',
@@ -55,12 +35,12 @@ const EXPECTED_BOOKABLE_IDS = [
 ];
 
 describe('catalogue structure', () => {
-  it('has 29 packages, 15 services and 32 bookable Travel products', () => {
-    expect(PACKAGES).toHaveLength(29);
+  it('has 12 Malaysia-only packages, 15 services and 15 bookable Travel products', () => {
+    expect(PACKAGES).toHaveLength(12);
     expect(SERVICES).toHaveLength(15);
-    expect(CATALOGUE).toHaveLength(44);
-    expect(BOOKABLE_PRODUCTS).toHaveLength(32);
-    expect(COUNTRIES).toHaveLength(12);
+    expect(CATALOGUE).toHaveLength(27);
+    expect(BOOKABLE_PRODUCTS).toHaveLength(15);
+    expect(COUNTRIES).toEqual([{ key: 'malaysia', label: 'ماليزيا' }]);
   });
 
   it('keeps the 3 second-home explorer packages for Alyafie Ventures only', () => {
@@ -86,19 +66,9 @@ describe('catalogue structure', () => {
     expect(PACKAGES.map((p) => p.myr)).toEqual(EXPECTED_PRICE_ARRAY);
   });
 
-  it('keeps the expected country associations', () => {
-    expect(packagesByCountry('malaysia')).toHaveLength(6);
-    expect(packagesByCountry('thailand')).toHaveLength(4);
-    expect(packagesByCountry('indonesia')).toHaveLength(4);
-    expect(packagesByCountry('singapore')).toHaveLength(2);
-    expect(packagesByCountry('turkey')).toHaveLength(3);
-    expect(packagesByCountry('maldives')).toHaveLength(1);
-    expect(packagesByCountry('srilanka')).toHaveLength(1);
-    expect(packagesByCountry('vietnam')).toHaveLength(1);
-    expect(packagesByCountry('egypt')).toHaveLength(1);
-    expect(packagesByCountry('china')).toHaveLength(1);
-    expect(packagesByCountry('uk')).toHaveLength(1);
-    expect(packagesByCountry('russia')).toHaveLength(1);
+  it('keeps the expected country associations (Malaysia only)', () => {
+    expect(packagesByCountry('malaysia')).toHaveLength(9);
+    expect(PACKAGES.every((p) => p.country === 'malaysia')).toBe(true);
   });
 
   it('finds products by id', () => {
@@ -129,14 +99,18 @@ describe('search integration data', () => {
 
   it('maps every destination option', () => {
     for (const destination of [
+      'ماليزيا',
       'كوالالمبور',
-      'لنكاوي',
+      'بوتراجايا',
+      'جنتنغ هايلاندز',
+      'صنواي لاجون',
+      'كاميرون هايلاندز',
+      'ميلاكا',
+      'بورت ديكسون',
       'بينانج',
-      'بورنيو',
-      'تايلاند',
-      'إندونيسيا',
-      'سنغافورة',
-      'تركيا',
+      'لنكاوي',
+      'ريدانغ',
+      'كوتا كينابالو',
       'جميع الوجهات'
     ]) {
       expect(DESTINATION_COUNTRIES[destination], destination).toBeDefined();

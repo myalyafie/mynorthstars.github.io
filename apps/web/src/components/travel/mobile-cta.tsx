@@ -2,9 +2,13 @@ import { CalendarCheck, MessageCircle } from 'lucide-react';
 
 import { translate, type Locale } from '@northstars/i18n';
 
-const WHATSAPP = 'https://wa.me/601157829925';
+const WHATSAPP =
+  'https://wa.me/601157829925?text=' +
+  encodeURIComponent(
+    'السلام عليكم، أرغب بترتيب رحلة عائلية داخل ماليزيا. عدد الأفراد: … · تاريخ السفر التقريبي: …'
+  );
 
-/** Sticky mobile actions – the same two actions as the legacy site. */
+/** Sticky mobile actions — the WhatsApp concierge is the primary action. */
 export function MobileCta({ locale }: { locale: Locale }) {
   const t = (source: string) => translate(source, locale);
 
@@ -15,7 +19,7 @@ export function MobileCta({ locale }: { locale: Locale }) {
     >
       <a
         href="#book"
-        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gold-400 px-5 py-3 font-display text-sm font-bold text-ocean-900"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-display text-sm font-bold text-ocean-700 ring-1 ring-line-soft"
       >
         <CalendarCheck className="h-4 w-4" aria-hidden="true" />
         {t('احجز الآن')}
@@ -24,10 +28,10 @@ export function MobileCta({ locale }: { locale: Locale }) {
         href={WHATSAPP}
         target="_blank"
         rel="noopener"
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 font-display text-sm font-bold text-white"
+        className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 font-display text-sm font-bold text-white"
       >
         <MessageCircle className="h-4 w-4" aria-hidden="true" />
-        {t('واتساب')}
+        {t('استشارة عبر واتساب')}
       </a>
     </nav>
   );

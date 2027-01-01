@@ -30,7 +30,12 @@ describe('isGreeting', () => {
   });
 
   it('does not match a greeting with a request attached', () => {
-    for (const text of ['hi, I want a package to Turkey', 'مرحبا عندكم باقة تركيا؟', 'lankw', '']) {
+    for (const text of [
+      'hi, I want a package to Malaysia',
+      'مرحبا عندكم باقة ماليزيا؟',
+      'lankw',
+      ''
+    ]) {
       expect(isGreeting(text), text).toBe(false);
     }
   });

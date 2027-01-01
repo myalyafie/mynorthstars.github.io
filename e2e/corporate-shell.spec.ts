@@ -39,6 +39,7 @@ test.describe('business tabs', () => {
     page
   }) => {
     await page.goto('/');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
     await page
       .getByRole('link', { name: /Alyafie eCommerce/ })
       .first()
@@ -69,6 +70,7 @@ test.describe('business tabs', () => {
 
   test('back and forward move between business experiences', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
     await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
       'aria-current',
       'page'

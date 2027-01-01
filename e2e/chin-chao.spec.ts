@@ -70,7 +70,7 @@ test('Chin-Chao loads the model and recommends a package', async ({ page }) => {
   const answer = page.getByTestId('assistant-message').last();
   await expect(answer).not.toBeEmpty();
   // It must talk about one of the catalogue destinations or a price.
-  await expect(answer).toContainText(/ماليزيا|تايلاند|إندونيسيا|سنغافورة|تركيا|RM|رنجت/);
+  await expect(answer).toContainText(/ماليزيا|RM|رنجت/);
 
   // Recommendation chips are rendered when the reply names a catalogue package.
   const chips = await page.getByTestId('package-chip').count();

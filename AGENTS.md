@@ -11,3 +11,25 @@ Rules:
 - **Never mix the two projects.** Do not copy Alyafie branding or code into `northstars.my`, and do not add `northstars.my`/`travel.northstars.my` records or routes back into Cloudflare.
 - Alyafie email addresses use `@alyafie.my` (shared `contact@alyafie.my` for every business). Stripe still uses **NORTH STAR SERVICES** until the planned migration in `docs/alyafie-migration.md`.
 - Full working rules: `agent.md`. Architecture: `architecture.md`. Pending tasks: `PENDING.md`.
+
+## Alyafie Travel (`/travel`) — Malaysia-only Arabic concierge
+
+This section governs all work on the Travel business (`apps/web/src/components/travel`, `apps/web/src/components/travel-hub`, `apps/web/src/catalogue`, `apps/web/src/data/packages.ts`, `apps/web/src/content/travel`, and the travel routes). It does not change the rules for Medical, eCommerce, Ventures or Group.
+
+### Mission & scope
+- **Strictly Malaysia-only operations.** We do not have foreign facilities or cross-border fulfilment. Never add destinations, tours, packages or stays outside Malaysia, and never claim global OTA-style inventory. On-ground execution inside Malaysia is the product.
+- **Audience:** non-technical Arabic-speaking travellers, especially families, who value trust, clear Arabic communication, a real human on WhatsApp, and smooth on-ground hospitality more than a self-serve booking engine.
+- **Audit first:** before editing, list every page/component/data file that mentions non-Malaysia travel, generic OTA features, flight-booking promises, or confusing forms. Propose a short file-by-file plan, then implement.
+
+### Product & UX rules
+1. **Concierge-first conversion.** Every package card and key page should offer a one-tap WhatsApp Arabic handoff, pre-filled with the package / route tier plus placeholders for dates and family size. Booking forms stay optional and secondary; simple cards, clear "what's included / not included" and estimate bands beat multi-step walls.
+2. **Prices:** show MYR and let visitors switch to SAR/AED/USD estimates. State that the charge is in MYR and estimates are indicative.
+3. **Realistic Malaysia routing** (do not overpack families or chain long drives):
+   - **Core City & Hills (3–5D):** Kuala Lumpur (KLCC / Twin Towers), Putrajaya, Genting Highlands, Sunway Lagoon. Pair KL + Putrajaya; keep theme-park days separate from shopping.
+   - **Driveable Escapes (5–7D):** Cameron Highlands (tea / strawberries), Melaka, Port Dickson. Allow for mountain/highway traffic; avoid back-to-back 4+ hour transfers.
+   - **Islands & North (7–10D):** Penang, Langkawi, Redang. Respect monsoon, ferry and flight windows; buffer arrival and departure days.
+   - Flag unrealistic same-day combinations or heavy drive fatigue in itinerary builders and templates.
+4. **Trust & cultural fit:** highlight Arabic-speaking drivers/coordinators, family and privacy comfort, prayer-time-friendly pacing, and halal dining notes. Never promise unverified halal certifications or legal guarantees.
+5. **Arabic hospitality tone:** warm, respectful, unambiguous Arabic with clean RTL support; no jargon, fake urgency timers or OTA clutter.
+6. **Not included / flights:** international airfare is not included. We do not sell or book international flight tickets; do not promise visa or ticket procurement. Say so plainly.
+7. **Verification:** after edits run typecheck, lint and build, scan English/Malay pages for untranslated Arabic fallbacks, confirm no foreign destinations/packages or dead WhatsApp links remain, and update the generated knowledge snapshot (`UPDATE_KNOWLEDGE=1 pnpm exec vitest run knowledgeVault`).

@@ -14,6 +14,7 @@ import {
   Heart,
   Home,
   MapPin,
+  MessageCircle,
   Plane,
   ShieldCheck,
   Smartphone,
@@ -35,6 +36,7 @@ import {
   packagesByCountry,
   whatsappHref,
   type CountryKey,
+  type PackageProduct,
   type ServiceProduct,
   type TravelProduct
 } from '@/catalogue';
@@ -150,6 +152,20 @@ export function PackagesSection({ locale }: { locale: Locale }) {
     document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' });
   }
 
+  function whatsappInquiry(product: PackageProduct): string {
+    return whatsappHref(
+      [
+        'السلام عليكم، أرغب بالاستفسار عن باقة: ' + t(product.title),
+        'المسار داخل ماليزيا: ' + t(product.cities),
+        product.tier ? 'الفئة: ' + t(product.tier) : '',
+        'عدد الأفراد: …',
+        'تاريخ السفر التقريبي: …'
+      ]
+        .filter(Boolean)
+        .join('\n')
+    );
+  }
+
   function onTabKeyDown(event: React.KeyboardEvent, index: number) {
     const rtl = document.documentElement.dir === 'rtl';
     let next: number | null = null;
@@ -226,8 +242,11 @@ export function PackagesSection({ locale }: { locale: Locale }) {
           </h2>
           <p className="mt-4 leading-relaxed text-ocean-500">
             {t(
-              'كل باقة تشمل الإقامة والتنقل والجولات. تذاكر الطيران الدولية غير مشمولة وتُحجز بشكل منفصل، ونرتّب لكم تذاكر الطيران الداخلي أيضًا.'
+              'كل باقة تشمل الإقامة والتنقل والجولات داخل ماليزيا. الطيران الدولي غير مشمول ولا نبيع تذاكر الطيران — يمكنكم حجزها بأنفسكم، ونساعدكم في ترتيب التنقلات الداخلية.'
             )}
+          </p>
+          <p className="mt-2 text-sm font-semibold text-ocean-500">
+            {t('الأسعار تقديرية وتُدفع بالرينغت الماليزي (MYR).')}
           </p>
         </div>
 
@@ -409,18 +428,35 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                     );
                   })}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => choose(product.id)}
-                  className={
-                    'mt-auto block w-full rounded-full py-3 text-center font-display font-bold transition-colors ' +
-                    (featured
-                      ? 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
-                      : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')
-                  }
-                >
-                  {selected ? t('تم الاختيار') : t('اختر هذه الباقة')}
-                </button>
+                <div className="mt-auto flex flex-col gap-2">
+                  <a
+                    href={whatsappInquiry(product)}
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="package-whatsapp"
+                    className={
+                      'inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-center font-display font-bold transition-colors ' +
+                      (featured
+                        ? 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
+                        : 'bg-emerald-600 text-white hover:bg-emerald-700')
+                    }
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    {t('استفسر عبر واتساب')}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => choose(product.id)}
+                    className={
+                      'block w-full rounded-full py-3 text-center font-display font-bold transition-colors ' +
+                      (featured
+                        ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                        : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')
+                    }
+                  >
+                    {selected ? t('تم الاختيار') : t('اختر هذه الباقة')}
+                  </button>
+                </div>
               </article>
             );
           })}

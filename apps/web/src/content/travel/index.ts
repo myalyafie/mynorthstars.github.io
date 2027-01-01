@@ -1,14 +1,35 @@
-// Travel content hub – aggregate exports + lookups.
+// Travel content hub — aggregate exports + lookups.
 // Kept free of path-alias imports so scripts can import it directly.
-import { ARTICLES, OFFERS } from './articles';
-import { CITIES, DESTINATIONS } from './destinations';
-import { ATTRACTIONS, HOTELS, MALLS, RESTAURANTS } from './places';
+import { ARTICLES as ALL_ARTICLES, OFFERS as ALL_OFFERS } from './articles';
+import { CITIES as ALL_CITIES, DESTINATIONS as ALL_DESTINATIONS } from './destinations';
+import {
+  ATTRACTIONS as ALL_ATTRACTIONS,
+  HOTELS as ALL_HOTELS,
+  MALLS as ALL_MALLS,
+  RESTAURANTS as ALL_RESTAURANTS
+} from './places';
 
 export * from './types';
-export { ARTICLES, OFFERS } from './articles';
-export { CITIES, DESTINATIONS } from './destinations';
-export { ATTRACTIONS, HOTELS, MALLS, RESTAURANTS } from './places';
 export * from './info';
+
+// Alyafie Travel operates strictly inside Malaysia. The raw files still keep
+// older editorial entries, but nothing outside Malaysia is exported into
+// routes, search, sitemap or the chatbot knowledge snapshot.
+export const DESTINATIONS = ALL_DESTINATIONS.filter((d) => d.slug === 'malaysia');
+export const CITIES = ALL_CITIES.filter((c) => c.country === 'malaysia');
+export const ATTRACTIONS = ALL_ATTRACTIONS.filter((p) => p.country === 'malaysia');
+export const RESTAURANTS = ALL_RESTAURANTS.filter((p) => p.country === 'malaysia');
+export const MALLS = ALL_MALLS.filter((p) => p.country === 'malaysia');
+export const HOTELS = ALL_HOTELS.filter((h) => h.country === 'malaysia');
+export const OFFERS = ALL_OFFERS.filter((o) => o.country === 'malaysia');
+const MALAYSIA_ARTICLE_SLUGS = new Set([
+  'best-time-to-visit-malaysia',
+  'halal-food-guide-malaysia',
+  'langkawi-honeymoon-guide',
+  'kuala-lumpur-family-itinerary',
+  'malaysia-visa-guidance'
+]);
+export const ARTICLES = ALL_ARTICLES.filter((a) => MALAYSIA_ARTICLE_SLUGS.has(a.slug));
 
 export const ALL_POIS = [...ATTRACTIONS, ...RESTAURANTS, ...MALLS] as const;
 
