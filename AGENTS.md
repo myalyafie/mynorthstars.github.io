@@ -34,7 +34,7 @@ This section governs all work on the Travel business (`apps/web/src/components/t
    - Flag unrealistic same-day combinations or heavy drive fatigue in itinerary builders and templates.
 4. **Trust & cultural fit:** highlight Arabic-speaking drivers/coordinators, family and privacy comfort, prayer-time-friendly pacing, and halal dining notes. Never promise unverified halal certifications or legal guarantees.
 5. **Arabic hospitality tone:** warm, respectful, unambiguous Arabic with clean RTL support; no jargon, fake urgency timers or OTA clutter.
-6. **Not included / flights:** international airfare is not included. We do not sell or book international flight tickets; do not promise visa or ticket procurement. Say so plainly.
+6. **Not included / flights:** international airfare is not included in package prices, but we can arrange flights on request as a separate quote. Never imply flights are included or guarantee fares; say plainly that tickets are arranged separately on request.
 7. **Verification:** after edits run typecheck, lint and build, scan English/Malay pages for untranslated Arabic fallbacks, confirm no foreign destinations/packages or dead WhatsApp links remain, and update the generated knowledge snapshot (`UPDATE_KNOWLEDGE=1 pnpm exec vitest run knowledgeVault`).
 
 ### Round 2 business & copy rules

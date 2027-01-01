@@ -90,7 +90,7 @@ const inc = (label: string, icon: string, highlight?: boolean): Inclusion => ({
 // International airfare is never baked into the package price and we do not
 // sell air tickets. Make that explicit on every card so there is no surprise.
 const FLIGHTS_NOT_INCLUDED = inc(
-  'الطيران الدولي غير مشمول — لا نبيع تذاكر الطيران، ويمكنكم حجزها بأنفسكم',
+  'الطيران الدولي غير مشمول في سعر الباقة — يمكننا ترتيب تذاكر الطيران عند الطلب بشكل منفصل',
   'plane'
 );
 
@@ -303,7 +303,7 @@ export const PACKAGES: readonly PackageProduct[] = [
     pacingNote:
       'وتيرة سريعة: 3 جزر وتنقلات داخلية. ننصح بيوم راحة إضافي أو الاكتفاء بجزيرتين مع الأطفال.',
     transferNote:
-      'الطيران الداخلي بين المدن/الجزر (إن لزم) غير مشمول ويُسعّر ويُحجز بشكل منفصل حسب التواريخ.',
+      'الطيران الداخلي بين المدن/الجزر (إن لزم) غير مشمول في سعر الباقة، ويمكننا ترتيبه عند الطلب ويُسعّر بشكل منفصل حسب التواريخ.',
     stock: 30,
     includes: [
       inc('فندق وإفطار', 'building-2'),
@@ -346,7 +346,7 @@ export const PACKAGES: readonly PackageProduct[] = [
     priceUnit: 'two-travellers',
     badge: 'طبيعة باردة',
     transferNote:
-      'الطيران الداخلي من كوالالمبور إلى كوتا كينابالو غير مشمول ويُسعّر ويُحجز بشكل منفصل حسب التواريخ.',
+      'الطيران الداخلي من كوالالمبور إلى كوتا كينابالو غير مشمول في سعر الباقة، ويمكننا ترتيبه عند الطلب ويُسعّر بشكل منفصل حسب التواريخ.',
     stock: 30,
     includes: [
       inc('فندق وإفطار', 'building-2'),

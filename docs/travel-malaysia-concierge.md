@@ -17,7 +17,7 @@ Malaysia-only Arabic concierge".
 | Catalogue | 20 outbound packages across Thailand, Indonesia, Singapore, Turkey, Maldives, Sri Lanka, Vietnam, Egypt, China, UK and Russia | Removed from `apps/web/src/catalogue/index.ts` and `apps/web/src/data/packages.ts`; `COUNTRIES` is Malaysia only. Payment links/search mappings pruned to match. |
 | Route architecture | No explicit family-paced Malaysia tiers | Added `malaysia-9` (Kuala Lumpur · Putrajaya · Genting · Sunway Lagoon, 5D/4N), `malaysia-10` (Cameron · Melaka · Port Dickson, 6D/5N), `malaysia-11` (Penang · Langkawi · Redang, 8D/7N). Existing 6 Malaysia products kept. |
 | Content hub | 11 non-Malaysia destinations (plus cities/POIs/hotels/offers and the Thailand blog post) were still routable | `content/travel/index.ts` now exports Malaysia-only arrays; foreign routes are no longer generated and the sitemap sync removed 213 stale lines. |
-| Flights / OTA promises | Copy promised arranging international tickets; hero sold "world" travel | Rewritten to state Malaysia-only operations, international flights not included, and no ticket sales. |
+| Flights / OTA promises | Copy promised included international tickets; hero sold "world" travel | Rewritten to state Malaysia-only operations, international flights are **not included in package prices**, but tickets can be arranged on request as a separate quote. |
 | Search & quote forms | Destination dropdowns included Thailand/Indonesia/Singapore/Turkey | Replaced with Malaysia route options (KL, Putrajaya, Genting, Sunway, Cameron, Melaka, Port Dickson, Penang, Langkawi, Redang, Kota Kinabalu). |
 | Concierge-first conversion | Package cards led only with a self-serve "choose package" button; no WhatsApp handoff on mobile/hero | Hero, sticky mobile CTA and every package card now deep-link to WhatsApp with a pre-filled Arabic message (package/route, tier, family-size and date placeholders). |
 | Trust & cultural fit | Hero/FAQ copy used "100% halal certified" and vague global claims; no Arabic-driver or prayer-pacing reassurance | Added Arabic-speaking driver/coordinator, prayer-time-friendly pacing, family/privacy comfort, and careful halal-wording (no unverified certification promises). |
@@ -28,7 +28,8 @@ Malaysia-only Arabic concierge".
 
 - `AGENTS.md` — travel-specific operating guardrails.
 - `apps/web/src/catalogue/index.ts` — Malaysia-only products, new tier packages,
-  no ticket-sales wording, no foreign payment links.
+  clear flight-exclusion wording (flights can be arranged on request separately),
+  no foreign payment links.
 - `apps/web/src/data/packages.ts` + `chatFaq.ts` + `navigationTargets.ts` +
   `knowledgeVault.ts` + `chinChaoPrompt.ts` + `chinChaoFallbackConfig.ts` —
   assistant/search data aligned to Malaysia.
@@ -86,8 +87,8 @@ Malaysia-only Arabic concierge".
   mention bringing MYR cash for island spending and that resorts reopen around
   March–April.
 - **Domestic flight honesty:** `malaysia-11` and `malaysia-13` now have an
-  explicit card note that domestic flights are not included and are quoted
-  separately for the travel dates.
+  explicit card note that domestic flights are not included in the package
+  price, can be arranged on request, and are quoted separately for the dates.
 - **Pricing block:** now states "Indicative total for 2 adults (sedan/3–4★
   hotel); larger families (MPV/van) quoted on WhatsApp", with MYR charged and
   SAR/AED/USD indicative.
