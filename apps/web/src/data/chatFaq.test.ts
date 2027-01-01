@@ -72,6 +72,16 @@ describe('matchFaq', () => {
     );
   });
 
+  it('warns about east-coast monsoon dates and suggests Langkawi or Penang', () => {
+    const en = matchFaq('redang in december');
+    expect(en?.id).toBe('east-coast-monsoon');
+    expect(en?.answer.en).toContain('Langkawi or Penang');
+
+    const ar = matchFaq('بيرهنتيان في يناير');
+    expect(ar?.id).toBe('east-coast-monsoon');
+    expect(ar?.answer.ar).toContain('لنكاوي أو بينانغ');
+  });
+
   it('routes medical questions to the medical tourism answer', () => {
     expect(matchFaq('i am sick')?.id).toBe('medical');
     expect(matchFaq("i'm not feeling well")?.id).toBe('medical');

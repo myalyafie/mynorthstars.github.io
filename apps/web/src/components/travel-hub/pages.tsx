@@ -926,7 +926,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
         image="/travel/hero-kl.jpg"
         eyebrow={t('نصائح ومقالات سياحية')}
         title={t('المدونة والنصائح السياحية')}
-        subtitle={t('أدلة عملية عن الوجهات والفنادق والطعام الحلال وتنظيم الرحلات.')}
+        subtitle={t('أدلة عملية عن الوجهات والفنادق والمطاعم وتنظيم الرحلات.')}
       />
       <HubSection>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -631,7 +631,7 @@ export const CHAT_FAQ: readonly ChatFaqIntent[] = [
       'اكل حلال'
     ],
     answer: {
-      ar: 'مطعم الغرامة العربي يقدم مأكولات عربية حلال في كوالالمبور، ونوفّر جولات طعام حلال ضمن الخدمات.',
+      ar: 'مطعم الغرامة العربي يقدم مأكولات عربية في كوالالمبور، ونوفّر جولات مطاعم مناسبة للعائلات ضمن الخدمات.',
       en: 'Al-Gharamah Arab Restaurant serves halal Arab food in Kuala Lumpur, and we offer halal food tours among our services.'
     }
   },
@@ -974,10 +974,39 @@ const COUNTRY_KEYS: Array<{ country: string; en: string; keys: string[] }> = [
       'بورت ديكسون',
       'redang',
       'ريدانغ',
+      'perhentian',
+      'بيرهنتيان',
+      'ipoh',
+      'إيبوه',
+      'desaru',
+      'ديسارو',
+      'pangkor',
+      'بانكور',
+      'kundasang',
+      'كيندانسانغ',
       'kota kinabalu',
       'كوتا كينابالو'
     ]
   }
+];
+
+const EAST_COAST_ISLAND_KEYS = ['redang', 'perhentian', 'ريدانغ', 'بيرهنتيان'];
+const MONSOON_SEASON_KEYS = [
+  'october',
+  'november',
+  'december',
+  'january',
+  'february',
+  'monsoon',
+  'winter',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+  'يناير',
+  'فبراير',
+  'الشتاء',
+  'الموسم',
+  'الرياح الموسمية'
 ];
 
 const PACKAGE_ASK_KEYS = [
@@ -1027,6 +1056,27 @@ function detectCountryPackageQuery(padded: string): ChatFaqIntent | null {
   return null;
 }
 
+function detectMonsoonIslandQuery(padded: string): ChatFaqIntent | null {
+  const island = EAST_COAST_ISLAND_KEYS.some((key) =>
+    padded.includes(' ' + normalizeFaqText(key) + ' ')
+  );
+  if (!island) return null;
+  const season = MONSOON_SEASON_KEYS.some((key) =>
+    padded.includes(' ' + normalizeFaqText(key) + ' ')
+  );
+  if (!season) return null;
+  return {
+    id: 'east-coast-monsoon',
+    title: 'East-coast islands in monsoon season',
+    topic: 'travel',
+    keywords: [],
+    answer: {
+      ar: 'ريدانغ وبيرهنتيان جزر موسمية على الساحل الشرقي، وتتأثر بالرياح الموسمية (منتصف أكتوبر–مارس)؛ يغلق ميناء كوالا بيسوت (Kuala Besut Jetty) ومعظم المنتجعات غالبًا ويعاودون الفتح حول مارس–أبريل. في هذه الفترة نقترح لكم لنكاوي أو بينانغ كبديل أهدأ للعائلات، ويمكن للمنسّق تأكيد توفر الجزر قبل الحجز عبر واتساب. اصطحبوا نقدًا بالرينغت الماليزي (MYR) لمصاريف الجزيرة.',
+      en: 'Redang and Perhentian are seasonal east-coast islands affected by the Northeast Monsoon (mid-October–March); Kuala Besut Jetty and most resorts usually close and reopen around March–April. For those dates we recommend Langkawi or Penang as calmer family alternatives, and the coordinator can confirm island availability on WhatsApp before booking. Bring MYR cash for island spending.'
+    }
+  };
+}
+
 /**
  * Match the visitor's message against the FAQ intents using exact word,
  * phrase and fuzzy (typo-tolerant) matching. Returns the best intent or null
@@ -1063,6 +1113,11 @@ export function matchFaq(query: string): ChatFaqIntent | null {
       best = intent;
     }
   }
+
+  // East-coast islands + monsoon months: give the seasonal warning and the
+  // Langkawi/Penang fallback before any generic package lookup.
+  const monsoonIntent = detectMonsoonIslandQuery(padded);
+  if (monsoonIntent) return monsoonIntent;
 
   // A destination + price/wish wording is answered with that country's real
   // package list (prevents the model from inventing prices).

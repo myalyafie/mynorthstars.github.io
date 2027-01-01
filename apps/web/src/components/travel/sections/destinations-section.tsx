@@ -27,7 +27,7 @@ const DESTINATIONS = [
     image: '/travel/dest-penang.jpg',
     alt: 'شوارع جورج تاون التاريخية في بينانج',
     title: 'بينانج',
-    body: 'جورج تاون التاريخية، فن الشوارع، وأشهر المأكولات المحلية الحلال.',
+    body: 'جورج تاون التاريخية، فن الشوارع، وأشهر المأكولات المحلية الشهيرة.',
     badge: 'تراث وثقافة',
     badgeClass: 'bg-white/90 text-ocean-800',
     href: '/destinations/malaysia/penang/'

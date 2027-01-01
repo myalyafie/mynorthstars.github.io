@@ -4,7 +4,9 @@ import { expect, test, type Page } from '@playwright/test';
 const OFF_SEASON = '2027-02-10';
 
 async function openWizard(page: Page, path = '/') {
-  await page.goto(path);
+  // The self-serve wizard is collapsed behind a custom-quote card; #book opens it.
+  const target = path.includes('#') ? path : path + '#book';
+  await page.goto(target);
   // The wizard sets data-ready after restoring the URL/draft state on the client.
   await expect(page.locator('[data-ready="true"]')).toBeVisible();
 }
@@ -20,11 +22,11 @@ async function fillToReview(page: Page, date = OFF_SEASON) {
   await page.getByRole('button', { name: 'التالي' }).click(); // → 4
 }
 
-test('starts on step 1 with a preselected package and 15 cards', async ({ page }) => {
+test('starts on step 1 with a preselected package and 18 cards', async ({ page }) => {
   await openWizard(page);
   await expect(page.getByRole('button', { name: /^1/ })).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#wizPackage')).not.toHaveValue('');
-  await expect(page.getByTestId('wizard-package-cards').getByRole('button')).toHaveCount(15);
+  await expect(page.getByTestId('wizard-package-cards').getByRole('button')).toHaveCount(18);
   await expect(page.getByTestId('wizard-package-info')).toContainText('4,900');
 });
 

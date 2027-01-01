@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { translate, type Locale } from '@northstars/i18n';
 
-import { WHATSAPP } from '@/catalogue';
+import { MALAYSIA_DESTINATIONS, WHATSAPP } from '@/catalogue';
 import { trackEvent } from '@/lib/analytics';
 import { STORE_API } from '@/lib/store-api';
 import {
@@ -18,20 +18,7 @@ import {
 import { CustomerAuthModal } from '@/components/customer/CustomerAuthModal';
 import { useFocusTrap } from '@/lib/use-focus-trap';
 
-const DESTINATIONS = [
-  'كوالالمبور',
-  'بوتراجايا',
-  'جنتنغ هايلاندز',
-  'صنواي لاجون',
-  'كاميرون هايلاندز',
-  'ميلاكا',
-  'بورت ديكسون',
-  'بينانج',
-  'لنكاوي',
-  'ريدانغ',
-  'كوتا كينابالو',
-  'غير محددة'
-] as const;
+const DESTINATIONS = [...MALAYSIA_DESTINATIONS, 'غير محددة'] as const;
 
 /**
  * Free quote form. Browsing, package selection and contact stay open to

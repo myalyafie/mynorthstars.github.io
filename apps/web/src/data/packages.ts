@@ -40,7 +40,7 @@ export function depositFor(priceMyr: number): number {
 }
 
 const TWO =
-  'للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول';
+  'إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري';
 
 export const PACKAGES: readonly PackageInfo[] = [
   // ---- Malaysia ----
@@ -133,7 +133,7 @@ export const PACKAGES: readonly PackageInfo[] = [
     nameEn: 'Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights',
     country: 'ماليزيا',
     priceMyr: 2200,
-    unit: 'للشخص (الحد الأدنى 4 أفراد) (فندق قريب من المساجد + سائق خاص + جولات يومية + صلاة في مسجد مختلف كل يوم + مأكولات شوارع حلال + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول',
+    unit: 'للشخص (الحد الأدنى 4 أفراد) (فندق قريب من المساجد + سائق خاص + جولات يومية + صلاة في مسجد مختلف كل يوم + مأكولات شوارع مناسبة للعائلات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول',
     summary: 'كوالالمبور · مساجد مختارة · مأكولات الشوارع – الحد الأدنى 4 أفراد',
     tags: ['عائلة', 'مجموعة', 'مساجد', 'إسلامية', 'مأكولات شعبية'],
     venture: true
@@ -150,33 +150,65 @@ export const PACKAGES: readonly PackageInfo[] = [
   },
   {
     id: 'malaysia-10',
-    name: 'ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ',
-    nameEn: 'Malaysia highlands and coast – 6 days / 5 nights',
+    name: 'ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ',
+    nameEn: 'Malaysia highlands and west coast – 6 days / 5 nights',
     country: 'ماليزيا',
     priceMyr: 4600,
     unit: TWO,
-    summary: 'كاميرون هايلاندز · ميلاكا · بورت ديكسون',
+    summary: 'إيبوه · كاميرون هايلاندز · بانكور',
     tags: ['عائلة', 'طبيعة', 'ساحل']
   },
   {
     id: 'malaysia-11',
-    name: 'ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ',
-    nameEn: 'Malaysia north and islands – 8 days / 7 nights',
+    name: 'ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ',
+    nameEn: 'Malaysia north and islands – 9 days / 8 nights',
     country: 'ماليزيا',
-    priceMyr: 6200,
+    priceMyr: 6800,
     unit: TWO,
-    summary: 'بينانغ · لنكاوي · ريدانغ',
+    summary:
+      'بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويُسعّر منفصلًا',
     tags: ['عائلة', 'جزر', 'شاطئ']
+  },
+  {
+    id: 'malaysia-12',
+    name: 'ماليزيا · ميلاكا وديسارو كوست – 5 أيام / 4 ليالٍ',
+    nameEn: 'Malaysia Melaka and Desaru Coast – 5 days / 4 nights',
+    country: 'ماليزيا',
+    priceMyr: 4100,
+    unit: TWO,
+    summary: 'ميلاكا · بورت ديكسون · ديسارو كوست',
+    tags: ['عائلة', 'ساحل', 'هادئ']
+  },
+  {
+    id: 'malaysia-13',
+    name: 'ماليزيا · كوتا كينابالو وكيندانسانغ – 5 أيام / 4 ليالٍ',
+    nameEn: 'Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights',
+    country: 'ماليزيا',
+    priceMyr: 4800,
+    unit: TWO,
+    summary: 'كوتا كينابالو · كيندانسانغ · حديقة كينابالو — الطيران الداخلي غير مشمول ويُسعّر منفصلًا',
+    tags: ['عائلة', 'طبيعة', 'مرتفعات']
+  },
+  {
+    id: 'malaysia-14',
+    name: 'ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي)',
+    nameEn: 'Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)',
+    country: 'ماليزيا',
+    priceMyr: 4200,
+    unit: TWO,
+    summary:
+      'ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR',
+    tags: ['عائلة', 'جزر', 'سنوركلينغ', 'موسمي']
   },
   // ---- Standalone services ----
   {
     id: 'services-0',
-    name: 'جولة الطعام الحلال',
-    nameEn: 'Halal food tour',
+    name: 'جولة المطاعم العربية',
+    nameEn: 'Arab restaurant tour',
     country: 'ماليزيا',
     priceMyr: 250,
     unit: 'للفرد',
-    summary: 'كوالالمبور · مرشد عربي · تذوق أشهر المطاعم الحلال',
+    summary: 'كوالالمبور · مرشد عربي · تذوق مطاعم مناسبة للعائلات العربية',
     tags: ['طعام', 'يوم واحد', 'مرشد عربي']
   },
   {

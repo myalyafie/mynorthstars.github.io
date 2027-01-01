@@ -5,25 +5,12 @@ import { useEffect, useState } from 'react';
 
 import { translate, type Locale } from '@northstars/i18n';
 
-import { PACKAGE_TYPES } from '@/catalogue';
+import { MALAYSIA_DESTINATIONS, PACKAGE_TYPES } from '@/catalogue';
 import { isPastTravelDate } from '@/lib/search';
 
 import { useTravelSearch } from './search-context';
 
-const DESTINATIONS = [
-  'كوالالمبور',
-  'بوتراجايا',
-  'جنتنغ هايلاندز',
-  'صنواي لاجون',
-  'كاميرون هايلاندز',
-  'ميلاكا',
-  'بورت ديكسون',
-  'بينانج',
-  'لنكاوي',
-  'ريدانغ',
-  'كوتا كينابالو',
-  'جميع الوجهات'
-] as const;
+const DESTINATIONS = [...MALAYSIA_DESTINATIONS, 'جميع الوجهات'] as const;
 const GUESTS = ['2 بالغين', 'عائلة (2 بالغين + أطفال)', '4 بالغين', 'مجموعة (+6)'] as const;
 /** Package-type options come from the real catalogue (+ custom trip). */
 const PACKAGE_TYPE_OPTIONS: readonly string[] = [...PACKAGE_TYPES, 'باقة مخصصة'];

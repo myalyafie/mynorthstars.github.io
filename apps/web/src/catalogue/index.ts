@@ -55,6 +55,12 @@ export interface PackageProduct extends ProductBase {
   location?: string;
   badge?: string;
   tier?: string;
+  /** Honest pacing/transfer/season warning shown on the package card. */
+  pacingNote?: string;
+  /** Domestic-flight / transfer clarification shown on the package card. */
+  transferNote?: string;
+  /** One of the three recommended starter packages shown first. */
+  starter?: boolean;
   featured?: boolean;
   /**
    * Which business sells the package. `second-home` packages belong to
@@ -229,7 +235,7 @@ export const PACKAGES: readonly PackageProduct[] = [
       inc('شريحة إنترنت', 'sim-card'),
       inc('سائق خاص وجولات يومية', 'car'),
       inc('صلاة في مسجد مختلف كل يوم', 'map-pin', true),
-      inc('مأكولات شوارع حلال وجولات حرة', 'check'),
+      inc('مأكولات شوارع مناسبة للعائلات وجولات حرة', 'check'),
       inc('استقبال وتوديع من المطار', 'user-check'),
       FLIGHTS_NOT_INCLUDED
     ]
@@ -245,6 +251,7 @@ export const PACKAGES: readonly PackageProduct[] = [
     myr: 3900,
     priceUnit: 'two-travellers',
     badge: 'الأفضل للعائلات',
+    starter: true,
     featured: true,
     stock: 40,
     includes: [
@@ -260,18 +267,20 @@ export const PACKAGES: readonly PackageProduct[] = [
     id: 'malaysia-10',
     kind: 'package',
     country: 'malaysia',
-    tier: 'المرتفعات والساحل',
-    title: 'المرتفعات والساحل – 6 أيام / 5 ليالٍ',
-    cities: 'كاميرون هايلاندز · ميلاكا · بورت ديكسون',
+    tier: 'المرتفعات والجانب الغربي',
+    title: 'المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ',
+    cities: 'إيبوه · كاميرون هايلاندز · بانكور',
     myr: 4600,
     priceUnit: 'two-travellers',
     badge: 'طبيعة وهدوء',
+    starter: true,
     stock: 35,
     includes: [
       inc('فندق وإفطار', 'building-2'),
       inc('سيارة خاصة وسائق ناطق بالعربية', 'car'),
+      inc('توقف في إيبوه القديمة', 'map-pin'),
       inc('جولات المزارع والشاي في كاميرون', 'map-pin'),
-      inc('جولة ميلاكا التاريخية', 'map-pin'),
+      inc('جزيرة بانكور الهادئة', 'map-pin'),
       inc('شريحة إنترنت', 'sim-card'),
       FLIGHTS_NOT_INCLUDED
     ]
@@ -281,17 +290,85 @@ export const PACKAGES: readonly PackageProduct[] = [
     kind: 'package',
     country: 'malaysia',
     tier: 'الشمال والجزر',
-    title: 'الشمال والجزر – 8 أيام / 7 ليالٍ',
+    title: 'الشمال والجزر – 9 أيام / 8 ليالٍ',
     cities: 'بينانغ · لنكاوي · ريدانغ',
-    myr: 6200,
+    myr: 6800,
     priceUnit: 'two-travellers',
     badge: 'الأكثر طلبًا للعائلات',
+    pacingNote:
+      'وتيرة سريعة: 3 جزر وتنقلات داخلية. ننصح بيوم راحة إضافي أو الاكتفاء بجزيرتين مع الأطفال.',
+    transferNote:
+      'الطيران الداخلي بين المدن/الجزر (إن لزم) غير مشمول ويُسعّر ويُحجز بشكل منفصل حسب التواريخ.',
     stock: 30,
     includes: [
       inc('فندق وإفطار', 'building-2'),
       inc('سيارة خاصة وسائق ناطق بالعربية', 'car'),
       inc('جولات بينانغ ولنكاوي', 'map-pin'),
       inc('ترتيب التنقلات الداخلية بين الجزر حسب الجدول', 'car'),
+      inc('شريحة إنترنت', 'sim-card'),
+      FLIGHTS_NOT_INCLUDED
+    ]
+  },
+  {
+    id: 'malaysia-12',
+    kind: 'package',
+    country: 'malaysia',
+    tier: 'الساحل الجنوبي',
+    title: 'ميلاكا وديسارو كوست – 5 أيام / 4 ليالٍ',
+    cities: 'ميلاكا · بورت ديكسون · ديسارو كوست',
+    myr: 4100,
+    priceUnit: 'two-travellers',
+    badge: 'بديل هادئ للعائلات',
+    starter: true,
+    stock: 35,
+    includes: [
+      inc('فندق وإفطار', 'building-2'),
+      inc('سيارة خاصة وسائق ناطق بالعربية', 'car'),
+      inc('جولة ميلاكا التاريخية', 'map-pin'),
+      inc('يوم عائلي على شاطئ ديسارو', 'map-pin'),
+      inc('شريحة إنترنت', 'sim-card'),
+      FLIGHTS_NOT_INCLUDED
+    ]
+  },
+  {
+    id: 'malaysia-13',
+    kind: 'package',
+    country: 'malaysia',
+    tier: 'بورنيو والمرتفعات',
+    title: 'كوتا كينابالو وكيندانسانغ – 5 أيام / 4 ليالٍ',
+    cities: 'كوتا كينابالو · كيندانسانغ · حديقة كينابالو',
+    myr: 4800,
+    priceUnit: 'two-travellers',
+    badge: 'طبيعة باردة',
+    transferNote:
+      'الطيران الداخلي من كوالالمبور إلى كوتا كينابالو غير مشمول ويُسعّر ويُحجز بشكل منفصل حسب التواريخ.',
+    stock: 30,
+    includes: [
+      inc('فندق وإفطار', 'building-2'),
+      inc('سيارة خاصة وسائق ناطق بالعربية', 'car'),
+      inc('جولة كيندانسانغ وحديقة كينابالو', 'map-pin'),
+      inc('جولة جزر قريبة من كوتا كينابالو', 'map-pin'),
+      inc('شريحة إنترنت', 'sim-card'),
+      FLIGHTS_NOT_INCLUDED
+    ]
+  },
+  {
+    id: 'malaysia-14',
+    kind: 'package',
+    country: 'malaysia',
+    tier: 'الجزر الشرقية',
+    title: 'بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي)',
+    cities: 'ميناء كوالا بيسوت (Kuala Besut Jetty) · جزر بيرهنتيان',
+    myr: 4200,
+    priceUnit: 'two-travellers',
+    badge: 'موسمي: منتصف أكتوبر–مارس',
+    pacingNote:
+      'الجزر الشرقية موسمية وتتأثر بالرياح الموسمية (منتصف أكتوبر–مارس)؛ يغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا ويعاودون الفتح حول مارس–أبريل. البديل المقترح خارج الموسم: لنكاوي أو بينانغ. اصطحبوا نقدًا بالرينغت الماليزي (MYR) لمصاريف الجزيرة.',
+    stock: 25,
+    includes: [
+      inc('فندق على الجزيرة مع الإفطار', 'building-2'),
+      inc('قوارب التنقل من الميناء وإليه', 'car'),
+      inc('رحلة سنوركلينغ عائلية', 'map-pin'),
       inc('شريحة إنترنت', 'sim-card'),
       FLIGHTS_NOT_INCLUDED
     ]
@@ -303,9 +380,10 @@ export const SERVICES: readonly ServiceProduct[] = [
     id: 'services-0',
     kind: 'service',
     category: 'bookable',
-    title: 'جولة الطعام الحلال',
+    title: 'جولة المطاعم العربية',
     subtitle: 'كوالالمبور · مرشد عربي',
-    description: 'تذوق أشهر المطاعم الحلال مع مرشد عربي في كوالالمبور.',
+    description:
+      'تذوق أشهر المطاعم العربية والعالمية المناسبة للعائلات مع مرشد عربي في كوالالمبور.',
     myr: 250,
     priceUnit: 'person',
     stock: 100,
@@ -402,7 +480,7 @@ export const SERVICES: readonly ServiceProduct[] = [
     kind: 'service',
     category: 'quote',
     title: 'حجز فندق فقط',
-    description: 'فنادق مختارة بمعايير حلال وقرب من المساجد، دون باقة كاملة.',
+    description: 'فنادق مختارة تناسب العائلات وقريبة من المساجد، دون باقة كاملة.',
     myr: null,
     stock: 1000,
     icon: 'building-2',
@@ -504,23 +582,36 @@ export function packagesByCountry(country: CountryKey): readonly PackageProduct[
 /** Unique package titles in catalogue order – the search "package type" options. */
 export const PACKAGE_TYPES: readonly string[] = [...new Set(TRAVEL_PACKAGES.map((p) => p.title))];
 
-/** Homepage destination option → country (legacy options kept). */
+/**
+ * Single shared Malaysia destination list for search, quote form, chatbot and
+ * prompt data. Add a place here (and a package/route that serves it) once.
+ */
+export const MALAYSIA_DESTINATIONS = [
+  'ماليزيا',
+  'كوالالمبور',
+  'بوتراجايا',
+  'جنتنغ هايلاندز',
+  'صنواي لاجون',
+  'إيبوه',
+  'كاميرون هايلاندز',
+  'بانكور',
+  'ميلاكا',
+  'بورت ديكسون',
+  'ديسارو كوست',
+  'بينانج',
+  'لنكاوي',
+  'ريدانغ',
+  'بيرهنتيان',
+  'بورنيو',
+  'كوتا كينابالو',
+  'كيندانسانغ'
+] as const;
+
+/** Destination option → country. */
 export const DESTINATION_COUNTRIES: Record<string, CountryKey | 'all'> = {
-  ماليزيا: 'malaysia',
-  كوالالمبور: 'malaysia',
-  بوتراجايا: 'malaysia',
-  'جنتنغ هايلاندز': 'malaysia',
-  'صنواي لاجون': 'malaysia',
-  'كاميرون هايلاندز': 'malaysia',
-  ميلاكا: 'malaysia',
-  'بورت ديكسون': 'malaysia',
-  بينانج: 'malaysia',
-  لنكاوي: 'malaysia',
-  ريدانغ: 'malaysia',
-  بورنيو: 'malaysia',
-  'كوتا كينابالو': 'malaysia',
+  ...Object.fromEntries(MALAYSIA_DESTINATIONS.map((destination) => [destination, 'malaysia'])),
   'جميع الوجهات': 'all'
-};
+} as Record<string, CountryKey | 'all'>;
 
 // ---- Payments ----
 // Exact Stripe Payment Links from the legacy booking module.

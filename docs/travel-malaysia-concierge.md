@@ -44,13 +44,67 @@ Malaysia-only Arabic concierge".
 - Tests: `catalogue/index.test.ts`, `data/*.test.ts`, `travelContent.test.ts`,
   `e2e/travel-packages.spec.ts`, `e2e/travel-booking.spec.ts`, `e2e/chin-chao.spec.ts`.
 
+## Round 2 expert-review changes (same day)
+
+- **Halal tone softened:** removed "100% halal" and certification-led copy.
+  Food copy now speaks about Arab/family-friendly restaurants, hotel buffets and
+  resort awareness without certification claims.
+- **Perhentian Islands added:** `malaysia-14` (5D/4N, seasonal) plus
+  Perhentian in the shared destination list, search, quote form, chatbot and
+  prompts. East-coast islands now carry a **mid-October–March** monsoon warning
+  (Kuala Besut Jetty and most resorts close; reopen around March–April) and a
+  rule-based chatbot answer that suggests Langkawi or Penang off-season. The
+  card and FAQ also remind guests to bring MYR cash for island spending.
+- **Destination parity:** a single `MALAYSIA_DESTINATIONS` list in the catalogue
+  drives search, quote form, chatbot, knowledge vault and prompts. Ipoh, Desaru
+  Coast, Pangkor, Kundasang and Perhentian were added and every one is covered
+  by a package route:
+  - `malaysia-10` (now 6D/5N): Ipoh · Cameron Highlands · Pangkor
+  - `malaysia-12` (5D/4N): Melaka · Port Dickson · Desaru Coast
+  - `malaysia-13` (5D/4N): Kota Kinabalu · Kundasang · Kinabalu Park
+  - `malaysia-14` (5D/4N, seasonal): Kuala Terengganu · Perhentian Islands
+- **Pacing honesty:** `malaysia-11` (Penang · Langkawi · Redang) was stretched
+  to **9D/8N** (MYR 6,800) and displays a fast-pace warning recommending an
+  extra rest day or only two islands with children. `malaysia-14` displays its
+  monsoon/closure warning.
+- **Pricing clarity:** two-traveller package prices are now labelled
+  "إجمالي لشخصين" (total for two), not per person. The package section states
+  the assumed 3–4 star hotel + private car with driver and that MYR is the
+  charged currency while SAR/AED/USD are indicative.
+- **Wizard now collapsed:** the self-serve booking wizard sits behind a
+  "Custom quote" card with WhatsApp as the primary action. It opens only from
+  `#book`, a chosen package (`?package=`) or its explicit button.
+- **Legacy SEO redirects:** Pages middleware (`functions/_middleware.js` +
+  `functions/_legacy-travel-redirects.js`) 301-redirects retired foreign
+  destinations/offers/places/hotels/articles (and their EN/MS variants) to the
+  matching `/travel/` page instead of 404.
+
+## Round 3 operational guardrails
+
+- **Perhentian accuracy:** warning widened to **mid-October–March**; transfer
+  hub is **Kuala Besut Jetty** (not Kuala Terengganu); card and chatbot FAQ
+  mention bringing MYR cash for island spending and that resorts reopen around
+  March–April.
+- **Domestic flight honesty:** `malaysia-11` and `malaysia-13` now have an
+  explicit card note that domestic flights are not included and are quoted
+  separately for the travel dates.
+- **Pricing block:** now states "Indicative total for 2 adults (sedan/3–4★
+  hotel); larger families (MPV/van) quoted on WhatsApp", with MYR charged and
+  SAR/AED/USD indicative.
+- **Less choice overload:** exactly three starter packages (`malaysia-9`,
+  `malaysia-10`, `malaysia-12`) are highlighted first under "3 باقات مقترحة
+  للبداية"; the remaining nine appear below under "باقي الباقات". WhatsApp
+  remains the primary CTA everywhere.
+- **Repo hygiene:** legacy outbound URLs are redirected by Pages middleware;
+  `robots.txt` and `sitemap.xml` are served live for Search Console.
+
 ## Verification
 
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check` — pass.
-- `pnpm test` — 225 passed.
+- `pnpm test` — 226 passed.
 - `pnpm build` — static export completes (417 aliases; foreign routes removed).
 - Playwright desktop / tablet / mobile — 327 passed, 6 skipped.
-- Local route checks: `/destinations/thailand/`, `/offers/turkey/`,
-  `/blog/thailand-halal-travel/` → 404; `/destinations/malaysia/` and Malaysian
-  POI routes → 200.
+- Local route checks: retired foreign routes redirect 301 to `/travel/`;
+  `/destinations/malaysia/` and Malaysian POI routes return 200.
 - Sitemap contains no outbound destination, hotel, place, offer or article URLs.
+- Artifact scan: no Arabic fallback on English/Malay Travel pages.

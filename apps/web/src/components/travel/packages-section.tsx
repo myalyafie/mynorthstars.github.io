@@ -25,7 +25,7 @@ import {
   UtensilsCrossed,
   type LucideIcon
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { translate, type Locale } from '@northstars/i18n';
 
@@ -79,7 +79,7 @@ const INCLUSION_ICONS: Record<string, LucideIcon> = {
 
 const PRICE_UNITS: Record<string, string> = {
   person: 'للشخص',
-  'two-travellers': 'لشخصين',
+  'two-travellers': 'إجمالي لشخصين',
   car: 'للسيارة',
   day: 'لليوم'
 };
@@ -131,6 +131,11 @@ export function PackagesSection({ locale }: { locale: Locale }) {
     country === 'all'
       ? COUNTRIES.flatMap((entry) => packagesByCountry(entry.key))
       : packagesByCountry(country);
+  // Three starter packages lead the grid; the rest follow under their own heading.
+  const orderedProducts = [...products].sort(
+    (a, b) => Number(Boolean(b.starter)) - Number(Boolean(a.starter))
+  );
+  const starterCount = orderedProducts.filter((product) => product.starter).length;
 
   const matchedIds = useMemo(() => {
     if (!query || query.type === 'باقة مخصصة') return [];
@@ -149,6 +154,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
 
   function choose(id: string) {
     selectPackage(id);
+    window.dispatchEvent(new Event('northstar:open-booking'));
     document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' });
   }
 
@@ -246,7 +252,9 @@ export function PackagesSection({ locale }: { locale: Locale }) {
             )}
           </p>
           <p className="mt-2 text-sm font-semibold text-ocean-500">
-            {t('الأسعار تقديرية وتُدفع بالرينغت الماليزي (MYR).')}
+            {t(
+              'إجمالي تقديري لشخصين بالغين (سيارة سيدان/فندق 3–4 نجوم)؛ العائلات الأكبر (MPV/فان) يُسعّر لها عبر واتساب. تُدفع القيمة بالرينغت الماليزي (MYR)؛ عرض الريال السعودي والدرهم والدولار تقديري فقط.'
+            )}
           </p>
         </div>
 
@@ -317,147 +325,215 @@ export function PackagesSection({ locale }: { locale: Locale }) {
           aria-labelledby={`country-tab-${country}`}
           className="grid items-stretch gap-6 md:grid-cols-3"
         >
-          {products.map((product) => {
+          {orderedProducts.map((product, index) => {
             const isMatch = matchedIds.includes(product.id);
             const selected = product.id === selectedPackageId;
             const featured = Boolean(product.featured);
             return (
-              <article
-                key={product.id}
-                id={'pkg-' + product.id}
-                data-testid="package-card"
-                data-product-id={product.id}
-                data-price-myr={livePriceFor(livePrices, product.id, product.myr) ?? ''}
-                data-match={isMatch ? 'true' : undefined}
-                data-selected={selected ? 'true' : undefined}
-                className={[
-                  'relative flex scroll-mt-28 flex-col rounded-2xl border-2 p-8 transition-all duration-200',
-                  featured
-                    ? 'border-ocean-700 bg-ocean-800 text-white shadow-2xl hover:-translate-y-1'
-                    : 'border-line bg-white shadow-sm hover:-translate-y-1 hover:border-emerald-600 hover:shadow-xl',
-                  isMatch ? 'ring-2 ring-gold-400' : '',
-                  query && matchedIds.length > 0 && !isMatch ? 'opacity-50' : '',
-                  selected ? 'ring-2 ring-emerald-500' : ''
-                ].join(' ')}
-              >
-                {product.badge ? (
-                  <span className="absolute -top-3 start-8 rounded-full bg-gold-400 px-3 py-1 font-display text-xs font-bold text-ocean-900">
-                    {t(product.badge)}
-                  </span>
+              <Fragment key={product.id}>
+                {index === 0 && starterCount > 0 ? (
+                  <div className="rounded-2xl border border-gold-400/50 bg-gold-50/70 p-5 md:col-span-3">
+                    <p className="font-display text-xs font-black uppercase tracking-widest text-gold-600">
+                      {t('ابدأوا من هنا')}
+                    </p>
+                    <h3 className="mt-1 font-display text-xl font-black text-ocean-800">
+                      {t('3 باقات مقترحة للبداية')}
+                    </h3>
+                    <p className="mt-1 text-sm font-medium text-ocean-600">
+                      {t('الأقصر والأسهل للعائلات التي تزور ماليزيا أول مرة.')}
+                    </p>
+                  </div>
                 ) : null}
-                <h3
-                  className={
-                    'mb-1 font-display text-xl font-bold ' +
-                    (featured ? 'text-white' : 'text-ocean-700')
-                  }
+                {starterCount > 0 && index === starterCount ? (
+                  <div className="flex items-end justify-between gap-3 border-t border-line-soft pt-4 md:col-span-3">
+                    <div>
+                      <h3 className="font-display text-xl font-black text-ocean-800">
+                        {t('باقي الباقات')}
+                      </h3>
+                      <p className="mt-1 text-sm font-medium text-ocean-600">
+                        {t('خيارات أطول أو أكثر تخصصًا — استفسروا عبر واتساب وسنرشّح الأنسب.')}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-sand-100 px-3 py-1 text-xs font-bold text-ocean-600">
+                      {orderedProducts.length - starterCount} {t('باقة')}
+                    </span>
+                  </div>
+                ) : null}
+                <article
+                  id={'pkg-' + product.id}
+                  data-testid="package-card"
+                  data-product-id={product.id}
+                  data-starter={product.starter ? 'true' : undefined}
+                  data-price-myr={livePriceFor(livePrices, product.id, product.myr) ?? ''}
+                  data-match={isMatch ? 'true' : undefined}
+                  data-selected={selected ? 'true' : undefined}
+                  className={[
+                    'relative flex scroll-mt-28 flex-col rounded-2xl border-2 p-8 transition-all duration-200',
+                    featured
+                      ? 'border-ocean-700 bg-ocean-800 text-white shadow-2xl hover:-translate-y-1'
+                      : product.starter
+                        ? 'border-gold-400/70 bg-white shadow-md hover:-translate-y-1 hover:border-gold-500 hover:shadow-xl'
+                        : 'border-line bg-white shadow-sm hover:-translate-y-1 hover:border-emerald-600 hover:shadow-xl',
+                    isMatch ? 'ring-2 ring-gold-400' : '',
+                    query && matchedIds.length > 0 && !isMatch ? 'opacity-50' : '',
+                    selected ? 'ring-2 ring-emerald-500' : ''
+                  ].join(' ')}
                 >
-                  {t(product.title)}
-                </h3>
-                <p
-                  className={
-                    'mb-5 flex items-center gap-1.5 text-sm ' +
-                    (featured ? 'text-sand-100/70' : 'text-ocean-500')
-                  }
-                >
-                  <MapPin className="h-4 w-4" aria-hidden="true" /> {t(product.cities)}
-                </p>
-                {product.location ? (
+                  {product.badge ? (
+                    <span className="absolute -top-3 start-8 rounded-full bg-gold-400 px-3 py-1 font-display text-xs font-bold text-ocean-900">
+                      {t(product.badge)}
+                    </span>
+                  ) : null}
+                  {product.tier ? (
+                    <p
+                      className={
+                        'mb-2 text-[11px] font-bold uppercase tracking-wide ' +
+                        (featured ? 'text-gold-300' : 'text-emerald-700')
+                      }
+                    >
+                      {t(product.tier)}
+                    </p>
+                  ) : null}
+                  <h3
+                    className={
+                      'mb-1 font-display text-xl font-bold ' +
+                      (featured ? 'text-white' : 'text-ocean-700')
+                    }
+                  >
+                    {t(product.title)}
+                  </h3>
                   <p
                     className={
                       'mb-5 flex items-center gap-1.5 text-sm ' +
                       (featured ? 'text-sand-100/70' : 'text-ocean-500')
                     }
                   >
-                    <MapPin className="h-4 w-4" aria-hidden="true" /> {t(product.location)}
+                    <MapPin className="h-4 w-4" aria-hidden="true" /> {t(product.cities)}
                   </p>
-                ) : null}
-                <div
-                  className={'mb-1 text-xs ' + (featured ? 'text-sand-100/70' : 'text-ocean-500')}
-                >
-                  {t('يبدأ من')}
-                </div>
-                <div
-                  className={
-                    'mb-6 font-display text-3xl font-black ' +
-                    (featured ? 'text-gold-300' : 'text-emerald-600')
-                  }
-                >
-                  {price(product)}
-                </div>
-                <ul className="mb-8 space-y-3 text-sm">
-                  {product.includes.map((item) => {
-                    const Icon = INCLUSION_ICONS[item.icon] ?? Check;
-                    const highlighted = Boolean(item.highlight);
-                    return (
-                      <li
-                        key={item.label}
-                        data-icon={item.icon}
-                        className={
-                          'flex items-center gap-3 rounded-lg p-2 ' +
-                          (highlighted
-                            ? 'bg-gold-50 border border-gold-400 text-ocean-700 font-bold'
-                            : featured
-                              ? 'text-sand-100/90'
-                              : 'text-ocean-600')
-                        }
-                      >
-                        <span
+                  {product.location ? (
+                    <p
+                      className={
+                        'mb-5 flex items-center gap-1.5 text-sm ' +
+                        (featured ? 'text-sand-100/70' : 'text-ocean-500')
+                      }
+                    >
+                      <MapPin className="h-4 w-4" aria-hidden="true" /> {t(product.location)}
+                    </p>
+                  ) : null}
+                  {product.pacingNote ? (
+                    <p
+                      data-testid="package-pacing-note"
+                      className={
+                        'mb-3 rounded-xl border p-3 text-xs font-semibold leading-relaxed ' +
+                        (featured
+                          ? 'border-gold-400/40 bg-gold-400/10 text-gold-100'
+                          : 'border-gold-400/50 bg-gold-50 text-ocean-700')
+                      }
+                    >
+                      {t(product.pacingNote)}
+                    </p>
+                  ) : null}
+                  {product.transferNote ? (
+                    <p
+                      data-testid="package-transfer-note"
+                      className={
+                        'mb-5 rounded-xl border p-3 text-xs font-semibold leading-relaxed ' +
+                        (featured
+                          ? 'border-white/15 bg-white/5 text-sand-100/85'
+                          : 'border-line-soft bg-sand-50 text-ocean-600')
+                      }
+                    >
+                      {t(product.transferNote)}
+                    </p>
+                  ) : null}
+                  <div
+                    className={'mb-1 text-xs ' + (featured ? 'text-sand-100/70' : 'text-ocean-500')}
+                  >
+                    {t('يبدأ من')}
+                  </div>
+                  <div
+                    className={
+                      'mb-6 font-display text-3xl font-black ' +
+                      (featured ? 'text-gold-300' : 'text-emerald-600')
+                    }
+                  >
+                    {price(product)}
+                  </div>
+                  <ul className="mb-8 space-y-3 text-sm">
+                    {product.includes.map((item) => {
+                      const Icon = INCLUSION_ICONS[item.icon] ?? Check;
+                      const highlighted = Boolean(item.highlight);
+                      return (
+                        <li
+                          key={item.label}
+                          data-icon={item.icon}
                           className={
-                            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ' +
+                            'flex items-center gap-3 rounded-lg p-2 ' +
                             (highlighted
-                              ? 'bg-gold-100'
+                              ? 'bg-gold-50 border border-gold-400 text-ocean-700 font-bold'
                               : featured
-                                ? 'bg-white/10'
-                                : 'bg-emerald-50')
+                                ? 'text-sand-100/90'
+                                : 'text-ocean-600')
                           }
                         >
-                          <Icon
+                          <span
                             className={
-                              'h-4 w-4 ' +
+                              'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ' +
                               (highlighted
-                                ? 'text-gold-600'
+                                ? 'bg-gold-100'
                                 : featured
-                                  ? 'text-gold-300'
-                                  : 'text-emerald-600')
+                                  ? 'bg-white/10'
+                                  : 'bg-emerald-50')
                             }
-                            aria-hidden="true"
-                          />
-                        </span>
-                        {t(item.label)}
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="mt-auto flex flex-col gap-2">
-                  <a
-                    href={whatsappInquiry(product)}
-                    target="_blank"
-                    rel="noopener"
-                    data-testid="package-whatsapp"
-                    className={
-                      'inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-center font-display font-bold transition-colors ' +
-                      (featured
-                        ? 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
-                        : 'bg-emerald-600 text-white hover:bg-emerald-700')
-                    }
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    {t('استفسر عبر واتساب')}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => choose(product.id)}
-                    className={
-                      'block w-full rounded-full py-3 text-center font-display font-bold transition-colors ' +
-                      (featured
-                        ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
-                        : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')
-                    }
-                  >
-                    {selected ? t('تم الاختيار') : t('اختر هذه الباقة')}
-                  </button>
-                </div>
-              </article>
+                          >
+                            <Icon
+                              className={
+                                'h-4 w-4 ' +
+                                (highlighted
+                                  ? 'text-gold-600'
+                                  : featured
+                                    ? 'text-gold-300'
+                                    : 'text-emerald-600')
+                              }
+                              aria-hidden="true"
+                            />
+                          </span>
+                          {t(item.label)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="mt-auto flex flex-col gap-2">
+                    <a
+                      href={whatsappInquiry(product)}
+                      target="_blank"
+                      rel="noopener"
+                      data-testid="package-whatsapp"
+                      className={
+                        'inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-center font-display font-bold transition-colors ' +
+                        (featured
+                          ? 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
+                          : 'bg-emerald-600 text-white hover:bg-emerald-700')
+                      }
+                    >
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      {t('استفسر عبر واتساب')}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => choose(product.id)}
+                      className={
+                        'block w-full rounded-full py-3 text-center font-display font-bold transition-colors ' +
+                        (featured
+                          ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                          : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')
+                      }
+                    >
+                      {selected ? t('تم الاختيار') : t('اختر هذه الباقة')}
+                    </button>
+                  </div>
+                </article>
+              </Fragment>
             );
           })}
         </div>

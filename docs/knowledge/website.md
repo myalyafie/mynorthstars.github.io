@@ -58,11 +58,11 @@ Ventures: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
 
 **AR**
 
-Alyafie Travel (اليافعي للسياحة والسفر) – وكالة سفر في كوالالمبور: باقات سياحية، جولات، حجوزات، استقبال مطار. البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. الصفحة: /
+Alyafie Travel (اليافعي للسياحة والسفر) – تنسيق محلي داخل ماليزيا فقط: باقات عائلية، سائق أو منسّق ناطق بالعربية، استقبال مطار، ودعم واتساب. الوجهات: ماليزيا، كوالالمبور، بوتراجايا، جنتنغ هايلاندز، صنواي لاجون، إيبوه، كاميرون هايلاندز، بانكور، ميلاكا، بورت ديكسون، ديسارو كوست، بينانج، لنكاوي، ريدانغ، بيرهنتيان، بورنيو، كوتا كينابالو، كيندانسانغ. الجزر الشرقية (ريدانغ وبيرهنتيان) موسمية (منتصف أكتوبر–مارس) ويغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا؛ البديل المقترح لنكاوي أو بينانغ، ويُستحسن حمل نقد MYR للجزيرة. البريد: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. الصفحة: /travel/
 
 **EN**
 
-Alyafie Travel – travel agency in Kuala Lumpur: tour packages, tours, bookings, airport transfer. Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. Page: /
+Alyafie Travel – Malaysia-only local coordination: family packages, Arabic-speaking driver or coordinator, airport pickup and WhatsApp support. Destinations: Malaysia, Kuala Lumpur, Putrajaya, Genting Highlands, Sunway Lagoon, Ipoh, Cameron Highlands, Pangkor, Melaka, Port Dickson, Desaru Coast, Penang, Langkawi, Redang, Perhentian Islands, Borneo, Kota Kinabalu, Kundasang. East-coast islands (Redang, Perhentian) are seasonal (mid-October–March) and Kuala Besut Jetty / most resorts usually close; suggested alternatives are Langkawi or Penang, and bring MYR cash for the island. Email: info@alyafie.my · sales@alyafie.my · contact@alyafie.my. Page: /travel/
 
 ## Al-Gharamah Medical Tourism
 
@@ -205,9 +205,12 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - pkg-malaysia-7: جولة استكشاف السكن الثاني في ماليزيا (/ventures/#pkg-malaysia-7)
 - pkg-malaysia-8: باقة الجولة الإسلامية – 7 أيام / 6 ليالٍ (/ventures/#pkg-malaysia-8)
 - pkg-malaysia-9: ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-9)
-- pkg-malaysia-10: ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-10)
-- pkg-malaysia-11: ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-11)
-- pkg-services-0: جولة الطعام الحلال (/travel/#svc-services-0)
+- pkg-malaysia-10: ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-10)
+- pkg-malaysia-11: ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-11)
+- pkg-malaysia-12: ماليزيا · ميلاكا وديسارو كوست – 5 أيام / 4 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-12)
+- pkg-malaysia-13: ماليزيا · كوتا كينابالو وكيندانسانغ – 5 أيام / 4 ليالٍ (/travel/?tab=malaysia#pkg-malaysia-13)
+- pkg-malaysia-14: ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي) (/travel/?tab=malaysia#pkg-malaysia-14)
+- pkg-services-0: جولة المطاعم العربية (/travel/#svc-services-0)
 - pkg-services-1: سائق خاص ليوم كامل (/travel/#svc-services-1)
 - pkg-services-2: تخطيط رحلة مخصص (/travel/#svc-services-2)
 - pkg-services-3: شريحة إنترنت (eSIM) (/travel/#svc-services-3)
@@ -242,9 +245,12 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 - pkg-malaysia-7: Malaysia second-home scouting tour (/ventures/#pkg-malaysia-7)
 - pkg-malaysia-8: Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights (/ventures/#pkg-malaysia-8)
 - pkg-malaysia-9: Malaysia family heart – 5 days / 4 nights (/travel/?tab=malaysia#pkg-malaysia-9)
-- pkg-malaysia-10: Malaysia highlands and coast – 6 days / 5 nights (/travel/?tab=malaysia#pkg-malaysia-10)
-- pkg-malaysia-11: Malaysia north and islands – 8 days / 7 nights (/travel/?tab=malaysia#pkg-malaysia-11)
-- pkg-services-0: Halal food tour (/travel/#svc-services-0)
+- pkg-malaysia-10: Malaysia highlands and west coast – 6 days / 5 nights (/travel/?tab=malaysia#pkg-malaysia-10)
+- pkg-malaysia-11: Malaysia north and islands – 9 days / 8 nights (/travel/?tab=malaysia#pkg-malaysia-11)
+- pkg-malaysia-12: Malaysia Melaka and Desaru Coast – 5 days / 4 nights (/travel/?tab=malaysia#pkg-malaysia-12)
+- pkg-malaysia-13: Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights (/travel/?tab=malaysia#pkg-malaysia-13)
+- pkg-malaysia-14: Malaysia Perhentian Islands – 5 days / 4 nights (seasonal) (/travel/?tab=malaysia#pkg-malaysia-14)
+- pkg-services-0: Arab restaurant tour (/travel/#svc-services-0)
 - pkg-services-1: Private driver for a full day (/travel/#svc-services-1)
 - pkg-services-2: Custom trip planning (/travel/#svc-services-2)
 - pkg-services-3: eSIM data (/travel/#svc-services-3)
@@ -258,7 +264,7 @@ Privacy policy: /privacy/ · Terms: /terms/. The site sets no first-party cookie
 
 **AR**
 
-ماليزيا · 7 أيام / 6 ليالٍ (Malaysia 7 days / 6 nights) | ماليزيا | 4900 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | سيلانجور · بينانج · كوالالمبور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-0 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · 7 أيام / 6 ليالٍ (Malaysia 7 days / 6 nights) | ماليزيا | 4900 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | سيلانجور · بينانج · كوالالمبور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-0 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
@@ -271,7 +277,7 @@ Malaysia 7 days / 6 nights | Malaysia | 4900 RM | Pay in full or 20% deposit. Bo
 
 **AR**
 
-ماليزيا · 8 أيام / 7 ليالٍ (Malaysia 8 days / 7 nights) | ماليزيا | 5900 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | سيلانجور · لنكاوي · كوالالمبور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-1 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · 8 أيام / 7 ليالٍ (Malaysia 8 days / 7 nights) | ماليزيا | 5900 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | سيلانجور · لنكاوي · كوالالمبور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-1 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
@@ -284,7 +290,7 @@ Malaysia 8 days / 7 nights | Malaysia | 5900 RM | Pay in full or 20% deposit. Bo
 
 **AR**
 
-ماليزيا · 10 أيام / 9 ليالٍ (Malaysia 10 days / 9 nights) | ماليزيا | 7900 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | سيلانجور · لنكاوي · بينانج · كوالالمبور – الأكثر شمولًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-2 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · 10 أيام / 9 ليالٍ (Malaysia 10 days / 9 nights) | ماليزيا | 7900 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | سيلانجور · لنكاوي · بينانج · كوالالمبور – الأكثر شمولًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-2 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
@@ -362,7 +368,7 @@ Malaysia second-home scouting tour | Malaysia | 2500 RM | Pay in full or 20% dep
 
 **AR**
 
-باقة الجولة الإسلامية – 7 أيام / 6 ليالٍ (Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights) | ماليزيا | 2200 RM للشخص (الحد الأدنى 4 أفراد) (فندق قريب من المساجد + سائق خاص + جولات يومية + صلاة في مسجد مختلف كل يوم + مأكولات شوارع حلال + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | كوالالمبور · مساجد مختارة · مأكولات الشوارع – الحد الأدنى 4 أفراد. الحجز والدفع: /ventures/#pkg-malaysia-8 أو عبر واتساب +60 11-5782 9925.
+باقة الجولة الإسلامية – 7 أيام / 6 ليالٍ (Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights) | ماليزيا | 2200 RM للشخص (الحد الأدنى 4 أفراد) (فندق قريب من المساجد + سائق خاص + جولات يومية + صلاة في مسجد مختلف كل يوم + مأكولات شوارع مناسبة للعائلات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | كوالالمبور · مساجد مختارة · مأكولات الشوارع – الحد الأدنى 4 أفراد. الحجز والدفع: /ventures/#pkg-malaysia-8 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
@@ -375,50 +381,89 @@ Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights | Malaysia | 220
 
 **AR**
 
-ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (Malaysia family heart – 5 days / 4 nights) | ماليزيا | 3900 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-9 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (Malaysia family heart – 5 days / 4 nights) | ماليزيا | 3900 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-9 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
 Malaysia family heart – 5 days / 4 nights | Malaysia | 3900 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-9 or WhatsApp +60 11-5782 9925.
 
-## Malaysia highlands and coast – 6 days / 5 nights
+## Malaysia highlands and west coast – 6 days / 5 nights
 
 - id: `package-malaysia-10`
-- tags: ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ, Malaysia highlands and coast – 6 days / 5 nights, ماليزيا, Malaysia, كاميرون هايلاندز · ميلاكا · بورت ديكسون, عائلة, طبيعة, ساحل
+- tags: ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ, Malaysia highlands and west coast – 6 days / 5 nights, ماليزيا, Malaysia, إيبوه · كاميرون هايلاندز · بانكور, عائلة, طبيعة, ساحل
 
 **AR**
 
-ماليزيا · المرتفعات والساحل – 6 أيام / 5 ليالٍ (Malaysia highlands and coast – 6 days / 5 nights) | ماليزيا | 4600 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | كاميرون هايلاندز · ميلاكا · بورت ديكسون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-10 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ (Malaysia highlands and west coast – 6 days / 5 nights) | ماليزيا | 4600 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | إيبوه · كاميرون هايلاندز · بانكور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-10 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia highlands and coast – 6 days / 5 nights | Malaysia | 4600 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-10 or WhatsApp +60 11-5782 9925.
+Malaysia highlands and west coast – 6 days / 5 nights | Malaysia | 4600 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-10 or WhatsApp +60 11-5782 9925.
 
-## Malaysia north and islands – 8 days / 7 nights
+## Malaysia north and islands – 9 days / 8 nights
 
 - id: `package-malaysia-11`
-- tags: ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ, Malaysia north and islands – 8 days / 7 nights, ماليزيا, Malaysia, بينانغ · لنكاوي · ريدانغ, عائلة, جزر, شاطئ
+- tags: ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ, Malaysia north and islands – 9 days / 8 nights, ماليزيا, Malaysia, بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويُسعّر منفصلًا, عائلة, جزر, شاطئ
 
 **AR**
 
-ماليزيا · الشمال والجزر – 8 أيام / 7 ليالٍ (Malaysia north and islands – 8 days / 7 nights) | ماليزيا | 6200 RM للشخصين (فندق + سائق خاص + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول | بينانغ · لنكاوي · ريدانغ. الحجز والدفع: /?tab=malaysia#pkg-malaysia-11 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ (Malaysia north and islands – 9 days / 8 nights) | ماليزيا | 6800 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويُسعّر منفصلًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-11 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia north and islands – 8 days / 7 nights | Malaysia | 6200 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-11 or WhatsApp +60 11-5782 9925.
+Malaysia north and islands – 9 days / 8 nights | Malaysia | 6800 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-11 or WhatsApp +60 11-5782 9925.
 
-## Halal food tour
+## Malaysia Melaka and Desaru Coast – 5 days / 4 nights
+
+- id: `package-malaysia-12`
+- tags: ماليزيا · ميلاكا وديسارو كوست – 5 أيام / 4 ليالٍ, Malaysia Melaka and Desaru Coast – 5 days / 4 nights, ماليزيا, Malaysia, ميلاكا · بورت ديكسون · ديسارو كوست, عائلة, ساحل, هادئ
+
+**AR**
+
+ماليزيا · ميلاكا وديسارو كوست – 5 أيام / 4 ليالٍ (Malaysia Melaka and Desaru Coast – 5 days / 4 nights) | ماليزيا | 4100 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | ميلاكا · بورت ديكسون · ديسارو كوست. الحجز والدفع: /?tab=malaysia#pkg-malaysia-12 أو عبر واتساب +60 11-5782 9925.
+
+**EN**
+
+Malaysia Melaka and Desaru Coast – 5 days / 4 nights | Malaysia | 4100 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-12 or WhatsApp +60 11-5782 9925.
+
+## Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights
+
+- id: `package-malaysia-13`
+- tags: ماليزيا · كوتا كينابالو وكيندانسانغ – 5 أيام / 4 ليالٍ, Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights, ماليزيا, Malaysia, كوتا كينابالو · كيندانسانغ · حديقة كينابالو — الطيران الداخلي غير مشمول ويُسعّر منفصلًا, عائلة, طبيعة, مرتفعات
+
+**AR**
+
+ماليزيا · كوتا كينابالو وكيندانسانغ – 5 أيام / 4 ليالٍ (Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights) | ماليزيا | 4800 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | كوتا كينابالو · كيندانسانغ · حديقة كينابالو — الطيران الداخلي غير مشمول ويُسعّر منفصلًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-13 أو عبر واتساب +60 11-5782 9925.
+
+**EN**
+
+Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights | Malaysia | 4800 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-13 or WhatsApp +60 11-5782 9925.
+
+## Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)
+
+- id: `package-malaysia-14`
+- tags: ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي), Malaysia Perhentian Islands – 5 days / 4 nights (seasonal), ماليزيا, Malaysia, ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR, عائلة, جزر, سنوركلينغ, موسمي
+
+**AR**
+
+ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي) (Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)) | ماليزيا | 4200 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR. الحجز والدفع: /?tab=malaysia#pkg-malaysia-14 أو عبر واتساب +60 11-5782 9925.
+
+**EN**
+
+Malaysia Perhentian Islands – 5 days / 4 nights (seasonal) | Malaysia | 4200 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-14 or WhatsApp +60 11-5782 9925.
+
+## Arab restaurant tour
 
 - id: `package-services-0`
-- tags: جولة الطعام الحلال, Halal food tour, ماليزيا, Malaysia, كوالالمبور · مرشد عربي · تذوق أشهر المطاعم الحلال, طعام, يوم واحد, مرشد عربي
+- tags: جولة المطاعم العربية, Arab restaurant tour, ماليزيا, Malaysia, كوالالمبور · مرشد عربي · تذوق مطاعم مناسبة للعائلات العربية, طعام, يوم واحد, مرشد عربي
 
 **AR**
 
-جولة الطعام الحلال (Halal food tour) | ماليزيا | 250 RM للفرد | كوالالمبور · مرشد عربي · تذوق أشهر المطاعم الحلال. الحجز والدفع: /#svc-services-0 أو عبر واتساب +60 11-5782 9925.
+جولة المطاعم العربية (Arab restaurant tour) | ماليزيا | 250 RM للفرد | كوالالمبور · مرشد عربي · تذوق مطاعم مناسبة للعائلات العربية. الحجز والدفع: /#svc-services-0 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Halal food tour | Malaysia | 250 RM | Pay in full or 20% deposit. Book: /#svc-services-0 or WhatsApp +60 11-5782 9925.
+Arab restaurant tour | Malaysia | 250 RM | Pay in full or 20% deposit. Book: /#svc-services-0 or WhatsApp +60 11-5782 9925.
 
 ## Private driver for a full day
 
@@ -1679,7 +1724,7 @@ We arrange visas as part of medical tourism and help with travel procedures for 
 
 **AR**
 
-مطعم الغرامة العربي يقدم مأكولات عربية حلال في كوالالمبور، ونوفّر جولات طعام حلال ضمن الخدمات.
+مطعم الغرامة العربي يقدم مأكولات عربية في كوالالمبور، ونوفّر جولات مطاعم مناسبة للعائلات ضمن الخدمات.
 
 **EN**
 

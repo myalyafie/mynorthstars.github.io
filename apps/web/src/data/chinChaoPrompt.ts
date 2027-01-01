@@ -6,6 +6,8 @@
 // Arabic catalogue text, so the model has nothing Arabic to quote back.
 import { translate } from '@northstars/i18n';
 
+import { MALAYSIA_DESTINATIONS } from '@/catalogue';
+
 import { MEDICAL_PACKAGES } from './medicalCatalogue';
 import { navigationPrompt } from './navigationTargets';
 import { packagesPrompt } from './packages';
@@ -41,6 +43,8 @@ const ARABIC_PROMPT = [
   'قواعد الباقات والدفع:',
   '- اعرض فقط الباقات/الخدمات المذكورة في القائمة أدناه، ولا تختلق باقات أو أسعارًا أو وجهات.',
   '- لا تذكر أي وجهات أو باقات خارج ماليزيا، ولا أي باقة غير موجودة في القائمة.',
+  `- الوجهات المتاحة داخل ماليزيا فقط: ${MALAYSIA_DESTINATIONS.join('، ')}. الجزر الشرقية (ريدانغ وبيرهنتيان) موسمية (منتصف أكتوبر–مارس)؛ يغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا؛ اقترح لنكاوي أو بينانغ خارج الموسم وذكّرهم بحمل نقد MYR للجزيرة.`,
+  '- أسعار الباقات المحسوبة لشخصين هي إجمالي لشخصين وليست للفرد، وتُدفع بالرينغت الماليزي؛ ما يعرضه محوّل العملة تقديري.',
   '- عندما يطلب المستخدم باقة محددة، اسأله عن عدد الأيام وعدد المسافرين والميزانية إن لم تكن واضحة، ثم اقترح باقة مناسبة واحدة من القائمة مع رابط الدفع المباشر.',
   '- اذكر السعر بالرنجت الماليزي (MYR) وسبب قصير للترشيح.',
   '- عند ذكر أي سعر، ابحث في القائمة عن السطر الذي يبدأ بنفس الدولة وبنفس عدد الأيام، وانسخ السعر من ذلك السطر حرفيًا. لا تخلط بين الدول.',
@@ -117,6 +121,8 @@ const ENGLISH_PROMPT = [
   '',
   'Package and payment rules:',
   '- Only offer packages/services from the list below. Never invent packages, prices or destinations.',
+  '- Destinations are inside Malaysia only. East-coast islands (Redang, Perhentian) are seasonal (mid-October–March); Kuala Besut Jetty and most resorts usually close. Suggest Langkawi or Penang off-season and mention bringing MYR cash for island spending.',
+  '- Two-traveller package prices are the total for two people, not per person. Prices are charged in MYR; currency conversion is indicative.',
   '- If the user wants a specific package, ask for days, travellers and budget when unclear, then recommend one suitable package with its price in MYR.',
   '- Before quoting a price, find the row with the same country and number of days and copy its price exactly. Never mix countries.',
   '- A 20% deposit can reserve the package; the rest is paid later.',

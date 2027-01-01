@@ -12,6 +12,45 @@
 //
 // Deployed automatically with `wrangler pages deploy apps/web/out/` when run
 // from the repository root (Wrangler picks up ./functions from the cwd).
+import {
+  FOREIGN_TRAVEL_ARTICLES,
+  FOREIGN_TRAVEL_COUNTRIES,
+  FOREIGN_TRAVEL_HOTELS,
+  FOREIGN_TRAVEL_PLACES
+} from './_legacy-travel-redirects.js';
+
+const LEGACY_COUNTRIES = new Set(FOREIGN_TRAVEL_COUNTRIES);
+const LEGACY_PLACES = new Set(FOREIGN_TRAVEL_PLACES);
+const LEGACY_HOTELS = new Set(FOREIGN_TRAVEL_HOTELS);
+const LEGACY_ARTICLES = new Set(FOREIGN_TRAVEL_ARTICLES);
+const TRAVEL_LOCALES = [
+  ['', '/travel/'],
+  ['/en', '/en/travel/'],
+  ['/ms', '/ms/travel/']
+];
+
+/**
+ * Retired outbound Travel pages send visitors to the matching Malaysia-only
+ * Travel home with a 301 (better for SEO than returning 404).
+ */
+function legacyTravelRedirect(pathname) {
+  for (const [prefix, target] of TRAVEL_LOCALES) {
+    if (prefix && !pathname.startsWith(prefix + '/')) continue;
+    const stem = prefix ? pathname.slice(prefix.length) : pathname;
+    const segments = stem.split('/').filter(Boolean);
+    const [section, slug] = segments;
+    if (!slug) continue;
+    if (
+      ((section === 'destinations' || section === 'offers') && LEGACY_COUNTRIES.has(slug)) ||
+      (section === 'places' && LEGACY_PLACES.has(slug)) ||
+      (section === 'hotels' && LEGACY_HOTELS.has(slug)) ||
+      (section === 'blog' && LEGACY_ARTICLES.has(slug))
+    ) {
+      return target;
+    }
+  }
+  return null;
+}
 
 function cspWithNonce(csp, nonce) {
   const directives = String(csp || '')
@@ -71,12 +110,14 @@ function withRootCanonical(html, pathname, origin) {
 }
 
 export async function onRequest(context) {
+  const requestUrl = new globalThis.URL(context.request.url);
+  const legacyTarget = legacyTravelRedirect(requestUrl.pathname);
+  if (legacyTarget) return Response.redirect(requestUrl.origin + legacyTarget, 301);
   const response = await context.next();
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   if (!contentType.includes('text/html')) return response;
 
   const nonce = crypto.randomUUID().replace(/-/g, '');
-  const requestUrl = new globalThis.URL(context.request.url);
   const rootPath =
     requestUrl.searchParams.get('__alyafie_root') === '1'
       ? ROOT_BY_REWRITTEN_PATH[requestUrl.pathname] || ''

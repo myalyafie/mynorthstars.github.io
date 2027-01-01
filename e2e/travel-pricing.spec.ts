@@ -6,8 +6,9 @@ const OFF_SEASON_DATE = '2027-02-10';
 
 test('seasonal pricing follows the selected date exactly', async ({ page }) => {
   async function summaryFor(date: string) {
-    // The URL is the shared source of truth – deterministic, no UI race
-    await page.goto('/?date=' + date);
+    // The URL is the shared source of truth – deterministic, no UI race.
+    // #book opens the collapsed self-serve wizard.
+    await page.goto('/?date=' + date + '#book');
     await expect(page.getByTestId('wizard-package-info')).toContainText('ر.م');
     const text = await page.getByTestId('wizard-package-info').innerText();
     return text.replace(/\s+/g, ' ');

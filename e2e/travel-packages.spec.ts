@@ -7,7 +7,7 @@ test('the Malaysia tab shows Malaysia-only package cards', async ({ page }) => {
   await expect(page.locator('#country-tab-thailand')).toHaveCount(0);
   await page.locator('#country-tab-malaysia').click();
   await expect(page.getByTestId('package-card').first()).toBeVisible();
-  await expect(page.getByTestId('package-card')).toHaveCount(9);
+  await expect(page.getByTestId('package-card')).toHaveCount(12);
   const ids = await page
     .getByTestId('package-card')
     .evaluateAll((cards) => cards.map((card) => card.getAttribute('data-product-id')));
@@ -31,6 +31,25 @@ test('hero and package cards lead with a Malaysia-only WhatsApp concierge', asyn
   expect(message).toContain('المدن والتلال');
   expect(message).toContain('عدد الأفراد');
   expect(message).toContain('تاريخ السفر');
+
+  // Pricing basis, pacing warning and seasonal island warning are visible.
+  const islands = page.locator('[data-product-id="malaysia-11"]');
+  await expect(islands).toContainText('9 أيام / 8 ليالٍ');
+  await expect(islands).toContainText('وتيرة سريعة');
+  await expect(islands).toContainText('إجمالي لشخصين');
+  await expect(islands).toContainText('الطيران الداخلي');
+  await expect(page.locator('[data-product-id="malaysia-13"]')).toContainText('الطيران الداخلي');
+  await expect(page.locator('#packages')).toContainText('MPV/فان');
+  const perhentian = page.locator('[data-product-id="malaysia-14"]');
+  await expect(perhentian).toContainText('منتصف أكتوبر–مارس');
+  await expect(perhentian).toContainText('Kuala Besut Jetty');
+  await expect(perhentian).toContainText('نقدًا');
+  await expect(perhentian).toContainText('لنكاوي أو بينانغ');
+
+  const destinationOptions = await page.locator('#destInput option').allInnerTexts();
+  for (const place of ['إيبوه', 'ديسارو كوست', 'بانكور', 'كيندانسانغ', 'بيرهنتيان']) {
+    expect(destinationOptions).toContain(place);
+  }
 
   const body = await page.locator('main').innerText();
   for (const outside of [
@@ -76,10 +95,9 @@ test('choosing a product records it and the booking notice shows it', async ({ p
     'data-selected',
     'true'
   );
-  // Choosing a card advances to the details step; jump back to confirm the selection.
-  await expect(page.locator('#wizDate')).toBeVisible();
-  await page.getByTestId('booking-stepper').getByRole('button', { name: 'الباقة' }).click();
+  // Choosing a card opens the collapsed self-serve wizard with that package selected.
   await expect(page.locator('#wizPackage')).toHaveValue('malaysia-2');
+  await expect(page.getByRole('button', { name: 'التالي' })).toBeVisible();
 });
 
 test('the search preselects the matching packages', async ({ page }) => {
@@ -106,7 +124,9 @@ test('the search preselects the matching packages', async ({ page }) => {
 test('package content is translated on the English route', async ({ page }) => {
   await page.goto('/en/');
   await expect(page.locator('#country-tab-malaysia')).toContainText('Malaysia');
-  await expect(page.getByTestId('package-card').first()).toContainText('7 days / 6 nights');
+  await expect(page.getByTestId('package-card').first()).toHaveAttribute('data-starter', 'true');
+  await expect(page.locator('[data-product-id="malaysia-9"]')).toContainText('5 days / 4 nights');
+  await expect(page.locator('[data-starter="true"]')).toHaveCount(3);
 });
 
 test('no horizontal overflow on any migrated page at this viewport', async ({ page }) => {

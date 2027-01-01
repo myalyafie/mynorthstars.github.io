@@ -14,7 +14,9 @@ import {
   productById
 } from './index';
 
-const EXPECTED_PRICE_ARRAY = [4900, 5900, 7900, 180, 150, 1200, 10, 2500, 2200, 3900, 4600, 6200];
+const EXPECTED_PRICE_ARRAY = [
+  4900, 5900, 7900, 180, 150, 1200, 10, 2500, 2200, 3900, 4600, 6800, 4100, 4800, 4200
+];
 
 const EXPECTED_BOOKABLE_IDS = [
   'malaysia-0',
@@ -26,6 +28,9 @@ const EXPECTED_BOOKABLE_IDS = [
   'malaysia-9',
   'malaysia-10',
   'malaysia-11',
+  'malaysia-12',
+  'malaysia-13',
+  'malaysia-14',
   'services-0',
   'services-1',
   'services-2',
@@ -35,11 +40,11 @@ const EXPECTED_BOOKABLE_IDS = [
 ];
 
 describe('catalogue structure', () => {
-  it('has 12 Malaysia-only packages, 15 services and 15 bookable Travel products', () => {
-    expect(PACKAGES).toHaveLength(12);
+  it('has 15 Malaysia-only packages, 15 services and 18 bookable Travel products', () => {
+    expect(PACKAGES).toHaveLength(15);
     expect(SERVICES).toHaveLength(15);
-    expect(CATALOGUE).toHaveLength(27);
-    expect(BOOKABLE_PRODUCTS).toHaveLength(15);
+    expect(CATALOGUE).toHaveLength(30);
+    expect(BOOKABLE_PRODUCTS).toHaveLength(18);
     expect(COUNTRIES).toEqual([{ key: 'malaysia', label: 'ماليزيا' }]);
   });
 
@@ -67,7 +72,7 @@ describe('catalogue structure', () => {
   });
 
   it('keeps the expected country associations (Malaysia only)', () => {
-    expect(packagesByCountry('malaysia')).toHaveLength(9);
+    expect(packagesByCountry('malaysia')).toHaveLength(12);
     expect(PACKAGES.every((p) => p.country === 'malaysia')).toBe(true);
   });
 
@@ -104,13 +109,18 @@ describe('search integration data', () => {
       'بوتراجايا',
       'جنتنغ هايلاندز',
       'صنواي لاجون',
+      'إيبوه',
       'كاميرون هايلاندز',
+      'بانكور',
       'ميلاكا',
       'بورت ديكسون',
+      'ديسارو كوست',
       'بينانج',
       'لنكاوي',
       'ريدانغ',
+      'بيرهنتيان',
       'كوتا كينابالو',
+      'كيندانسانغ',
       'جميع الوجهات'
     ]) {
       expect(DESTINATION_COUNTRIES[destination], destination).toBeDefined();

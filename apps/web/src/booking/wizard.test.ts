@@ -394,7 +394,7 @@ describe('reference lifecycle', () => {
 describe('labels', () => {
   it('describes packages, guests, plans and channels', () => {
     expect(productLabel(productById('malaysia-0'))).toBe('ماليزيا · 7 أيام / 6 ليالٍ');
-    expect(productLabel(productById('services-0'))).toBe('جولة الطعام الحلال');
+    expect(productLabel(productById('services-0'))).toBe('جولة المطاعم العربية');
     expect(productLabel(undefined)).toBe('–');
     expect(guestLabel(booking({ guestsIndex: 2 }))).toBe(GUEST_OPTIONS[2]);
     expect(guestLabel(booking({ guestsIndex: 99 }))).toBe(GUEST_OPTIONS[0]);
