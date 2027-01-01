@@ -1,5 +1,5 @@
 // Display helpers for store products: locale fallback and detail links.
-import type { Locale } from '@northstars/i18n';
+import { translate, type Locale } from '@northstars/i18n';
 
 import { STORE_PRODUCTS } from '@/data/storeProducts';
 
@@ -24,18 +24,23 @@ export function getLocalizedProductText(
   product: LocalizableProductText,
   locale: Locale
 ): { name: string; description: string } {
+  const nameAr = product.nameAr || '';
+  const descriptionAr = product.descriptionAr || '';
   if (locale === 'ar') {
-    return { name: product.nameAr || '', description: product.descriptionAr || '' };
+    return { name: nameAr, description: descriptionAr };
   }
+  // Some live D1 rows (legacy seeds / admin-created products) only carry
+  // Arabic copy. Translate the fallback through the dictionary instead of
+  // leaking Arabic text onto the English and Malay storefronts.
   if (locale === 'ms') {
     return {
-      name: product.nameMs || product.nameEn || product.nameAr || '',
-      description: product.descriptionMs || product.descriptionEn || product.descriptionAr || ''
+      name: product.nameMs || product.nameEn || translate(nameAr, 'ms'),
+      description: product.descriptionMs || product.descriptionEn || translate(descriptionAr, 'ms')
     };
   }
   return {
-    name: product.nameEn || product.nameAr || '',
-    description: product.descriptionEn || product.descriptionAr || ''
+    name: product.nameEn || translate(nameAr, 'en'),
+    description: product.descriptionEn || translate(descriptionAr, 'en')
   };
 }
 

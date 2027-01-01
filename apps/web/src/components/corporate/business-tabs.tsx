@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   BUSINESSES,
@@ -31,6 +31,7 @@ const SUBDOMAIN_BUSINESS: Record<string, BusinessKey> = {
 export function BusinessTabs() {
   const pathname = usePathname();
   const { t, locale } = useLanguage();
+  const listRef = useRef<HTMLUListElement>(null);
   const [host, setHost] = useState('');
   useEffect(() => {
     setHost(window.location.hostname);
@@ -42,22 +43,35 @@ export function BusinessTabs() {
     host === 'alyafie.my' || host === 'www.alyafie.my' ? 'ecommerce' : SUBDOMAIN_BUSINESS[host];
   const active = plain === '/' && hostBusiness ? hostBusiness : businessForPath(plain);
 
+  // On narrow screens the tab row scrolls sideways. Keep the active business
+  // in view instead of leaving it clipped off the start of the rail.
+  useEffect(() => {
+    const list = listRef.current;
+    const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (current && typeof current.scrollIntoView === 'function') {
+      current.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+  }, [active, host, locale]);
+
   return (
     <nav
       aria-label={t('شركات المجموعة')}
       className="border-b border-white/10 bg-ocean-800 text-sand-100"
     >
-      <ul className="mx-auto flex max-w-7xl list-none items-stretch gap-0.5 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-8">
+      <ul
+        ref={listRef}
+        className="mx-auto flex max-w-7xl list-none items-stretch gap-0.5 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6 lg:px-8"
+      >
         {BUSINESS_ORDER.map((key) => {
           const brand = BUSINESSES[key];
           const isActive = key === active;
           return (
-            <li key={key} className="flex">
+            <li key={key} className="flex shrink-0">
               <Link
                 href={localizePath(brand.href, locale)}
                 aria-current={isActive ? 'page' : undefined}
                 className={[
-                  'relative inline-flex flex-none items-center gap-2 border-b-[3px] px-3 py-2.5 font-display text-sm font-bold transition-colors',
+                  'relative inline-flex flex-none items-center gap-2 whitespace-nowrap border-b-[3px] px-3 py-2.5 font-display text-sm font-bold transition-colors',
                   'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold-400',
                   isActive
                     ? 'border-gold-400 bg-gradient-to-t from-gold-400/15 to-transparent text-white'

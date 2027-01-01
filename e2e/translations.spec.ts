@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const localeRoutes = [
   '/en/',
+  '/en/travel/',
   '/en/ecommerce/',
   '/en/ventures/',
   '/en/group/',
@@ -10,6 +11,7 @@ const localeRoutes = [
   '/en/terms/',
   '/en/travel-guide/',
   '/ms/',
+  '/ms/travel/',
   '/ms/ecommerce/',
   '/ms/ventures/',
   '/ms/group/',

@@ -875,13 +875,39 @@ async function ensureSchema(env) {
   }
 }
 
-// Run the idempotent schema setup at most once per isolate.
+// Run the idempotent schema setup at most once per isolate. A lightweight
+// version marker in admin_kv lets new isolates skip the full DDL + seed pass
+// (around 60 D1 statements) that previously made cold starts take ~30 s.
+// Bump SCHEMA_VERSION whenever schema.mjs gains a table, column or index.
+const SCHEMA_VERSION = '2027-01-01';
 let schemaReady = false;
 let schemaErrorLogged = false;
 async function ensureSchemaOnce(env) {
   if (schemaReady) return;
+  const DB = env.ADMIN_DB;
+  if (!DB) return;
   try {
+    try {
+      const marker = await DB.prepare(
+        "SELECT value FROM admin_kv WHERE key = 'schema:version'"
+      ).first();
+      if (marker && marker.value === SCHEMA_VERSION) {
+        schemaReady = true;
+        return;
+      }
+    } catch {
+      /* admin_kv does not exist on a fresh database yet */
+    }
     await ensureSchema(env);
+    try {
+      await DB.prepare(
+        "INSERT OR REPLACE INTO admin_kv (key, value) VALUES ('schema:version', ?)"
+      )
+        .bind(SCHEMA_VERSION)
+        .run();
+    } catch {
+      /* the marker is an optimisation – never fail a request over it */
+    }
     schemaReady = true;
   } catch (err) {
     // D1 may not be configured yet – retry on the next request, but make the
@@ -5776,7 +5802,15 @@ async function handleRequest(request, env, _ctx) {
   if (path === '/api/profile' && method === 'GET') {
     if (!DB) return json({ error: 'auth_unavailable' }, 503, corsHeaders);
     const sessionUser = await getCustomerSessionUser(DB, request);
-    if (!sessionUser) return json({ error: 'not_authenticated' }, 401, corsHeaders);
+    if (!sessionUser) {
+      // The public header probes the session on every page. `optional=1` lets
+      // that probe answer 200 {authenticated:false} so anonymous visits do not
+      // emit a red 401 in the browser console; normal API callers still get 401.
+      if (url.searchParams.get('optional') === '1') {
+        return json({ ok: true, authenticated: false }, 200, corsHeaders);
+      }
+      return json({ error: 'not_authenticated' }, 401, corsHeaders);
+    }
     const today = new Date().toISOString().slice(0, 10);
     let count = sessionUser.pw_change_count || 0;
     const day = sessionUser.pw_change_day;

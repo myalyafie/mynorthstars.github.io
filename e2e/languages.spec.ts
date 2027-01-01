@@ -2,27 +2,35 @@ import { expect, test } from '@playwright/test';
 
 test('language switching navigates to the locale routes and persists', async ({ page }) => {
   await page.goto('/');
+  const select = page.locator('header select');
+  await expect(select).toHaveValue('ar');
 
-  await page.locator('header select').selectOption('en');
+  await select.selectOption('en');
   await expect(page).toHaveURL(/\/en\/$/);
+  await page.reload();
+  await expect(select).toHaveValue('en');
   await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
     'href',
-    '/en/'
+    '/en/travel/'
   );
   expect(await page.evaluate(() => localStorage.getItem('northstar-locale'))).toBe('en');
 
-  await page.locator('header select').selectOption('ms');
+  await select.selectOption('ms');
   await expect(page).toHaveURL(/\/ms\/$/);
+  await page.reload();
+  await expect(select).toHaveValue('ms');
   await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
     'href',
-    '/ms/'
+    '/ms/travel/'
   );
 
-  await page.locator('header select').selectOption('ar');
-  await expect(page).toHaveURL(/\/$/);
+  await select.selectOption('ar');
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+  await page.reload();
+  await expect(select).toHaveValue('ar');
   await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
     'href',
-    '/'
+    '/travel/'
   );
 });
 

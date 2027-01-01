@@ -358,7 +358,7 @@ export function DestinationHubPage({ locale, slug }: { locale: Locale; slug: str
                   : `Hello, I would like to ask about a trip to ${lt(d.name, locale)}`
             }
           />
-          <CtaButton href="/#book" locale={locale}>
+          <CtaButton href="/travel/#book" locale={locale}>
             {t('احجز الآن')}
           </CtaButton>
         </div>
@@ -510,7 +510,7 @@ export function CityPage({
                   : `Hello, I would like a travel programme including ${lt(c.name, locale)}`
             }
           />
-          <CtaButton href="/#book" locale={locale}>
+          <CtaButton href="/travel/#book" locale={locale}>
             {t('احجز الآن')}
           </CtaButton>
         </div>
@@ -600,7 +600,7 @@ export function PoiPage({ locale, slug }: { locale: Locale; slug: string }) {
                 <p className="mb-2 font-display text-sm font-bold text-ocean-700">
                   {t('ضمن باقة مقترحة')}
                 </p>
-                <CtaButton href="/#packages" locale={locale}>
+                <CtaButton href="/travel/#packages" locale={locale}>
                   {t('استعرض الباقات')}
                 </CtaButton>
               </div>
@@ -754,7 +754,7 @@ export function HotelPage({ locale, slug }: { locale: Locale; slug: string }) {
               </p>
               <div className="flex flex-wrap gap-2">
                 <WhatsAppButton locale={locale} message={whatsapp} />
-                <CtaButton href="/#book" locale={locale} variant="outline">
+                <CtaButton href="/travel/#book" locale={locale} variant="outline">
                   {t('احجز الآن')}
                 </CtaButton>
               </div>
@@ -776,7 +776,7 @@ export function HotelPage({ locale, slug }: { locale: Locale; slug: string }) {
 
 function OfferWithPrice({ o, locale }: { o: Offer; locale: Locale }) {
   const t = tx(locale);
-  const href = o.packageId ? '/#packages' : `/offers/${o.country}/`;
+  const href = o.packageId ? '/travel/#packages' : `/offers/${o.country}/`;
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-line-soft bg-white shadow-soft">
       <div className="relative h-44 overflow-hidden">
@@ -980,7 +980,7 @@ export function ArticlePage({ locale, slug }: { locale: Locale; slug: string }) 
           </div>
         ) : null}
         <div className="mt-10 flex flex-wrap gap-2">
-          <CtaButton href="/#book" locale={locale}>
+          <CtaButton href="/travel/#book" locale={locale}>
             {t('احجز الآن')}
           </CtaButton>
           <CtaButton href="/destinations/" locale={locale} variant="outline">
@@ -1105,7 +1105,7 @@ export function BookingTermsPage({ locale }: { locale: Locale }) {
             </section>
           ))}
           <div className="flex flex-wrap gap-2">
-            <CtaButton href="/#book" locale={locale}>
+            <CtaButton href="/travel/#book" locale={locale}>
               {t('احجز الآن')}
             </CtaButton>
             <CtaButton href="/terms/" locale={locale} variant="outline">

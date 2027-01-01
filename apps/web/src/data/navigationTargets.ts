@@ -29,38 +29,38 @@ const COUNTRY_LABELS: Record<string, { ar: string; en: string }> = {
 };
 
 const targets: Record<string, NavigationTarget> = {
-  home: { label: 'الرئيسية', labelEn: 'Home', href: '/', sectionId: 'top' },
+  home: { label: 'الرئيسية', labelEn: 'Home', href: '/travel/', sectionId: 'top' },
   destinations: {
     label: 'الوجهات',
     labelEn: 'Destinations',
-    href: '/#destinations',
+    href: '/travel/#destinations',
     sectionId: 'destinations'
   },
   packages: {
     label: 'الباقات الشاملة',
     labelEn: 'Travel packages',
-    href: '/#packages',
+    href: '/travel/#packages',
     sectionId: 'packages'
   },
   services: {
     label: 'الخدمات',
     labelEn: 'Services',
-    href: '/#services',
+    href: '/travel/#services',
     sectionId: 'services'
   },
   'extra-services': {
     label: 'خدمات إضافية',
     labelEn: 'Extra services',
-    href: '/#extra-services',
+    href: '/travel/#extra-services',
     sectionId: 'extra-services'
   },
   'why-us': {
     label: 'لماذا اليافعي',
     labelEn: 'Why Alyafie',
-    href: '/#why-us',
+    href: '/travel/#why-us',
     sectionId: 'why-us'
   },
-  booking: { label: 'احجز الآن', labelEn: 'Book now', href: '/#book', sectionId: 'book' },
+  booking: { label: 'احجز الآن', labelEn: 'Book now', href: '/travel/#book', sectionId: 'book' },
   medical: {
     label: 'السياحة العلاجية',
     labelEn: 'Medical tourism',
@@ -116,7 +116,7 @@ for (const [key, labels] of Object.entries(COUNTRY_LABELS)) {
   targets['tab-' + key] = {
     label: 'تبويب ' + labels.ar,
     labelEn: labels.en + ' tab',
-    href: '/?tab=' + key + '#packages',
+    href: '/travel/?tab=' + key + '#packages',
     tabId: key,
     sectionId: 'packages'
   };
@@ -130,10 +130,10 @@ for (const pkg of PACKAGES) {
     label: pkg.name,
     labelEn: pkg.nameEn,
     href: isService
-      ? '/#svc-' + pkg.id
+      ? '/travel/#svc-' + pkg.id
       : pkg.venture
         ? '/ventures/#pkg-' + pkg.id
-        : '/?tab=' + countryKey + '#pkg-' + pkg.id,
+        : '/travel/?tab=' + countryKey + '#pkg-' + pkg.id,
     tabId: isService || pkg.venture ? undefined : countryKey,
     sectionId: isService ? 'svc-' + pkg.id : 'pkg-' + pkg.id
   };

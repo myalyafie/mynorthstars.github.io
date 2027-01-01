@@ -3,10 +3,10 @@
 import { expect, test } from '@playwright/test';
 
 const TRAVEL_NAV = [
-  ['الرئيسية', '/'],
+  ['الرئيسية', '/travel/'],
   ['وجهاتنا', '/destinations/'],
   ['العروض', '/offers/'],
-  ['باقات السفر', '/#packages'],
+  ['باقات السفر', '/travel/#packages'],
   ['المدونة', '/blog/'],
   ['معلومات المسافر', '/travel-info/']
 ] as const;
@@ -26,15 +26,17 @@ test.describe('Travel shell', () => {
     await page.goto('/');
     const travelHeader = page.getByTestId('travel-header');
     await expect(travelHeader.getByText('Alyafie Travel')).toBeVisible();
-    for (const [label, href] of TRAVEL_NAV) {
-      await expect(travelHeader.locator(`a[href="${href}"]`).first()).toContainText(label);
-    }
-    // Below md the CTA lives in the mobile menu (the header button is hidden).
+    // Below lg the navigation lives in the collapsible mobile menu.
     const width = page.viewportSize()?.width ?? 1280;
-    if (width < 768) await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    if (width < 1024) await page.getByRole('button', { name: 'فتح القائمة' }).click();
+    for (const [label, href] of TRAVEL_NAV) {
+      await expect(
+        travelHeader.locator(`a[href="${href}"]:visible`).filter({ hasText: label }).first()
+      ).toBeVisible();
+    }
     await expect(travelHeader.getByRole('link', { name: 'احجز الآن' }).first()).toHaveAttribute(
       'href',
-      '/#book'
+      '/travel/#book'
     );
   });
 
@@ -65,7 +67,7 @@ test.describe('Travel shell', () => {
 
     await page.getByRole('button', { name: 'فتح القائمة' }).click();
     await expect(page.locator('#travel-mobile-menu')).toBeVisible();
-    await expect(page.locator('#travel-mobile-menu a[href="/#packages"]')).toBeVisible();
+    await expect(page.locator('#travel-mobile-menu a[href="/travel/#packages"]')).toBeVisible();
 
     await page.getByRole('button', { name: 'إغلاق القائمة' }).click();
     await expect(page.locator('#travel-mobile-menu')).toHaveCount(0);
@@ -85,24 +87,36 @@ test.describe('Travel shell', () => {
 
   test('language switching keeps the current Travel page', async ({ page }) => {
     await page.goto('/');
+    const select = page.locator('header select');
+    await expect(select).toHaveValue('ar');
 
-    await page.locator('header select').selectOption('en');
+    await select.selectOption('en');
     await expect(page).toHaveURL(/\/en\/$/);
+    // Reload between switches so each choice is made on a freshly hydrated page.
+    await page.reload();
+    await expect(select).toHaveValue('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(
-      page.getByTestId('travel-header').locator('a[href="/en/#packages"]').first()
+      page.getByTestId('travel-header').locator('a[href="/en/travel/#packages"]').first()
     ).toHaveText('Travel packages');
     await expect(page.locator('footer').last().getByText('Quick links')).toBeVisible();
 
-    await page.locator('header select').selectOption('ms');
+    await select.selectOption('ms');
     await expect(page).toHaveURL(/\/ms\/$/);
+    await page.reload();
+    await expect(select).toHaveValue('ms');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ms');
     await expect(
-      page.getByTestId('travel-header').locator('a[href="/ms/#packages"]').first()
+      page.getByTestId('travel-header').locator('a[href="/ms/travel/#packages"]').first()
     ).toHaveText('Pakej perjalanan');
 
-    await page.locator('header select').selectOption('ar');
-    await expect(page).toHaveURL(/\/$/);
+    await select.selectOption('ar');
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+    await page.reload();
+    await expect(select).toHaveValue('ar');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(
-      page.getByTestId('travel-header').locator('a[href="/#packages"]').first()
+      page.getByTestId('travel-header').locator('a[href="/travel/#packages"]').first()
     ).toHaveText('باقات السفر');
   });
 

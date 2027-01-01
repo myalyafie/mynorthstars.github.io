@@ -6,7 +6,7 @@
 >
 > **For the owner:** each item says exactly what is needed and who can do it.
 
-Last updated: 2026-12-26
+Last updated: 2027-01-01
 
 ---
 
@@ -179,6 +179,7 @@ Recorded after the 2026-12-23 audit round so they are not lost (full report:
 
 | Date | Item |
 |------|------|
+| 2027-01-01 | Device + system audit (see `docs/audit-2027-01-01.md`): fixed footer-year React #418 hydration error on all corporate pages; mobile business-tab overlap and active-tab clipping; Travel anchors/chatbot targets now point to `/travel/…` instead of the eCommerce-rewritten root; added 34 EN/MS dictionary entries and translated product fallbacks; accessible cookie notice (landmark + close button inside card); schema-version marker removes ~29 s Worker cold-start D1 schema replay; edge rewrite marker + Pages middleware make raw HTML canonical/og:url correct at `/`, `/en/`, `/ms/`; `/api/profile?optional=1` removes the anonymous 401 console noise (strict `/api/profile` still 401); repaired E2E expectations and consent handling. Verified live at 1440/768/390/320 px with zero console/page errors; API health ~0.6 s; Playwright 324 passed. |
 | 2026-12-31 | Full audit fixes (see `docs/hardening-2026-12-31.md`): repaired the corrupted Stripe checkout names in KV `price_map`, CSPRNG booking refs + GET rate limits, customer-profile PII scoping (`reports.view` + unit scope + audit), per-(account,IP) OTP lockout + generic responses, Turnstile widget for the travel wizard & store checkout (train checkout was failing closed), login styling/copy, guest-label lead bug, session revoke on customer password change, oversell alert, root canonical/sitemap + Arabic JSON-LD, package-price editor names/add-missing, session-id order links (no email in QR), new indexes + cron purges, public `/api/health`, docs sync. |
 | 2026-12-31 | **Backup codes emailed on generation** – `POST /api/admin/auth/backup-codes` now mails the 10 plaintext codes to the admin's work email (same Resend channel as OTP) via `sendBackupCodesEmail()` + `backupCodesEmailHtml()`, while still returning them in the response; the Worker fetches the user's email from `admin_users`, sends best-effort, and logs `emailed` / `email not configured` in the audit entry. Requires `RESEND_KEY` (already set). |
 | 2026-12-31 | **OTP/backup-code hashing fail-closed** – `hashSecret()` now throws `AUTH_PEPPER_not_configured` when `AUTH_PEPPER` is missing instead of falling back to plain SHA-256; added to `.dev.vars.example` and `wrangler.toml` secrets list. |

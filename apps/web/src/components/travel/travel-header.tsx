@@ -13,10 +13,10 @@ import { CURRENCIES, CURRENCY_SYMBOLS, useCurrency } from './currency-context';
 
 /** Travel navigation – real pages plus home-page section anchors. */
 export const TRAVEL_NAV = [
-  { label: 'الرئيسية', href: '/' },
+  { label: 'الرئيسية', href: '/travel/' },
   { label: 'وجهاتنا', href: '/destinations/' },
   { label: 'العروض', href: '/offers/' },
-  { label: 'باقات السفر', href: '/#packages' },
+  { label: 'باقات السفر', href: '/travel/#packages' },
   { label: 'المدونة', href: '/blog/' },
   { label: 'معلومات المسافر', href: '/travel-info/' }
 ] as const;
@@ -25,7 +25,6 @@ const WHATSAPP = 'https://wa.me/601157829925';
 const PHONE = 'tel:+60182518164';
 
 function navHref(href: string, locale: Locale): string {
-  if (href.startsWith('/#')) return localizePath('/', locale) + href.slice(1);
   if (href.startsWith('/')) return localizePath(href, locale);
   return href;
 }
@@ -35,7 +34,7 @@ export function TravelHeader() {
   const { currency, setCurrency } = useCurrency();
   const [open, setOpen] = useState(false);
   const brand = BUSINESSES.travel;
-  const bookHref = navHref('/#book', locale);
+  const bookHref = navHref('/travel/#book', locale);
 
   return (
     <nav

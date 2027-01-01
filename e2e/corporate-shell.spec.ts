@@ -69,16 +69,28 @@ test.describe('business tabs', () => {
 
   test('back and forward move between business experiences', async ({ page }) => {
     await page.goto('/');
+    await expect(page.getByRole('link', { name: /Alyafie Travel/ }).first()).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
     await page
       .getByRole('link', { name: /Alyafie eCommerce/ })
       .first()
       .click();
     await expect(page).toHaveURL(/\/ecommerce\/$/);
+    await expect(page.getByRole('link', { name: /Alyafie eCommerce/ }).first()).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
     await page
       .getByRole('link', { name: /Alyafie Ventures/ })
       .first()
       .click();
     await expect(page).toHaveURL(/\/ventures\/$/);
+    await expect(page.getByRole('link', { name: /Alyafie Ventures/ }).first()).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
 
     await page.goBack();
     await expect(page).toHaveURL(/\/ecommerce\/$/);
@@ -89,6 +101,10 @@ test.describe('business tabs', () => {
 
     await page.goForward();
     await expect(page).toHaveURL(/\/ventures\/$/);
+    await expect(page.getByRole('link', { name: /Alyafie Ventures/ }).first()).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
   });
 
   test('all business tabs stay visible at this viewport', async ({ page }) => {

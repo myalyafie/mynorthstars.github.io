@@ -43,11 +43,16 @@ test('currency switch updates cards and summary consistently', async ({ page }) 
 
 test('package selection and date survive a refresh', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('[data-ready="true"]')).toBeVisible();
   await page.locator('#dateInput').fill(OFF_SEASON_DATE);
   await page.getByRole('button', { name: 'بحث' }).click();
+  // Let the search commit the date to the URL before the package card adds
+  // its own parameter; the draft write is debounced.
+  await expect(page).toHaveURL(new RegExp('date=' + OFF_SEASON_DATE));
   await page.locator('[data-product-id="malaysia-2"] button').click();
 
   await expect(page).toHaveURL(/package=malaysia-2/);
+  await expect(page).toHaveURL(new RegExp('date=' + OFF_SEASON_DATE));
   await page.reload();
 
   // The draft may have been saved before or after the card entry advanced the
@@ -58,7 +63,7 @@ test('package selection and date survive a refresh', async ({ page }) => {
   }
   await expect(page.locator('#wizPackage')).toHaveValue('malaysia-2');
   await expect(page.locator('#dateInput')).toHaveValue(OFF_SEASON_DATE);
-  await expect(page).toHaveURL(/date=/);
+  await expect(page).toHaveURL(new RegExp('date=' + OFF_SEASON_DATE));
 });
 
 test.describe('quote form', () => {
@@ -77,6 +82,11 @@ test.describe('quote form', () => {
         return null;
       };
     });
+    // The static preview has no Worker: acknowledge the lead so the form
+    // completes its success state and WhatsApp handoff.
+    await page.route('**/api/lead', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
+    );
     await page.goto('/');
     await page.locator('#qEmail').fill('quote@example.com');
     await page.locator('#qNotes').fill('عائلة من 4');

@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 import { BUSINESSES, BUSINESS_ORDER, GROUP } from '@northstars/branding';
 import { localizePath } from '@northstars/i18n';
@@ -12,7 +13,12 @@ import { CookieSettingsButton } from './cookie-settings-button';
 
 export function CorporateFooter() {
   const { locale, t } = useLanguage();
-  const year = new Date().getFullYear();
+  // Resolve the year after hydration so the static export does not disagree
+  // with the visitor's clock at New Year (React hydration error #418).
+  const [year, setYear] = useState<number | null>(null);
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
 
   return (
     <footer className="border-t border-line-soft bg-sand-100 text-xs text-ocean-500">
@@ -97,7 +103,7 @@ export function CorporateFooter() {
         </div>
 
         <p className="mt-6 text-center text-[10px] text-ocean-500/80">
-          © {year} Alyafie Group® · Alyafie Group™ · alyafie.my
+          © {year ? `${year} ` : ''}Alyafie Group® · Alyafie Group™ · alyafie.my
         </p>
       </Container>
     </footer>

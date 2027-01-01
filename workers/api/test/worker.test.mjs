@@ -4815,7 +4815,12 @@ test('group analytics report includes extended first-party tracking', async () =
     if (s.includes('FROM analytics_events') && s.includes('AS path')) {
       return { results: [{ path: '/ecommerce/', views: 80, sessions: 50 }] };
     }
-    if (s.includes('FROM analytics_events') && s.includes('AS sessions') && s.includes('GROUP BY event') && s.includes('IN (')) {
+    if (
+      s.includes('FROM analytics_events') &&
+      s.includes('AS sessions') &&
+      s.includes('GROUP BY event') &&
+      s.includes('IN (')
+    ) {
       return {
         results: [
           { event: 'page_view', sessions: 100 },
@@ -4991,6 +4996,18 @@ test('recorded errors are forwarded to Sentry when SENTRY_DSN is configured', as
   assert.equal(sentryCalls[0].url, 'https://o1.sentry.example.com/api/4242/envelope/');
   assert.match(sentryCalls[0].init.headers['X-Sentry-Auth'] || '', /sentry_key=publickey/);
   assert.match(String(sentryCalls[0].init.body), /kv down/);
+});
+
+test('the optional profile probe returns 200 for guests while strict profile stays 401', async () => {
+  const db = createMockD1(() => null);
+  const { dispatch } = await setup({ bindings: { ADMIN_DB: db } });
+
+  const probe = await dispatch(makeRequest('/api/profile?optional=1'));
+  assert.equal(probe.status, 200);
+  assert.equal((await probe.json()).authenticated, false);
+
+  const strict = await dispatch(makeRequest('/api/profile'));
+  assert.equal(strict.status, 401);
 });
 
 test('the admin errors endpoint returns grouped error summaries', async () => {

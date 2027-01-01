@@ -14,7 +14,7 @@ const QUICK_LINKS = [
   { label: 'الرئيسية', href: '/travel/' },
   { label: 'وجهاتنا', href: '/destinations/' },
   { label: 'العروض السياحية', href: '/offers/' },
-  { label: 'باقات السفر', href: '/#packages' },
+  { label: 'باقات السفر', href: '/travel/#packages' },
   { label: 'المدونة', href: '/blog/' },
   { label: 'معلومات المسافر', href: '/travel-info/' },
   { label: 'شروط الحجز', href: '/booking-terms/' },

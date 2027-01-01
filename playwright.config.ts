@@ -10,7 +10,18 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
-    trace: 'on-first-retry'
+    trace: 'on-first-retry',
+    // Tests should not be blocked by the first-visit cookie notice. The banner
+    // itself is covered by e2e/consent.spec.ts with a fresh browser context.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://127.0.0.1:${PORT}`,
+          localStorage: [{ name: 'ns_consent', value: 'granted' }]
+        }
+      ]
+    }
   },
   webServer: {
     command: `node scripts/serve-out.mjs apps/web/out ${PORT}`,

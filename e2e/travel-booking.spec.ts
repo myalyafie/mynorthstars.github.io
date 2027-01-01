@@ -20,11 +20,11 @@ async function fillToReview(page: Page, date = OFF_SEASON) {
   await page.getByRole('button', { name: 'التالي' }).click(); // → 4
 }
 
-test('starts on step 1 with a preselected package and 25 cards', async ({ page }) => {
+test('starts on step 1 with a preselected package and 32 cards', async ({ page }) => {
   await openWizard(page);
   await expect(page.getByRole('button', { name: /^1/ })).toHaveAttribute('aria-current', 'step');
   await expect(page.locator('#wizPackage')).not.toHaveValue('');
-  await expect(page.getByTestId('wizard-package-cards').getByRole('button')).toHaveCount(25);
+  await expect(page.getByTestId('wizard-package-cards').getByRole('button')).toHaveCount(32);
   await expect(page.getByTestId('wizard-package-info')).toContainText('4,900');
 });
 
@@ -151,7 +151,7 @@ test('submits: fixed Stripe link, reference format and an explicit unpaid status
   await page.getByRole('button', { name: 'ادفع الآن' }).click();
 
   const reference = await page.getByTestId('booking-reference').innerText();
-  expect(reference).toMatch(/^NS-\d{6}-[A-Z0-9]{3}$/);
+  expect(reference).toMatch(/^NS-\d{6}-[A-Z0-9]{8}$/);
   await expect(page.getByTestId('booking-status')).toContainText('بانتظار الدفع');
 
   const opened = await page.evaluate(() => window.__opened);
@@ -205,7 +205,7 @@ test('the whole journey preserves data between every step', async ({ page }) => 
   await page.getByRole('button', { name: 'ادفع الآن' }).click();
 
   const reference = await page.getByTestId('booking-reference').innerText();
-  expect(reference).toMatch(/^NS-\d{6}-[A-Z0-9]{3}$/);
+  expect(reference).toMatch(/^NS-\d{6}-[A-Z0-9]{8}$/);
 
   // WhatsApp follow-up carries the same reference
   const whatsapp = decodeURIComponent(

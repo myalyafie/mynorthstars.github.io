@@ -43,9 +43,12 @@ async function json(path: string, init?: RequestInit): Promise<Response> {
 /** True if a session cookie is present and valid. */
 export async function fetchProfile(): Promise<CustomerProfile | null> {
   try {
-    const res = await json('/api/profile');
+    // `optional=1` makes the Worker answer 200 {authenticated:false} for
+    // guests instead of a 401 that browsers log as a console error.
+    const res = await json('/api/profile?optional=1');
     if (!res.ok) return null;
     const data = await res.json();
+    if (data.authenticated === false) return null;
     return {
       id: data.user?.id || '',
       email: data.email || '',

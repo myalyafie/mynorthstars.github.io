@@ -64,5 +64,5 @@ test('a signed-in admin sees the users page (cookie session path)', async ({ pag
     route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
   );
   await page.goto('/admin/users/');
-  await expect(page.getByText('boss@alyafie.my')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'boss@alyafie.my' })).toBeVisible();
 });

@@ -51,11 +51,12 @@ export function CookieConsentBanner() {
 
   return (
     <div
+      role="region"
       className="fixed inset-0 z-[100] flex items-end justify-center p-4 sm:p-6 pointer-events-none"
       aria-label={t('إشعار بملفات تعريف الارتباط')}
       dir={dir}
     >
-      <div className="pointer-events-auto w-full sm:max-w-md rounded-2xl border border-line bg-white shadow-2xl p-6 sm:p-8">
+      <div className="pointer-events-auto relative w-full sm:max-w-md rounded-2xl border border-line bg-white shadow-2xl p-6 sm:p-8">
         <div className="flex items-start gap-3">
           <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
           <div className="flex-1">
@@ -69,12 +70,14 @@ export function CookieConsentBanner() {
             </p>
             <div className="flex gap-2 sm:gap-3">
               <button
+                type="button"
                 onClick={accept}
                 className="flex-1 rounded-full bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-emerald-700"
               >
                 {t('قبول')}
               </button>
               <button
+                type="button"
                 onClick={deny}
                 className="flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-xs font-bold text-ocean-700 transition-colors hover:bg-sand-50"
               >
@@ -84,8 +87,9 @@ export function CookieConsentBanner() {
           </div>
         </div>
         <button
+          type="button"
           onClick={() => setShow(false)}
-          className="absolute top-2 right-2 sm:top-4 sm:right-4 rounded-full p-1 text-ocean-400 hover:text-ocean-600 transition-colors"
+          className="absolute end-3 top-3 rounded-full p-1 text-ocean-400 transition-colors hover:text-ocean-600"
           aria-label={t('إغلاق')}
         >
           <X className="h-4 w-4" aria-hidden="true" />

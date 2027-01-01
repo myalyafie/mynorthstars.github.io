@@ -37,16 +37,58 @@ function cspWithNonce(csp, nonce) {
   return rewritten.join('; ') + ';';
 }
 
+// The URL-rewrite rules for the eCommerce root run at the edge before Pages
+// sees the request. Those rules append `__alyafie_root=1` to the internal
+// query string so this middleware can still emit the correct canonical /
+// og:url / hreflang for non-JS crawlers when the browser is on `/`.
+const ROOT_PATHS = new Set(['/', '/en/', '/ms/']);
+const ROOT_ALTERNATES = { ar: '/', en: '/en/', ms: '/ms/', 'x-default': '/' };
+const ROOT_BY_REWRITTEN_PATH = {
+  '/ecommerce/': '/',
+  '/en/ecommerce/': '/en/',
+  '/ms/ecommerce/': '/ms/'
+};
+
+function withRootCanonical(html, pathname, origin) {
+  if (!ROOT_PATHS.has(pathname)) return html;
+  const canonical = origin + pathname;
+  let out = html.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/i, (tag) =>
+    /href=/i.test(tag)
+      ? tag.replace(/href=["'][^"']*["']/i, 'href="' + canonical + '"')
+      : tag.replace(/>$/, ' href="' + canonical + '">')
+  );
+  out = out.replace(/<meta\b[^>]*property=["']og:url["'][^>]*>/i, (tag) =>
+    /content=/i.test(tag)
+      ? tag.replace(/content=["'][^"']*["']/i, 'content="' + canonical + '"')
+      : tag
+  );
+  out = out.replace(/<link\b[^>]*rel=["']alternate["'][^>]*>/gi, (tag) => {
+    const match = tag.match(/hreflang=["']([^"']+)["']/i);
+    const alt = match ? ROOT_ALTERNATES[match[1].toLowerCase()] : '';
+    return alt ? tag.replace(/href=["'][^"']*["']/i, 'href="' + origin + alt + '"') : tag;
+  });
+  return out;
+}
+
 export async function onRequest(context) {
   const response = await context.next();
   const contentType = (response.headers.get('content-type') || '').toLowerCase();
   if (!contentType.includes('text/html')) return response;
 
   const nonce = crypto.randomUUID().replace(/-/g, '');
+  const requestUrl = new globalThis.URL(context.request.url);
+  const rootPath =
+    requestUrl.searchParams.get('__alyafie_root') === '1'
+      ? ROOT_BY_REWRITTEN_PATH[requestUrl.pathname] || ''
+      : '';
   // Add the nonce to every script tag: inline bootstrap scripts need it to
   // run, and external script tags need it because 'strict-dynamic' ignores
   // host allowlists.
-  const html = (await response.text()).replace(/<script\b/gi, '<script nonce="' + nonce + '"');
+  const html = withRootCanonical(
+    (await response.text()).replace(/<script\b/gi, '<script nonce="' + nonce + '"'),
+    rootPath,
+    requestUrl.origin
+  );
 
   const headers = new Headers(response.headers);
   const csp = headers.get('Content-Security-Policy');
