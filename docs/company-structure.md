@@ -6,7 +6,7 @@ This is the authoritative description of the group hierarchy.
 ## Apex
 
 **Alyafie Group** is the mother company and sits at the top (apex).
-- **Founder & Chief Executive Officer (CEO): Maryam Alyafie** – BHS (Hons), IIUM, with diverse multinational experience.
+- **Founder & Chief Executive Officer (CEO): Maryam Alyafie** – Bachelor of Communication (Honours), IIUM, with diverse multinational experience.
 - There is no ambiguity about who is in charge: Maryam Alyafie is the Founder & CEO of the group.
 - The group has no "Book now" button – that is a Travel property, not a group property.
 - The public `/group/` page includes an "About Alyafie Group" section with the group logo, the four current businesses (travel & tourism, medical tourism, ecommerce, ventures), a statement that the group is continuously expanding, and a Founder & CEO profile + message.

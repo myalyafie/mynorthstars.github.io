@@ -123,7 +123,7 @@ export function GroupExperience({ locale }: { locale: Locale }) {
           </p>
           <p className="mb-3 leading-relaxed text-ocean-600">
             {t(
-              'مريم اليافعي هي المؤسسة والرئيسة التنفيذية لمجموعة اليافعي. تحمل بكالوريوس العلوم الصحية (بمرتبة الشرف) من الجامعة الإسلامية العالمية بماليزيا (IIUM)، وتجمع بين خبرة عملية متنوعة اكتسبتها عبر العمل مع شركات متعددة الجنسيات، ورؤية ريادية طموحة تقود بها فريق المجموعة.'
+              'مريم اليافعي هي المؤسسة والرئيسة التنفيذية لمجموعة اليافعي. تحمل بكالوريوس الاتصال (بمرتبة الشرف) من الجامعة الإسلامية العالمية بماليزيا (IIUM)، وتجمع بين خبرة عملية متنوعة اكتسبتها عبر العمل مع شركات متعددة الجنسيات، ورؤية ريادية طموحة تقود بها فريق المجموعة.'
             )}
           </p>
           <p className="leading-relaxed text-ocean-600">
@@ -134,7 +134,7 @@ export function GroupExperience({ locale }: { locale: Locale }) {
           <ul className="mt-4 space-y-2 text-sm text-ocean-600">
             <li className="flex items-center gap-2">
               <GraduationCap className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-              {t('بكالوريوس العلوم الصحية (بمرتبة الشرف) – الجامعة الإسلامية العالمية بماليزيا (IIUM)')}
+              {t('بكالوريوس الاتصال (بمرتبة الشرف) – الجامعة الإسلامية العالمية بماليزيا (IIUM)')}
             </li>
             <li className="flex items-center gap-2">
               <Briefcase className="h-4 w-4 text-emerald-600" aria-hidden="true" />

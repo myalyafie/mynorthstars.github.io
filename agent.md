@@ -43,7 +43,7 @@ Kuala Lumpur, Malaysia. Live: https://alyafie.my (Cloudflare Pages).
 Admin panel: https://alyafie.my/admin/. API: https://alyafie.my/api/*.
 
 **Group structure:** the mother company **Alyafie Group** is founded and led by
-**Maryam Alyafie** (Founder & CEO, BHS (Hons) IIUM) and owns four businesses with
+**Maryam Alyafie** (Founder & CEO, Bachelor of Communication (Honours), IIUM) and owns four businesses with
 independent revenue:
 
 - **Alyafie Travel** – `/` (travel agency: packages, guide, booking)
