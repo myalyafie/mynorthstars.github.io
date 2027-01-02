@@ -186,18 +186,19 @@ const GREETING_REPLY = {
 const LEADER_REPLY = {
   ar: {
     yusof:
-      'Yusof Nasir Al-Gharamah هو المؤسس والرئيس التنفيذي (CEO) لـ Alyafie Group. البريد: yusof@alyafie.my',
-    maryam: 'Maryam Nasir هي قائدة أعلى (Super Admin) في Alyafie Group. البريد: maryam@alyafie.my'
+      'Yusof Nasir Al-Gharamah هو المدير التنفيذي (Managing Director) لـ Alyafie Group. البريد: yusof@alyafie.my',
+    maryam:
+      'Maryam Alyafie هي المؤسسة والرئيسة التنفيذية (CEO) لـ Alyafie Group. البريد: maryam@alyafie.my'
   },
   en: {
-    yusof: 'Yusof Nasir Al-Gharamah is the Founder & CEO of Alyafie Group. Email: yusof@alyafie.my',
+    yusof: 'Yusof Nasir Al-Gharamah is the Managing Director of Alyafie Group. Email: yusof@alyafie.my',
     maryam:
-      'Maryam Nasir is a Supreme Leader (Super Admin) at Alyafie Group. Email: maryam@alyafie.my'
+      'Maryam Alyafie is the Founder & CEO of Alyafie Group. Email: maryam@alyafie.my'
   },
   ms: {
-    yusof: 'Yusof Nasir Al-Gharamah ialah Pengasas & CEO Alyafie Group. E-mel: yusof@alyafie.my',
+    yusof: 'Yusof Nasir Al-Gharamah ialah Pengarah Urusan (Managing Director) Alyafie Group. E-mel: yusof@alyafie.my',
     maryam:
-      'Maryam Nasir ialah Pemimpin Tertinggi (Super Admin) di Alyafie Group. E-mel: maryam@alyafie.my'
+      'Maryam Alyafie ialah Pengasas & CEO Alyafie Group. E-mel: maryam@alyafie.my'
   }
 };
 

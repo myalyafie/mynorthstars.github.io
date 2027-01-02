@@ -11,15 +11,15 @@
 **AR**
 
 مجموعة اليافعي هي الشركة الأم لأربع شركات: Alyafie Travel، Al-Gharamah Medical Tourism، Alyafie eCommerce، Alyafie Ventures. المقر: كوالالمبور، ماليزيا.
-المؤسس والرئيس التنفيذي (CEO): Yusof Nasir Al-Gharamah – البريد: yusof@alyafie.my.
-القادة الأعلى (Super Admins): Maryam Nasir و Yusof Nasir.
+المؤسس والرئيس التنفيذي (CEO): Maryam Alyafie – البريد: maryam@alyafie.my.
+القادة الأعلى (Super Admins): Maryam Alyafie و Yusof Nasir.
 الموقع الرسمي: https://alyafie.my
 
 **EN**
 
 Alyafie Group is the parent company of Alyafie Travel, Al-Gharamah Medical Tourism, Alyafie eCommerce and Alyafie Ventures, headquartered in Kuala Lumpur, Malaysia.
-Founder & CEO: Yusof Nasir Al-Gharamah – yusof@alyafie.my.
-Supreme Leaders (super admins): Maryam Nasir and Yusof Nasir.
+Founder & CEO: Maryam Alyafie – maryam@alyafie.my.
+Supreme Leaders (super admins): Maryam Alyafie and Yusof Nasir.
 Official website: https://alyafie.my
 
 ## Contact
@@ -31,7 +31,7 @@ Official website: https://alyafie.my
 
 البريد العام للمجموعة: group@alyafie.my
 بريد التواصل: contact@alyafie.my
-بريد الرئيس التنفيذي: yusof@alyafie.my
+بريد الرئيس التنفيذي: maryam@alyafie.my
 واتساب: +60 11-5782 9925
 العنوان: الطابق 12، برج KLCC، جالان أمبانج، 50450 كوالالمبور، ماليزيا
 Travel: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
@@ -43,7 +43,7 @@ Ventures: info@alyafie.my · sales@alyafie.my · contact@alyafie.my
 
 General group inbox: group@alyafie.my
 Contact address: contact@alyafie.my
-CEO email: yusof@alyafie.my
+CEO email: maryam@alyafie.my
 WhatsApp: +60 11-5782 9925
 Address: 12th Floor, KLCC Tower, Jalan Ampang, 50450 Kuala Lumpur, Malaysia
 Travel: info@alyafie.my · sales@alyafie.my · contact@alyafie.my

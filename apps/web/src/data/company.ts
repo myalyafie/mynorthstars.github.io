@@ -5,12 +5,12 @@ export const COMPANY = {
   nameAr: 'مجموعة اليافعي',
   website: 'https://alyafie.my',
   ceo: {
-    name: 'Yusof Nasir Al-Gharamah',
+    name: 'Maryam Alyafie',
     title: 'Founder & CEO',
-    titleAr: 'المؤسس والرئيس التنفيذي',
-    email: 'yusof@alyafie.my'
+    titleAr: 'المؤسسة والرئيسة التنفيذية',
+    email: 'maryam@alyafie.my'
   },
-  supremeLeaders: ['Maryam Nasir', 'Yusof Nasir'],
+  supremeLeaders: ['Maryam Alyafie', 'Yusof Nasir'],
   whatsapp: '+60 11-5782 9925',
   whatsappLink: 'https://wa.me/601157829925',
   address: '12th Floor, KLCC Tower, Jalan Ampang, 50450 Kuala Lumpur, Malaysia',
