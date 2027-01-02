@@ -48,6 +48,8 @@ export interface UseBooking {
   ready: boolean;
   error: string;
   submitting: boolean;
+  /** True while the dynamic Stripe checkout API call is in flight. */
+  submittingDynamic: boolean;
   success: BookingSuccess | null;
   /** Display currency (the Stripe charge is always MYR). */
   currency: Currency;
@@ -78,6 +80,7 @@ export function useBooking(): UseBooking {
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [submittingDynamic, setSubmittingDynamic] = useState(false);
   const [success, setSuccess] = useState<BookingSuccess | null>(null);
   const submittingRef = useRef(false);
   // Only user interactions write package/date to the URL – a plain page load
@@ -253,8 +256,10 @@ export function useBooking(): UseBooking {
       // The Worker may replace a weak client reference with its own 40-bit ref
       // (returned in the /api/checkout response) — keep the order record in sync.
       let finalReference = reference;
+      const isDynamic = handoff.kind === 'stripe-dynamic';
+      if (isDynamic) setSubmittingDynamic(true);
       try {
-        if (handoff.kind === 'stripe-dynamic') {
+        if (isDynamic) {
           // No fixed link fits: ask the Worker for the exact Checkout Session.
           const pending = window.open('about:blank', '_blank');
           let target = whatsappUrl(
@@ -333,6 +338,7 @@ export function useBooking(): UseBooking {
       } finally {
         submittingRef.current = false;
         setSubmitting(false);
+        setSubmittingDynamic(false);
       }
     },
     [state, success, minDate, t, formatMoney, livePrices]
@@ -362,6 +368,7 @@ export function useBooking(): UseBooking {
     ready: hydrated,
     error,
     submitting,
+    submittingDynamic,
     success,
     currency,
     formatMoney,

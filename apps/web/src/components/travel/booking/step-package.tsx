@@ -56,6 +56,7 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
       <div className="mt-4 grid gap-2 sm:grid-cols-2" data-testid="wizard-package-cards">
         {BOOKABLE_PRODUCTS.map((entry) => {
           const selected = entry.id === state.packageId;
+          const isService = entry.kind === 'service';
           return (
             <button
               key={entry.id}
@@ -66,15 +67,21 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
                 'group rounded-xl border px-4 py-3 text-start text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2',
                 selected
                   ? 'border-emerald-600 bg-emerald-50 shadow-sm ring-1 ring-emerald-500/40'
-                  : 'border-line-soft bg-white hover:-translate-y-0.5 hover:border-emerald-600 hover:bg-emerald-50/70 hover:shadow-md active:translate-y-0'
+                  : 'border-line-soft bg-white hover:-translate-y-0.5 hover:border-emerald-600 hover:bg-emerald-50/70 hover:shadow-md active:translate-y-0',
+                isService && 'bg-gold-50/30'
               ].join(' ')}
             >
-              <span className="block font-display font-bold text-ocean-700 transition-colors group-hover:text-ocean-900">
-                {entry.kind === 'package'
-                  ? t(COUNTRIES.find((c) => c.key === entry.country)?.label ?? '') + ' · '
-                  : ''}
-                {t(entry.title)}
-              </span>
+              <div className="flex items-start gap-2">
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${isService ? 'bg-gold-100 text-gold-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                  {isService ? t('خدمة') : t('باقة')}
+                </span>
+                <span className="block font-display font-bold text-ocean-700 transition-colors group-hover:text-ocean-900">
+                  {entry.kind === 'package'
+                    ? t(COUNTRIES.find((c) => c.key === entry.country)?.label ?? '') + ' · '
+                    : ''}
+                  {t(entry.title)}
+                </span>
+              </div>
               <span className="mt-1 flex items-center justify-between gap-2 text-xs text-ocean-500">
                 <span>{entry.kind === 'package' ? t(entry.cities) : t(entry.subtitle ?? '')}</span>
                 <span className="shrink-0 font-bold text-emerald-600 transition-colors group-hover:text-emerald-700">

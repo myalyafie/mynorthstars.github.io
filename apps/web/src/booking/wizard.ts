@@ -16,7 +16,7 @@ import {
   type ResolvedScheme
 } from '@northstars/travel-core';
 
-import { COUNTRIES, PAYMENT_LINKS, productById, type TravelProduct } from '@/catalogue';
+import { COUNTRIES, PAYMENT_LINKS, productById, isDateInSeasonalWindow, type TravelProduct } from '@/catalogue';
 
 import {
   ADDONS,
@@ -82,6 +82,16 @@ export function validateStep(state: BookingState, minDate = ''): StepValidation 
         return { ok: false, error: 'الرجاء تحديد تاريخ سفر صحيح.', field: 'date' };
       if (minDate && state.date < minDate)
         return { ok: false, error: 'لا يمكن اختيار تاريخ في الماضي.', field: 'date' };
+      // Check seasonal availability for packages with seasonal windows
+      const product = productById(state.packageId);
+      if (product?.kind === 'package' && product.seasonalAvailability && !isDateInSeasonalWindow(state.date, product.seasonalAvailability)) {
+        const { from, to } = product.seasonalAvailability;
+        return {
+          ok: false,
+          error: `هذا التاريخ خارج موسم توفر الباقة (${from.replace('-', '/')} – ${to.replace('-', '/')}).`,
+          field: 'date'
+        };
+      }
       return { ok: true };
     case 3:
       if (state.name.trim().length < 2)
@@ -395,14 +405,40 @@ export function summaryRows(
 
 /* ---------- Handoff ---------- */
 
+/**
+ * Determines if the user has selected online payment (not transfer/call/installments).
+ * This is the first gate: if false, handoff is always WhatsApp.
+ */
+export function canPayOnlineNow(state: BookingState): boolean {
+  return state.payChannel === 'online' && state.payMode !== 'installments';
+}
+
+/**
+ * Determines if a fixed Stripe Payment Link exists for the current selection.
+ * Fixed links don't support: seasonal surcharges, add-ons, non-20% deposits, or deposits < 1 MYR.
+ */
+export function hasFixedStripeLink(state: BookingState): boolean {
+  const product = productById(state.packageId);
+  if (!product || product.myr === null) return false;
+  const quoted = quoteFor(state, product);
+  if (quoted.season) return false;
+  if (quoted.addonTotal > 0) return false;
+  const scheme = schemeFor(state.packageId);
+  if (state.payMode === 'deposit' && scheme.depositRate !== 0.2) return false;
+  if (state.payMode === 'deposit') {
+    const deposit = depositAmount(quoted.total, scheme.depositRate);
+    if (deposit < 1) return false;
+  }
+  return paymentLinkFor(state, product) !== '';
+}
+
 export function handoffFor(
   state: BookingState,
   reference: string,
   product: TravelProduct | undefined = productById(state.packageId),
   deps: TextDeps = {}
 ): HandoffPlan {
-  const canPayNow = state.payChannel === 'online' && state.payMode !== 'installments';
-  if (!canPayNow) {
+  if (!canPayOnlineNow(state)) {
     return { kind: 'whatsapp', url: whatsappUrl(buildMessage(state, product, reference, deps)) };
   }
   const link = paymentLinkFor(state, product);

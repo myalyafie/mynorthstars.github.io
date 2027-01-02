@@ -10,6 +10,7 @@ import { useLanguage } from '@northstars/i18n/react';
 import { useBooking } from '@/booking/use-booking';
 import { PaymentMethods } from '@/components/payment-methods';
 import { TurnstileWidget } from '@/components/turnstile-widget';
+import { canPayOnlineNow } from '@/booking/wizard';
 
 import { BookingStepper } from './booking-stepper';
 import { StepContact } from './step-contact';
@@ -43,14 +44,21 @@ const CHANNELS = [
 export function BookingWizard() {
   const { t } = useLanguage();
   const booking = useBooking();
-  const { state, success } = booking;
+  const { state, success, submittingDynamic } = booking;
   // Turnstile token for the dynamic Stripe checkout (single-use → remount the
   // widget after every attempt with a fresh key).
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileRound, setTurnstileRound] = useState(0);
 
-  const canPayNow = state.payChannel === 'online' && state.payMode !== 'installments';
-  const submitLabel = canPayNow ? 'ادفع الآن' : 'تأكيد الطلب';
+  const canPayOnline = canPayOnlineNow(state);
+  const isDynamicCheckout = state.payChannel === 'online' && state.payMode !== 'installments' && !canPayOnline;
+  const submitLabel = canPayOnline
+    ? 'ادفع الآن'
+    : isDynamicCheckout
+      ? submittingDynamic
+        ? 'جاري التوجيه للدفع...'
+        : 'متابعة للدفع'
+      : 'تأكيد الطلب';
 
   return (
     <section id="book" className="scroll-mt-24 bg-ocean-800 py-20">
@@ -104,7 +112,8 @@ export function BookingWizard() {
                 {state.step === 2 ? <StepDetails booking={booking} /> : null}
                 {state.step === 3 ? <StepContact booking={booking} /> : null}
                 {state.step === 4 ? <StepReview booking={booking} /> : null}
-                {state.step === 4 && canPayNow ? (
+                {/* Turnstile needed for both fixed Stripe links and dynamic checkout when paying online */}
+                {state.step === 4 && state.payChannel === 'online' && state.payMode !== 'installments' ? (
                   <div className="mt-4 flex justify-center">
                     <TurnstileWidget key={turnstileRound} onToken={setTurnstileToken} />
                   </div>
@@ -140,7 +149,7 @@ export function BookingWizard() {
                   ) : (
                     <button
                       type="submit"
-                      disabled={booking.submitting}
+                      disabled={booking.submitting || booking.submittingDynamic}
                       className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-8 py-3 font-display text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-emerald-700 active:translate-y-0 disabled:opacity-60"
                     >
                       {t(submitLabel)}

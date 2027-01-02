@@ -70,6 +70,12 @@ export interface PackageProduct extends ProductBase {
    * Travel listings and booking wizard.
    */
   segment?: 'travel' | 'second-home';
+  /**
+   * Seasonal availability window (e.g., '04-01' to '10-15' for April 1 – Oct 15).
+   * If set, the package is only available within this month-day range each year.
+   * Format: 'MM-DD' for month-day boundaries.
+   */
+  seasonalAvailability?: { from: string; to: string };
 }
 
 export interface ServiceProduct extends ProductBase {
@@ -370,6 +376,7 @@ export const PACKAGES: readonly PackageProduct[] = [
     badge: 'الأفضل: أبريل–منتصف أكتوبر',
     pacingNote:
       'الجزر الشرقية موسمية وتتأثر بالرياح الموسمية (منتصف أكتوبر–مارس)؛ يغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا ويعاودون الفتح حول مارس–أبريل. البديل المقترح خارج الموسم: لنكاوي أو بينانغ. اصطحبوا نقدًا بالرينغت الماليزي (MYR) لمصاريف الجزيرة.',
+    seasonalAvailability: { from: '04-01', to: '10-15' },
     stock: 25,
     includes: [
       inc('فندق على الجزيرة مع الإفطار', 'building-2'),
@@ -618,6 +625,21 @@ export const DESTINATION_COUNTRIES: Record<string, CountryKey | 'all'> = {
   ...Object.fromEntries(MALAYSIA_DESTINATIONS.map((destination) => [destination, 'malaysia'])),
   'جميع الوجهات': 'all'
 } as Record<string, CountryKey | 'all'>;
+
+/**
+ * Checks if a date (YYYY-MM-DD) falls within a package's seasonal availability window.
+ * The window uses MM-DD format and may wrap over New Year (e.g., 11-01 to 03-31).
+ */
+export function isDateInSeasonalWindow(date: string, window?: { from: string; to: string }): boolean {
+  if (!window || !date) return true; // No restriction if no window defined
+  const monthDay = date.slice(5); // MM-DD
+  const { from, to } = window;
+  // Handle wrap-around (e.g., Nov 1 to Mar 31)
+  if (from > to) {
+    return monthDay >= from || monthDay <= to;
+  }
+  return monthDay >= from && monthDay <= to;
+}
 
 // ---- Payments ----
 // Exact Stripe Payment Links from the legacy booking module.

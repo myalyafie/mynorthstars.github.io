@@ -3,11 +3,17 @@
 import { useLanguage } from '@northstars/i18n/react';
 
 import { GUEST_OPTIONS } from '@/booking/types';
+import { productById, isDateInSeasonalWindow } from '@/catalogue';
 import type { UseBooking } from '@/booking/use-booking';
 
 export function StepDetails({ booking }: { booking: UseBooking }) {
   const { t } = useLanguage();
   const { state, minDate } = booking;
+  const product = productById(state.packageId);
+  const isPackage = product?.kind === 'package';
+  const seasonalWindow = isPackage ? product.seasonalAvailability : undefined;
+  const isSeasonal = !!seasonalWindow;
+  const dateInSeason = state.date && seasonalWindow ? isDateInSeasonalWindow(state.date, seasonalWindow) : true;
 
   return (
     <fieldset>
@@ -24,8 +30,18 @@ export function StepDetails({ booking }: { booking: UseBooking }) {
             min={minDate}
             value={state.date}
             onChange={(event) => booking.set('date', event.target.value)}
-            className="w-full rounded-xl border border-line-soft px-4 py-3 text-sm focus:border-emerald-600 focus:outline-none"
+            className={[
+              'w-full rounded-xl border px-4 py-3 text-sm focus:border-emerald-600 focus:outline-none',
+              isSeasonal && !dateInSeason && state.date
+                ? 'border-amber-500 bg-amber-50'
+                : 'border-line-soft'
+            ].join(' ')}
           />
+          {isSeasonal && state.date && !dateInSeason ? (
+            <p className="mt-1.5 text-sm font-medium text-amber-700" role="alert">
+              {t('هذا التاريخ خارج موسم توفر الباقة. يرجى اختيار تاريخ بين')} {seasonalWindow?.from?.replace('-', '/')} {t('و')} {seasonalWindow?.to?.replace('-', '/')}{t('.')}
+            </p>
+          ) : null}
         </div>
         <div>
           <label htmlFor="wizGuests" className="mb-2 block text-sm font-bold text-ocean-700">
