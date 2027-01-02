@@ -97,7 +97,7 @@ const FAMILY_QUOTE_MESSAGE =
   'السلام عليكم، أرغب بعرض سعر لرحلة عائلية داخل ماليزيا. عدد الأفراد: … · أعمار الأطفال: … · تاريخ السفر التقريبي: … · الوجهات المقترحة: …';
 
 const CONTRACT_INCLUDED = [
-  'استقبال وتوديع خاصان من المطار إلى المطار (Meet & Greet)',
+  'استقبال وتوديع خاصان — رحلتكم، مدارة بالكامل (Meet & Greet)',
   'سيارة خاصة مكيفة مع سائق (الوقود والرسوم والمواقف مشمولة)',
   '8–10 ساعات يوميًا للجولات، بوتيرة تراعي أوقات الصلاة وراحة العائلة',
   'فندق 3–4 نجوم (ستاندرد) أو 4–5 نجوم (راحة) مع إفطار يومي',
@@ -327,7 +327,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
             )}
           </p>
           <p className="mt-2 text-sm font-bold text-emerald-700">
-            {t('من المطار إلى المطار — سائق ومنسّق عربي يتولى كل التفاصيل في ماليزيا.')}
+            {t('— رحلتكم، مدارة بالكامل — سائق ومنسّق عربي يتولى كل التفاصيل في ماليزيا.')}
           </p>
 
           <div
@@ -452,7 +452,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                     </h3>
                     <p className="mt-1 text-sm font-medium text-ocean-600">
                       {t(
-                        'الأقصر والأسهل للعائلات التي تزور ماليزيا أول مرة — من المطار إلى المطار مع سائق ومنسّق عربي.'
+                        'الأقصر والأسهل للعائلات التي تزور ماليزيا أول مرة — رحلتكم، مدارة بالكامل مع سائق ومنسّق عربي.'
                       )}
                     </p>
                   </div>
@@ -627,79 +627,81 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                       );
                     })}
                   </ul>
-                  <details
-                    data-testid="package-contract"
-                    className={
-                      'mb-5 rounded-xl border p-3 text-xs ' +
-                      (featured
-                        ? 'border-white/15 bg-white/5 text-sand-100/90'
-                        : 'border-line-soft bg-sand-50 text-ocean-600')
-                    }
-                  >
-                    <summary className="cursor-pointer font-display font-bold">
-                      {t('ماذا يشمل وماذا لا يشمل؟')}
-                    </summary>
-                    <div className="mt-3 grid gap-3 text-start">
-                      <div>
-                        <p className="font-bold text-emerald-500">{t('المشمول في الخدمة')}</p>
-                        <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
-                          {contract.included.map((item) => (
-                            <li key={item}>{t(item)}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="font-bold text-gold-600">{t('غير المشمول')}</p>
-                        <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
-                          {contract.excluded.map((item) => (
-                            <li key={item}>{t(item)}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </details>
-                  <div className="mt-auto flex flex-col gap-2">
-                    <button
-                      type="button"
-                      onClick={() => choose(product.id)}
+                  <div className="mt-auto">
+                    <details
+                      data-testid="package-contract"
                       className={
-                        'block w-full rounded-full py-3 text-center font-display font-bold shadow-sm transition-colors ' +
+                        'mb-5 rounded-xl border p-3 text-xs ' +
                         (featured
-                          ? 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
-                          : 'bg-emerald-600 text-white hover:bg-emerald-700')
+                          ? 'border-white/15 bg-white/5 text-sand-100/90'
+                          : 'border-line-soft bg-sand-50 text-ocean-600')
                       }
                     >
-                      {selected ? t('تم الاختيار') : t('اختر هذه الباقة')}
-                    </button>
-                    <div className="grid grid-cols-2 gap-2">
-                      <a
-                        href={whatsappInquiry(product)}
-                        target="_blank"
-                        rel="noopener"
-                        data-testid="package-whatsapp"
+                      <summary className="cursor-pointer font-display font-bold">
+                        {t('ماذا يشمل وماذا لا يشمل؟')}
+                      </summary>
+                      <div className="mt-3 grid gap-3 text-start">
+                        <div>
+                          <p className="font-bold text-emerald-500">{t('المشمول في الخدمة')}</p>
+                          <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
+                            {contract.included.map((item) => (
+                              <li key={item}>{t(item)}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <p className="font-bold text-gold-600">{t('غير المشمول')}</p>
+                          <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
+                            {contract.excluded.map((item) => (
+                              <li key={item}>{t(item)}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </details>
+                    <div className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => choose(product.id)}
                         className={
-                          'inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-center font-display text-xs font-bold transition-colors ' +
+                          'block w-full rounded-full py-3 text-center font-display font-bold shadow-sm transition-colors ' +
                           (featured
-                            ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
-                            : 'border border-emerald-600/30 bg-white text-emerald-700 hover:bg-emerald-50')
+                            ? 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
+                            : 'bg-emerald-600 text-white hover:bg-emerald-700')
                         }
                       >
-                        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        {t('استفسر عبر واتساب')}
-                      </a>
-                      <a
-                        href={emailHref}
-                        data-testid="package-email"
-                        className={
-                          'inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-center font-display text-xs font-bold transition-colors ' +
-                          (featured
-                            ? 'border border-white/25 bg-white/5 text-white hover:bg-white/15'
-                            : 'border border-line-soft bg-white text-ocean-700 hover:bg-sand-50')
-                        }
-                      >
-                        <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        {t('استفسار بالبريد')}
-                      </a>
+                        {selected ? t('تم الاختيار') : t('اختر هذه الباقة')}
+                      </button>
+                      <div className="grid grid-cols-2 gap-2">
+                        <a
+                          href={whatsappInquiry(product)}
+                          target="_blank"
+                          rel="noopener"
+                          data-testid="package-whatsapp"
+                          className={
+                            'inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-center font-display text-xs font-bold transition-colors ' +
+                            (featured
+                              ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                              : 'border border-emerald-600/30 bg-white text-emerald-700 hover:bg-emerald-50')
+                          }
+                        >
+                          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          {t('استفسر عبر واتساب')}
+                        </a>
+                        <a
+                          href={emailHref}
+                          data-testid="package-email"
+                          className={
+                            'inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-center font-display text-xs font-bold transition-colors ' +
+                            (featured
+                              ? 'border border-white/25 bg-white/5 text-white hover:bg-white/15'
+                              : 'border border-line-soft bg-white text-ocean-700 hover:bg-sand-50')
+                          }
+                        >
+                          <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          {t('استفسار بالبريد')}
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </article>

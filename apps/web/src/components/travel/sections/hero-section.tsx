@@ -36,11 +36,11 @@ export function HeroSection({ locale }: { locale: Locale }) {
           <h1 className="mb-7 font-display text-4xl font-black sm:text-5xl md:text-6xl">
             {t('اكتشفوا ماليزيا مع اليافعي:')}
             <br />
-            <span className="text-gold-300">{t('ضيافة عربية')}</span> {t('من المطار إلى المطار')}
+            <span className="text-gold-300">{t('ضيافة عربية')}</span> {t('— رحلتكم، مدارة بالكامل')}
           </h1>
           <p className="mb-10 max-w-2xl text-lg leading-relaxed text-sand-100/90 md:text-xl">
             {t(
-              'من المطار إلى المطار — سائق ومنسّق عربي يتولى كل التفاصيل في ماليزيا: الاستقبال، الإقامة، التنقلات والجولات، ودعم مباشر عبر واتساب حتى المغادرة. نرتّب الرحلات داخل ماليزيا فقط.'
+              '— رحلتكم، مدارة بالكامل — سائق ومنسّق عربي يتولى كل التفاصيل في ماليزيا: الاستقبال، الإقامة، التنقلات والجولات، ودعم مباشر عبر واتساب حتى المغادرة. نرتّب الرحلات داخل ماليزيا فقط.'
             )}
           </p>
           <div className="flex flex-wrap gap-4">
