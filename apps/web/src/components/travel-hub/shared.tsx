@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown, MapPin, MessageCircle, Star } from 'lucide-react';
+import { ArrowRight, ChevronDown, MapPin, MessageCircle, Star } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -248,7 +248,7 @@ export function MoreLink({ href, locale, label }: { href: string; locale: Locale
       href={localizePath(href, locale)}
       className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-emerald-600 hover:text-emerald-800"
     >
-      {label} <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+      {label} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
     </Link>
   );
 }

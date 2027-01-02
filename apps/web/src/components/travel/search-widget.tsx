@@ -102,6 +102,7 @@ export function SearchWidget({ locale }: { locale: Locale }) {
         </div>
 
         <div
+          id="guestsOptions"
           className={
             'flex items-center gap-3 rounded-xl border-t border-line-soft px-4 py-3 pt-4 transition-colors hover:bg-emerald-50 md:rounded-full md:border-t-0 md:border-s md:py-2 md:pt-2 ' +
             (expanded ? '' : 'max-md:hidden')
@@ -128,6 +129,7 @@ export function SearchWidget({ locale }: { locale: Locale }) {
         </div>
 
         <div
+          id="packageOptions"
           className={
             'flex items-center gap-3 rounded-xl border-t border-line-soft px-4 py-3 pt-4 transition-colors hover:bg-emerald-50 md:rounded-full md:border-t-0 md:border-s md:py-2 md:pt-2 ' +
             (expanded ? '' : 'max-md:hidden')
@@ -157,7 +159,7 @@ export function SearchWidget({ locale }: { locale: Locale }) {
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
-          aria-controls="guestsInput packageInput"
+          aria-controls="guestsOptions packageOptions"
           className="flex items-center justify-center gap-2 py-2 font-display text-sm font-bold text-emerald-700 md:hidden"
         >
           <ChevronDown

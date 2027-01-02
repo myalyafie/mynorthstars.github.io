@@ -149,6 +149,27 @@ service contract:
 Prices, fallback prompt, EN/MS translations and knowledge snapshot are synced
 to the Round 5 ladder.
 
+## Round 6 QA fixes
+
+- **Langkawi route:** `malaysia-5` now reads Langkawi · **Pantai Cenang** · Sky
+  Bridge (was wrongly "Penang beach").
+- **Perhentian badge:** now shows open season **"الأفضل: أبريل–منتصف أكتوبر"**
+  instead of repeating the closed monsoon period as the badge.
+- **LTR arrows:** Travel CTAs use `ArrowRight` with `rtl:rotate-180`, so arrows
+  point right on English/Malay and left on Arabic.
+- **Testimonials:** removed the "Google Business Profile — real reviews coming
+  soon" disclaimer; initials now localise (S/M/F on EN/MS, ع/ح/ق on AR).
+- **Assistant launcher label:** EN/MS aria-label now reads "Open Alyafie
+  Assistant" / "Buka Pembantu Alyafie".
+- **Service contracts:** `malaysia-3` (day tour) and `malaysia-4` (airport
+  transfer) use dedicated Included / Not Included lists rather than the
+  multi-day hotel template.
+- **Search widget:** mobile "More options" now controls the wrapper containers
+  (`guestsOptions`, `packageOptions`), not the inner selects.
+- **Card CTA priority:** "Choose this package" is now the primary filled button;
+  WhatsApp and Email sit in a compact secondary two-column row (email opens a
+  pre-filled `sales@alyafie.my` inquiry).
+
 ## Verification
 
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check` — pass.

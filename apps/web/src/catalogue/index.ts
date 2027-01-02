@@ -175,7 +175,7 @@ export const PACKAGES: readonly PackageProduct[] = [
     kind: 'package',
     country: 'malaysia',
     title: 'هروب إلى لنكاوي – 3 أيام / 2 ليلة',
-    cities: 'لنكاوي · شاطئ بينانغ · جسر السماء',
+    cities: 'لنكاوي · شاطئ سينانغ · جسر السماء',
     myr: 1200,
     priceUnit: 'two-travellers',
     stock: 60,
@@ -367,7 +367,7 @@ export const PACKAGES: readonly PackageProduct[] = [
     myr: 4990,
     comfortFrom: 6490,
     priceUnit: 'two-travellers',
-    badge: 'موسمي: منتصف أكتوبر–مارس',
+    badge: 'الأفضل: أبريل–منتصف أكتوبر',
     pacingNote:
       'الجزر الشرقية موسمية وتتأثر بالرياح الموسمية (منتصف أكتوبر–مارس)؛ يغلق ميناء كوالا بيسوت ومعظم المنتجعات غالبًا ويعاودون الفتح حول مارس–أبريل. البديل المقترح خارج الموسم: لنكاوي أو بينانغ. اصطحبوا نقدًا بالرينغت الماليزي (MYR) لمصاريف الجزيرة.',
     stock: 25,

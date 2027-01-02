@@ -45,6 +45,15 @@ test('hero and package cards lead with a Malaysia-only WhatsApp concierge', asyn
   await expect(firstContract).toContainText('8–10');
   await expect(firstContract).toContainText('70–100');
 
+  // One-day products get their own applicable contract, not the multi-day hotel template.
+  const dayTour = page.locator('[data-product-id="malaysia-3"] [data-testid="package-contract"]');
+  await dayTour.locator('summary').click();
+  await expect(dayTour).toContainText('8 ساعات');
+  await expect(dayTour).not.toContainText('8–10 ساعات');
+  const transfer = page.locator('[data-product-id="malaysia-4"] [data-testid="package-contract"]');
+  await transfer.locator('summary').click();
+  await expect(transfer).toContainText('اتجاه واحد');
+
   // Pricing basis, pacing warning and seasonal island warning are visible.
   const islands = page.locator('[data-product-id="malaysia-11"]');
   await expect(islands).toContainText('9 أيام / 8 ليالٍ');
@@ -140,6 +149,9 @@ test('package content is translated on the English route', async ({ page }) => {
   await expect(page.getByTestId('package-card').first()).toHaveAttribute('data-starter', 'true');
   await expect(page.locator('[data-product-id="malaysia-9"]')).toContainText('5 days / 4 nights');
   await expect(page.locator('[data-starter="true"]')).toHaveCount(3);
+  // Directional icons point right on LTR pages (and rotate back under RTL).
+  await expect(page.locator('.lucide-arrow-right').first()).toHaveClass(/rtl:rotate-180/);
+  await expect(page.locator('.lucide-arrow-left')).toHaveCount(0);
 });
 
 test('no horizontal overflow on any migrated page at this viewport', async ({ page }) => {

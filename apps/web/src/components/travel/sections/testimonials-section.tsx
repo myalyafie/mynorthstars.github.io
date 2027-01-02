@@ -6,31 +6,28 @@ const TESTIMONIALS = [
   {
     quote:
       '"رحلة لا تُنسى مع العائلة إلى كوالالمبور ولنكاوي. المرشد كان متعاونًا جدًا وكل شيء كان منظمًا من الألف إلى الياء، وراعوا احتياجاتنا الغذائية بدقة."',
-    initial: 'ع',
+    initialAr: 'ع',
+    initialEn: 'S',
     name: 'سلطان العتيبي',
     detail: 'الرياض، السعودية · محلل مالي'
   },
   {
     quote:
       '"شهر عسل مثالي في لنكاوي! الفيلا كانت أجمل مما تخيلنا والفريق تابع معنا كل تفاصيل الرحلة أولًا بأول عبر الواتساب."',
-    initial: 'ح',
+    initialAr: 'ح',
+    initialEn: 'M',
     name: 'منيرة الحربي',
     detail: 'دبي، الإمارات · مدرسة'
   },
   {
     quote:
       '"رحلة المغامرة في بورنيو تجربة استثنائية. شاهدنا إنسان الغاب عن قرب والمرشد كان موسوعة معلومات. أنصح بها بشدة."',
-    initial: 'ق',
+    initialAr: 'ق',
+    initialEn: 'F',
     name: 'فهد القحطاني',
     detail: 'الدوحة، قطر · مهندس'
   }
 ] as const;
-
-/**
- * Google Business Profile review link. Left empty until the owner creates the
- * listing (see PENDING.md #6); set it to the public review URL when available.
- */
-const GOOGLE_BUSINESS_URL = '';
 
 export function TestimonialsSection({ locale }: { locale: Locale }) {
   const t = (source: string) => translate(source, locale);
@@ -70,7 +67,7 @@ export function TestimonialsSection({ locale }: { locale: Locale }) {
                 aria-hidden="true"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-display text-xs font-bold text-emerald-700"
               >
-                {testimonial.initial}
+                {locale === 'ar' ? testimonial.initialAr : testimonial.initialEn}
               </div>
               <div>
                 <p className="font-display text-sm font-bold text-ocean-700">
@@ -82,23 +79,6 @@ export function TestimonialsSection({ locale }: { locale: Locale }) {
           </li>
         ))}
       </ul>
-
-      <p className="mt-10 text-center text-sm text-ocean-500">
-        {t('راجعو تقييماتنا على')}{' '}
-        {GOOGLE_BUSINESS_URL ? (
-          <a
-            href={GOOGLE_BUSINESS_URL}
-            target="_blank"
-            rel="noopener"
-            className="font-bold text-emerald-600 underline hover:text-emerald-800"
-          >
-            Google Business Profile
-          </a>
-        ) : (
-          <span className="font-bold text-ocean-600">Google Business Profile</span>
-        )}{' '}
-        {t('— وسنعرض بآرائكم الحقيقية قريبًا.')}
-      </p>
     </section>
   );
 }

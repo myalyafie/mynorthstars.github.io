@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -96,7 +96,8 @@ export function DestinationsSection({ locale }: { locale: Locale }) {
                   href={localizePath(destination.href, locale)}
                   className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-emerald-600 hover:text-emerald-800"
                 >
-                  {t('اكتشف الوجهة')} <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  {t('اكتشف الوجهة')}{' '}
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
               </div>
             </article>
@@ -107,7 +108,7 @@ export function DestinationsSection({ locale }: { locale: Locale }) {
             href={localizePath('/destinations/', locale)}
             className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 font-display text-sm font-bold text-white transition-colors hover:bg-white/10"
           >
-            {t('جميع الوجهات')} <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t('جميع الوجهات')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </div>
       </div>

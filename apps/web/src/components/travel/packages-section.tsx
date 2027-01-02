@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  ArrowLeft,
+  ArrowRight,
   Briefcase,
   Building2,
   Camera,
@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Heart,
   Home,
+  Mail,
   MapPin,
   MessageCircle,
   Plane,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
+import { EMAILS } from '@northstars/branding';
 import { translate, type Locale } from '@northstars/i18n';
 
 import {
@@ -109,6 +111,47 @@ const CONTRACT_EXCLUDED = [
   'ساعات إضافية للسائق فوق 10 ساعات/اليوم (70–100 ر.م/ساعة، تُتفق عبر واتساب)',
   'ضريبة السياحة الماليزية (10 ر.م/غرفة/ليلة للضيوف غير الماليزيين، تُدفع في الفندق)'
 ] as const;
+
+const DAY_TOUR_INCLUDED = [
+  'استقبال من الفندق والعودة إليه داخل كوالالمبور',
+  'سيارة خاصة مكيفة مع سائق/مرشد ناطق بالعربية (الوقود والرسوم والمواقف مشمولة)',
+  'جولة لمدة 8 ساعات بوتيرة مرنة تراعي أوقات الصلاة وراحة العائلة',
+  'تنسيق عبر واتساب قبل الجولة وأثناءها'
+] as const;
+
+const DAY_TOUR_EXCLUDED = [
+  'تذاكر دخول المعالم والملاهي والتلفريك',
+  'الغداء والعشاء والمصاريف الشخصية',
+  'ساعات إضافية فوق 8 ساعات (تُتفق عبر واتساب)',
+  'الإقامة الفندقية والتنقلات من خارج كوالالمبور'
+] as const;
+
+const TRANSFER_INCLUDED = [
+  'استقبال وتوديع خاص من المطار إلى الفندق أو العكس (اتجاه واحد)',
+  'لافتة استقبال ومساعد أمتعة عند الوصول (Meet & Greet)',
+  'سيارة خاصة مكيفة مع سائق (الوقود والرسوم والمواقف مشمولة)',
+  'منسّق عربي عبر واتساب لمتابعة موعد الرحلة'
+] as const;
+
+const TRANSFER_EXCLUDED = [
+  'الإقامة الفندقية والجولات',
+  'الوجبات والمصاريف الشخصية',
+  'الوقوف الإضافي أو التوقف في محطات إضافية (يُتفق عليه عبر واتساب)',
+  'التنقلات خارج نطاق KLIA/KLIA2 والفنادق داخل كوالالمبور'
+] as const;
+
+function contractFor(product: PackageProduct): {
+  included: readonly string[];
+  excluded: readonly string[];
+} {
+  if (product.id === 'malaysia-3') {
+    return { included: DAY_TOUR_INCLUDED, excluded: DAY_TOUR_EXCLUDED };
+  }
+  if (product.id === 'malaysia-4') {
+    return { included: TRANSFER_INCLUDED, excluded: TRANSFER_EXCLUDED };
+  }
+  return { included: CONTRACT_INCLUDED, excluded: CONTRACT_EXCLUDED };
+}
 
 export function PackagesSection({ locale }: { locale: Locale }) {
   const t = (source: string) => translate(source, locale);
@@ -245,7 +288,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
               onClick={() => choose(service.id)}
               className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-4 py-2.5 font-display text-sm font-bold text-emerald-700 transition-colors hover:bg-emerald-100"
             >
-              {t('احجز')} <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {t('احجز')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </button>
           ) : (
             <a
@@ -254,7 +297,8 @@ export function PackagesSection({ locale }: { locale: Locale }) {
               rel="noopener"
               className="inline-flex items-center gap-1.5 rounded-full bg-gold-50 px-4 py-2.5 font-display text-sm font-bold text-gold-600 transition-colors hover:bg-gold-100"
             >
-              {t('اطلب عرض سعر')} <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {t('اطلب عرض سعر')}{' '}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </a>
           )}
         </div>
@@ -386,6 +430,16 @@ export function PackagesSection({ locale }: { locale: Locale }) {
             const isMatch = matchedIds.includes(product.id);
             const selected = product.id === selectedPackageId;
             const featured = Boolean(product.featured);
+            const contract = contractFor(product);
+            const emailHref =
+              'mailto:' +
+              EMAILS.travel.sales +
+              '?subject=' +
+              encodeURIComponent(t('استفسار عن باقة') + ': ' + t(product.title)) +
+              '&body=' +
+              encodeURIComponent(
+                t('أرغب بالاستفسار عن باقة') + ': ' + t(product.title) + '\n' + t(product.cities)
+              );
             return (
               <Fragment key={product.id}>
                 {index === 0 && starterCount > 0 ? (
@@ -589,7 +643,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                       <div>
                         <p className="font-bold text-emerald-500">{t('المشمول في الخدمة')}</p>
                         <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
-                          {CONTRACT_INCLUDED.map((item) => (
+                          {contract.included.map((item) => (
                             <li key={item}>{t(item)}</li>
                           ))}
                         </ul>
@@ -597,7 +651,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                       <div>
                         <p className="font-bold text-gold-600">{t('غير المشمول')}</p>
                         <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
-                          {CONTRACT_EXCLUDED.map((item) => (
+                          {contract.excluded.map((item) => (
                             <li key={item}>{t(item)}</li>
                           ))}
                         </ul>
@@ -605,33 +659,48 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                     </div>
                   </details>
                   <div className="mt-auto flex flex-col gap-2">
-                    <a
-                      href={whatsappInquiry(product)}
-                      target="_blank"
-                      rel="noopener"
-                      data-testid="package-whatsapp"
+                    <button
+                      type="button"
+                      onClick={() => choose(product.id)}
                       className={
-                        'inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-center font-display font-bold transition-colors ' +
+                        'block w-full rounded-full py-3 text-center font-display font-bold shadow-sm transition-colors ' +
                         (featured
                           ? 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
                           : 'bg-emerald-600 text-white hover:bg-emerald-700')
                       }
                     >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      {t('استفسر عبر واتساب')}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => choose(product.id)}
-                      className={
-                        'block w-full rounded-full py-3 text-center font-display font-bold transition-colors ' +
-                        (featured
-                          ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
-                          : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100')
-                      }
-                    >
                       {selected ? t('تم الاختيار') : t('اختر هذه الباقة')}
                     </button>
+                    <div className="grid grid-cols-2 gap-2">
+                      <a
+                        href={whatsappInquiry(product)}
+                        target="_blank"
+                        rel="noopener"
+                        data-testid="package-whatsapp"
+                        className={
+                          'inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-center font-display text-xs font-bold transition-colors ' +
+                          (featured
+                            ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20'
+                            : 'border border-emerald-600/30 bg-white text-emerald-700 hover:bg-emerald-50')
+                        }
+                      >
+                        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {t('استفسر عبر واتساب')}
+                      </a>
+                      <a
+                        href={emailHref}
+                        data-testid="package-email"
+                        className={
+                          'inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-center font-display text-xs font-bold transition-colors ' +
+                          (featured
+                            ? 'border border-white/25 bg-white/5 text-white hover:bg-white/15'
+                            : 'border border-line-soft bg-white text-ocean-700 hover:bg-sand-50')
+                        }
+                      >
+                        <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        {t('استفسار بالبريد')}
+                      </a>
+                    </div>
                   </div>
                 </article>
               </Fragment>

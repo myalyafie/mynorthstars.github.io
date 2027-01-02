@@ -325,11 +325,11 @@ Airport pickup & drop-off | Malaysia | 150 RM | Pay in full or 20% deposit. Book
 ## Langkawi escape 3 days / 2 nights
 
 - id: `package-malaysia-5`
-- tags: هروب إلى لنكاوي – 3 أيام / 2 ليلة, Langkawi escape 3 days / 2 nights, ماليزيا, Malaysia, لنكاوي · شاطئ بينانغ · جسر السماء – فندق 3 نجوم, شاطئ, قريب من كوالالمبور, اقتصادي
+- tags: هروب إلى لنكاوي – 3 أيام / 2 ليلة, Langkawi escape 3 days / 2 nights, ماليزيا, Malaysia, لنكاوي · شاطئ سينانغ · جسر السماء – فندق 3 نجوم, شاطئ, قريب من كوالالمبور, اقتصادي
 
 **AR**
 
-هروب إلى لنكاوي – 3 أيام / 2 ليلة (Langkawi escape 3 days / 2 nights) | ماليزيا | 1200 RM للشخصين | لنكاوي · شاطئ بينانغ · جسر السماء – فندق 3 نجوم. الحجز والدفع: /?tab=malaysia#pkg-malaysia-5 أو عبر واتساب +60 11-5782 9925.
+هروب إلى لنكاوي – 3 أيام / 2 ليلة (Langkawi escape 3 days / 2 nights) | ماليزيا | 1200 RM للشخصين | لنكاوي · شاطئ سينانغ · جسر السماء – فندق 3 نجوم. الحجز والدفع: /?tab=malaysia#pkg-malaysia-5 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
