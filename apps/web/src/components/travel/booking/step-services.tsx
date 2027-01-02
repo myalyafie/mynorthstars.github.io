@@ -8,7 +8,7 @@ import type { UseBooking } from '@/booking/use-booking';
 export function StepServices({ booking }: { booking: UseBooking }) {
   const { t } = useLanguage();
   const { state, formatMoney, toggleExtraServiceSelection } = booking;
-  const services = getBookableExtraServices();
+  const services = getBookableExtraServices(state);
 
   return (
     <fieldset>

@@ -57,6 +57,8 @@ export interface StepValidation {
   /** Arabic source message (dictionary key). */
   error?: string;
   field?: BookingField;
+  /** When true, the stepper should skip this step entirely. */
+  skip?: boolean;
 }
 
 export function isIsoDate(value: string): boolean {
@@ -71,25 +73,29 @@ export function normalizePhone(phone: string): string {
 
 /** Step-specific validation, mirroring the legacy wizard. */
 export function validateStep(state: BookingState, minDate = ''): StepValidation {
+  const product = productById(state.packageId);
+  const isSvc = product?.kind === 'service';
+
   switch (state.step) {
     case 1: {
-      const product = productById(state.packageId);
       // Quote-only services have no online price – they cannot be booked here.
       return product && product.myr !== null
         ? { ok: true }
         : { ok: false, error: 'الرجاء اختيار الباقة أولًا.', field: 'package' };
     }
     case 2:
-      // Extra services step – always valid (optional selection)
+      // Extra services step – skip entirely for standalone services (they ARE the service)
+      if (isSvc) return { ok: true, skip: true };
       return { ok: true };
     case 3:
+      // Services don't require a travel date – they can be booked flexibly
+      if (isSvc) return { ok: true };
       if (!state.date) return { ok: false, error: 'الرجاء تحديد تاريخ السفر.', field: 'date' };
       if (!isIsoDate(state.date))
         return { ok: false, error: 'الرجاء تحديد تاريخ سفر صحيح.', field: 'date' };
       if (minDate && state.date < minDate)
         return { ok: false, error: 'لا يمكن اختيار تاريخ في الماضي.', field: 'date' };
       // Check seasonal availability for packages with seasonal windows
-      const product = productById(state.packageId);
       if (product?.kind === 'package' && product.seasonalAvailability && !isDateInSeasonalWindow(state.date, product.seasonalAvailability)) {
         const { from, to } = product.seasonalAvailability;
         return {
@@ -128,8 +134,14 @@ export function validateStep(state: BookingState, minDate = ''): StepValidation 
 
 /* ---------- Navigation ---------- */
 
+/** Returns the next step, skipping extra-services (step 2) for standalone services. */
 export function goNext(state: BookingState): BookingState {
-  return { ...state, step: Math.min(5, state.step + 1) as WizardStep };
+  const product = productById(state.packageId);
+  const isSvc = product?.kind === 'service';
+  let next = state.step + 1;
+  // Skip step 2 (extra services) for standalone services
+  if (isSvc && next === 2) next = 3;
+  return { ...state, step: Math.min(5, next) as WizardStep };
 }
 
 export function goBack(state: BookingState): BookingState {
@@ -138,6 +150,10 @@ export function goBack(state: BookingState): BookingState {
 
 /** The stepper only allows going back to completed steps. */
 export function canJumpTo(state: BookingState, step: WizardStep): boolean {
+  const product = productById(state.packageId);
+  const isSvc = product?.kind === 'service';
+  // Services skip step 2
+  if (isSvc && step === 2) return false;
   return step < state.step;
 }
 
@@ -157,9 +173,14 @@ export function toggleAddon(state: BookingState, id: AddonId): BookingState {
 
 /* ---------- Extra Services ---------- */
 
-/** Get all bookable extra services from the catalogue. */
-export function getBookableExtraServices(): readonly ExtraServiceDefinition[] {
-  return BOOKABLE_PRODUCTS.filter((p) => p.kind === 'service' && p.category === 'bookable')
+/** Get all bookable extra services from the catalogue, excluding the currently selected package. */
+export function getBookableExtraServices(state?: BookingState): readonly ExtraServiceDefinition[] {
+  return BOOKABLE_PRODUCTS.filter((p) => {
+    if (p.kind !== 'service' || p.category !== 'bookable') return false;
+    // Exclude the currently selected package so it doesn't appear twice in cart
+    if (state && p.id === state.packageId) return false;
+    return true;
+  })
     .map((p) => ({
       id: p.id,
       label: p.title,
@@ -171,12 +192,12 @@ export function getBookableExtraServices(): readonly ExtraServiceDefinition[] {
 }
 
 export function extraServiceTotal(state: BookingState): number {
-  const services = getBookableExtraServices();
+  const services = getBookableExtraServices(state);
   return services.reduce((sum, svc) => (state.extraServices[svc.id] ? sum + svc.price : sum), 0);
 }
 
 export function activeExtraServiceIds(state: BookingState): ServiceId[] {
-  const services = getBookableExtraServices();
+  const services = getBookableExtraServices(state);
   return services.filter((svc) => state.extraServices[svc.id]).map((svc) => svc.id);
 }
 
@@ -488,7 +509,9 @@ export function handoffFor(
 export function checkoutRequestBody(state: BookingState, reference: string, turnstileToken = '') {
   return {
     pkgId: state.packageId,
+    productType: state.productType,
     date: state.date,
+    quantity: state.quantity,
     mode: state.payMode === 'deposit' ? ('deposit' as const) : ('full' as const),
     ref: reference,
     email: state.email,
@@ -512,7 +535,9 @@ export function orderRecord(
     ref: reference,
     at: at.toISOString(),
     package: state.packageId,
+    productType: state.productType,
     date: state.date,
+    quantity: state.quantity,
     name: state.name,
     amount: amountDue,
     total,
@@ -549,6 +574,7 @@ export function parseDraft(
   const base = initialBookingState();
   const step = Number(data.step);
   const guestsIndex = Number(data.guestsIndex);
+  const quantity = Number(data.quantity) || 1;
   const addons = (data.addons ?? {}) as Partial<Record<AddonId, boolean>>;
   const extraServices = (data.extraServices ?? {}) as Partial<Record<ServiceId, boolean>>;
   const date = typeof data.date === 'string' && isIsoDate(data.date) ? data.date : '';
@@ -562,9 +588,11 @@ export function parseDraft(
   return {
     ...base,
     packageId,
+    productType: data.productType === 'service' ? 'service' : 'package',
     step: date ? restoredStep : 1,
     date,
     guestsIndex: Number.isInteger(guestsIndex) && GUEST_OPTIONS[guestsIndex] ? guestsIndex : 0,
+    quantity,
     notes: typeof data.notes === 'string' ? data.notes : '',
     name: typeof data.name === 'string' ? data.name : '',
     phone: typeof data.phone === 'string' ? data.phone : '',

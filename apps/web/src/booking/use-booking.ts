@@ -33,7 +33,7 @@ import {
   validateStep,
   whatsappUrl
 } from './wizard';
-import { initialBookingState, type AddonId, type BookingState, type ServiceId, type WizardStep } from './types';
+import { initialBookingState, isService, type AddonId, type BookingState, type ServiceId, type WizardStep } from './types';
 
 export interface BookingSuccess {
   reference: string;
@@ -190,7 +190,14 @@ export function useBooking(): UseBooking {
 
   const set = useCallback(<K extends keyof BookingState>(key: K, value: BookingState[K]) => {
     interactedRef.current = true;
-    setState((current) => ({ ...current, [key]: value }));
+    setState((current) => {
+      const next = { ...current, [key]: value };
+      // Auto-detect product type when package changes
+      if (key === 'packageId') {
+        next.productType = isService(value as string) ? 'service' : 'package';
+      }
+      return next;
+    });
   }, []);
 
   const toggleAddonSelection = useCallback((id: AddonId) => {

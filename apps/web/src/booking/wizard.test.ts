@@ -283,7 +283,9 @@ describe('handoff', () => {
     const state = toggleAddon(booking({ payMode: 'deposit' }), 'insurance');
     expect(checkoutRequestBody(state, 'NS-1')).toEqual({
       pkgId: 'malaysia-0',
+      productType: 'package',
       date: OFF_SEASON,
+      quantity: 1,
       mode: 'deposit',
       ref: 'NS-1',
       email: '',

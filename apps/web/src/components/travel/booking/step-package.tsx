@@ -5,6 +5,7 @@ import { useLanguage } from '@northstars/i18n/react';
 import { BOOKABLE_PRODUCTS, COUNTRIES, packagesByCountry } from '@/catalogue';
 import type { UseBooking } from '@/booking/use-booking';
 import { quoteFor } from '@/booking/wizard';
+import { isService } from '@/booking/types';
 import { livePriceFor, useLivePackagePrices } from '@/lib/live-prices';
 
 export function StepPackage({ booking }: { booking: UseBooking }) {
@@ -47,9 +48,10 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
           const selected = entry.id === state.packageId;
           const handleSelect = () => {
             booking.set('packageId', entry.id);
-            // Auto-advance to services step (step 2) after selecting a package
+            // Auto-advance: skip step 2 (extra services) for standalone services
             if (state.step === 1) {
-              booking.set('step', 2);
+              const next = isService(entry.id) ? 3 : 2;
+              booking.set('step', next);
             }
           };
           return (
