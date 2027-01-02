@@ -45,33 +45,57 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
       <div className="mt-4 grid gap-2 sm:grid-cols-2" data-testid="wizard-package-cards">
         {grouped.flatMap((group) => group.products).map((entry) => {
           const selected = entry.id === state.packageId;
+          const handleSelect = () => {
+            booking.set('packageId', entry.id);
+            // Auto-advance to services step (step 2) after selecting a package
+            if (state.step === 1) {
+              booking.set('step', 2);
+            }
+          };
           return (
-            <button
+            <div
               key={entry.id}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => booking.set('packageId', entry.id)}
               className={[
-                'group rounded-xl border px-4 py-3 text-start text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2',
+                'group rounded-xl border px-4 py-3 text-start text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 relative',
                 selected
                   ? 'border-emerald-600 bg-emerald-50 shadow-sm ring-1 ring-emerald-500/40'
                   : 'border-line-soft bg-white hover:-translate-y-0.5 hover:border-emerald-600 hover:bg-emerald-50/70 hover:shadow-md active:translate-y-0'
               ].join(' ')}
             >
-              <span className="block font-display font-bold text-ocean-700 transition-colors group-hover:text-ocean-900">
-                {t(COUNTRIES.find((c) => c.key === entry.country)?.label ?? '') + ' · '}
-                {t(entry.title)}
-              </span>
-              <span className="mt-1 flex items-center justify-between gap-2 text-xs text-ocean-500">
-                <span>{t(entry.cities)}</span>
-                <span className="shrink-0 font-bold text-emerald-600 transition-colors group-hover:text-emerald-700">
-                  {(() => {
-                    const myr = livePriceFor(livePrices, entry.id, entry.myr);
-                    return myr !== null ? formatMoney(myr) : t('حسب الطلب');
-                  })()}
-                </span>
-              </span>
-            </button>
+              {selected && (
+                <div className="absolute top-2 right-2 rtl:right-auto rtl:left-2 bg-emerald-600 text-white px-2 py-0.5 rounded-full text-xs font-bold">
+                  ✓ {t('مُضافة للسلة')}
+                </div>
+              )}
+              <div className="pr-8">
+                <h4 className="font-display font-bold text-ocean-700 transition-colors group-hover:text-ocean-900">
+                  {t(COUNTRIES.find((c) => c.key === entry.country)?.label ?? '') + ' · '}
+                  {t(entry.title)}
+                </h4>
+                <div className="mt-1 flex items-center justify-between gap-2 text-xs text-ocean-500">
+                  <span>{t(entry.cities)}</span>
+                  <span className="shrink-0 font-bold text-emerald-600 transition-colors group-hover:text-emerald-700">
+                    {(() => {
+                      const myr = livePriceFor(livePrices, entry.id, entry.myr);
+                      return myr !== null ? formatMoney(myr) : t('حسب الطلب');
+                    })()}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleSelect}
+                className={[
+                  'absolute right-3 rtl:right-auto rtl:left-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-full text-xs font-bold transition-all',
+                  selected
+                    ? 'bg-emerald-100 text-emerald-700 cursor-default'
+                    : 'bg-gold-400 text-ocean-900 hover:bg-gold-500'
+                ].join(' ')}
+                disabled={selected}
+              >
+                {selected ? t('مُضافة') : t('أضف للسلة')}
+              </button>
+            </div>
           );
         })}
       </div>

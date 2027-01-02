@@ -19,6 +19,7 @@ import { StepPackage } from './step-package';
 import { StepReview } from './step-review';
 import { StepServices } from './step-services';
 import { SuccessPanel } from './success-panel';
+import { CartSidebar } from './cart-sidebar';
 
 const CHANNELS = [
   {
@@ -96,9 +97,11 @@ export function BookingWizard() {
             </div>
           ) : (
             <>
+              <CartSidebar booking={booking} />
               <BookingStepper state={state} onJump={booking.jumpTo} />
               <form
-                className="p-5 md:p-8"
+                id="booking-form"
+                className="p-5 md:p-8 lg:pr-96"
                 noValidate
                 aria-label={t('نموذج الحجز')}
                 onSubmit={(event) => {

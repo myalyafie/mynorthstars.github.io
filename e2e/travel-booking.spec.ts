@@ -147,7 +147,7 @@ test('language switching keeps the booking data', async ({ page }) => {
 
 test('consent is required before submitting', async ({ page }) => {
   await fillToReview(page);
-  await page.getByRole('button', { name: 'ادفع الآن' }).click();
+  await page.locator('form').getByRole('button', { name: 'ادفع الآن' }).click();
   await expect(page.locator('p[role="alert"]')).toContainText('الشروط والأحكام');
   await expect(page.getByTestId('booking-reference')).toHaveCount(0);
 });
@@ -164,7 +164,7 @@ test('submits: fixed Stripe link, reference format and an explicit unpaid status
   });
   await fillToReview(page);
   await page.locator('#wizConsent').check();
-  await page.getByRole('button', { name: 'ادفع الآن' }).click();
+  await page.locator('form').getByRole('button', { name: 'ادفع الآن' }).click();
 
   const reference = await page.getByTestId('booking-reference').innerText();
   expect(reference).toMatch(/^NS-\d{6}-[A-Z0-9]{8}$/);
@@ -221,7 +221,7 @@ test('the whole journey preserves data between every step', async ({ page }) => 
   // Submit
   await page.locator('#wizConsent').check();
   await page.locator('#wizMarketing').check();
-  await page.getByRole('button', { name: 'ادفع الآن' }).click();
+  await page.locator('form').getByRole('button', { name: 'ادفع الآن' }).click();
 
   const reference = await page.getByTestId('booking-reference').innerText();
   expect(reference).toMatch(/^NS-\d{6}-[A-Z0-9]{8}$/);
@@ -237,7 +237,7 @@ test('the whole journey preserves data between every step', async ({ page }) => 
 test('a second submit cannot create a duplicate booking', async ({ page }) => {
   await fillToReview(page);
   await page.locator('#wizConsent').check();
-  await page.getByRole('button', { name: 'ادفع الآن' }).click();
+  await page.locator('form').getByRole('button', { name: 'ادفع الآن' }).click();
 
   const reference = await page.getByTestId('booking-reference').innerText();
   const orders = await page.evaluate(() =>
@@ -246,7 +246,7 @@ test('a second submit cannot create a duplicate booking', async ({ page }) => {
   expect(orders).toHaveLength(1);
   expect(orders[0].ref).toBe(reference);
   // The form is replaced by the success panel – no second submit is possible
-  await expect(page.getByRole('button', { name: 'ادفع الآن' })).toHaveCount(0);
+  await expect(page.locator('form').getByRole('button', { name: 'ادفع الآن' })).toHaveCount(0);
 });
 
 test('the MYR charge note appears when displaying another currency', async ({ page }) => {
@@ -258,7 +258,7 @@ test('the MYR charge note appears when displaying another currency', async ({ pa
 test('restart clears the booking', async ({ page }) => {
   await fillToReview(page);
   await page.locator('#wizConsent').check();
-  await page.getByRole('button', { name: 'ادفع الآن' }).click();
+  await page.locator('form').getByRole('button', { name: 'ادفع الآن' }).click();
   await page.getByRole('button', { name: 'حجز جديد' }).click();
   await expect(page.locator('#wizPackage')).toBeVisible();
   await expect(page.locator('#wizName')).toHaveCount(0);
