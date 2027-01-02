@@ -484,7 +484,7 @@ describe('orders and drafts', () => {
   });
 
   it('uses the legacy storage keys', () => {
-    expect(BOOKING_DRAFT_KEY).toBe('northstar-booking-draft');
-    expect(BOOKING_ORDERS_KEY).toBe('northstar-orders');
+    expect(BOOKING_DRAFT_KEY).toBe('alyafie-booking-draft');
+    expect(BOOKING_ORDERS_KEY).toBe('alyafie-orders');
   });
 });

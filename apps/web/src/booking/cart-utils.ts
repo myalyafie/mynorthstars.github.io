@@ -4,7 +4,7 @@ import type { BookingState } from './types';
 import { serializeDraft, parseDraft } from './wizard';
 import { initialBookingState } from './types';
 
-export const CART_STORAGE_KEY = 'northstar-cart';
+export const CART_STORAGE_KEY = 'alyafie-cart';
 
 /** Read the persisted cart from localStorage. */
 export function loadCart(): Partial<BookingState> | null {

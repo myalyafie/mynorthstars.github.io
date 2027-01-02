@@ -35,8 +35,8 @@ import {
 
 /* ---------- Constants ---------- */
 
-export const BOOKING_DRAFT_KEY = 'northstar-booking-draft';
-export const BOOKING_ORDERS_KEY = 'northstar-orders';
+export const BOOKING_DRAFT_KEY = 'alyafie-booking-draft';
+export const BOOKING_ORDERS_KEY = 'alyafie-orders';
 
 /** Manual-transfer details (same as the legacy PAYMENT.bank). */
 export const BANK_DETAILS = {
