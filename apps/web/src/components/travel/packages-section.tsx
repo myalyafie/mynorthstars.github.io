@@ -47,6 +47,9 @@ import { livePriceFor, useLivePackagePrices } from '@/lib/live-prices';
 
 import { displayPrice, useCurrency } from './currency-context';
 import { useTravelSearch } from './search-context';
+import { saveCart } from '@/booking/cart-utils';
+import { type AddonSelection } from '@/booking/types';
+
 
 const SERVICE_ICONS: Record<string, LucideIcon> = {
   'utensils-crossed': UtensilsCrossed,
@@ -163,6 +166,7 @@ export function PackagesSection({ locale }: { locale: Locale }) {
   const livePrices = useLivePackagePrices();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
+
   // The search query selects the country tab ("all" shows every country).
   useEffect(() => {
     if (!query) return;
@@ -223,6 +227,15 @@ export function PackagesSection({ locale }: { locale: Locale }) {
 
   function choose(id: string) {
     selectPackage(id);
+    // Save to cart so the header mini-cart shows it immediately
+    saveCart({
+      packageId: id,
+      productType: 'package',
+      quantity: 1,
+      date: '',
+      addons: {} as AddonSelection,
+      extraServices: {}
+    });
     window.dispatchEvent(new Event('northstar:open-booking'));
     document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' });
   }
@@ -497,6 +510,11 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                       {t(product.badge)}
                     </span>
                   ) : null}
+                  {product.stock !== undefined && product.stock !== null && product.stock <= 5 ? (
+                    <span className="absolute -top-3 start-24 rounded-full bg-red-500 px-3 py-1 font-display text-xs font-bold text-white animate-pulse">
+                      {t('باقي')} {product.stock} {t('فقط')}
+                    </span>
+                  ) : null}
                   {product.tier ? (
                     <p
                       className={
@@ -564,13 +582,27 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                   >
                     {t('يبدأ من')}
                   </div>
-                  <div
-                    className={
-                      'mb-6 font-display text-3xl font-black ' +
-                      (featured ? 'text-gold-300' : 'text-emerald-600')
-                    }
-                  >
-                    {price(product)}
+                  <div className="mb-2 flex items-baseline gap-2">
+                    {product.comfortFrom &&
+                    product.comfortFrom > (livePriceFor(livePrices, product.id, product.myr) ?? 0) && (
+                      <span className="text-xs font-medium text-ocean-400 line-through">
+                        {product.comfortFrom.toLocaleString('en-US')} MYR
+                      </span>
+                    )}
+                    <div
+                      className={
+                        'font-display text-3xl font-black ' +
+                        (featured ? 'text-gold-300' : 'text-emerald-600')
+                      }
+                    >
+                      {price(product)}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 mt-1">
+                    <ShieldCheck className="h-4 w-4 text-emerald-500" />
+                    <span className="text-[10px] font-bold text-emerald-600">
+                      {t('دفع آمن عبر Stripe')}
+                    </span>
                   </div>
                   {product.comfortFrom ? (
                     <p

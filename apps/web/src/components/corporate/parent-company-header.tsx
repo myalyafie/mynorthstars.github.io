@@ -11,6 +11,7 @@ import { ShieldCheck } from 'lucide-react';
 import { CustomerAccountButton } from '@/components/customer/customer-account-button';
 
 import { LanguageSwitcher } from './language-switcher';
+import { CartSummary } from './cart-summary';
 
 /**
  * Level 1 – the parent company. Always above the business tabs, never a tab
@@ -48,6 +49,7 @@ export function ParentCompanyHeader() {
               {t('تواصل معنا')}
             </a>
             <CustomerAccountButton />
+            <CartSummary />
             <Link
               href="/admin/login/"
               target="_blank"

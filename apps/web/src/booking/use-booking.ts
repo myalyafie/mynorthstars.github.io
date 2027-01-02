@@ -33,7 +33,17 @@ import {
   validateStep,
   whatsappUrl
 } from './wizard';
-import { initialBookingState, isService, type AddonId, type BookingState, type ServiceId, type WizardStep } from './types';
+import {
+  initialBookingState,
+  isService,
+  ADDONS,
+  type AddonId,
+  type AddonSelection,
+  type BookingState,
+  type ServiceId,
+  type WizardStep
+} from './types';
+import { loadCart, saveCart, CART_STORAGE_KEY } from './cart-utils';
 
 export interface BookingSuccess {
   reference: string;
@@ -107,6 +117,8 @@ export function useBooking(): UseBooking {
   );
 
   // Restore once: URL package/date win over the stored draft, invalid drafts are dropped.
+  // localStorage cart is used as a fallback when sessionStorage draft is missing
+  // (e.g. after browser restart).
   useEffect(() => {
     const url = readTravelState(window.location.search);
     let draft: BookingState | null;
@@ -114,6 +126,21 @@ export function useBooking(): UseBooking {
       draft = parseDraft(window.sessionStorage.getItem(BOOKING_DRAFT_KEY));
     } catch {
       draft = null;
+    }
+    // Fall back to localStorage cart if sessionStorage draft is missing
+    if (!draft) {
+      const cart = loadCart();
+      if (cart && cart.packageId) {
+        draft = {
+          ...initialBookingState(),
+          packageId: cart.packageId,
+          productType: cart.productType ?? 'package',
+          quantity: cart.quantity ?? 1,
+          date: cart.date ?? '',
+          addons: cart.addons ?? (ADDONS.reduce((acc, a) => ({ ...acc, [a.id]: false }), {} as AddonSelection)),
+          extraServices: cart.extraServices ?? {}
+        };
+      }
     }
     const base = draft ?? initialBookingState();
     const validPackage = (id?: string | null) => (id && productById(id) ? id : '');
@@ -166,11 +193,25 @@ export function useBooking(): UseBooking {
 
   // Persist the draft on every change (the legacy only saved on navigation –
   // documented improvement) and drop it once the booking was submitted.
+  // Also persist cart-relevant fields to localStorage so the header mini-cart
+  // survives page reloads and browser restarts.
   useEffect(() => {
     if (!hydrated) return;
     try {
-      if (success) window.sessionStorage.removeItem(BOOKING_DRAFT_KEY);
-      else window.sessionStorage.setItem(BOOKING_DRAFT_KEY, serializeDraft(state));
+      if (success) {
+        window.sessionStorage.removeItem(BOOKING_DRAFT_KEY);
+        window.localStorage.removeItem(CART_STORAGE_KEY);
+      } else {
+        window.sessionStorage.setItem(BOOKING_DRAFT_KEY, serializeDraft(state));
+        saveCart({
+          packageId: state.packageId,
+          productType: state.productType,
+          quantity: state.quantity,
+          date: state.date,
+          addons: state.addons,
+          extraServices: state.extraServices
+        });
+      }
     } catch {
       /* storage may be unavailable */
     }
@@ -370,6 +411,7 @@ export function useBooking(): UseBooking {
     setDate('');
     try {
       window.sessionStorage.removeItem(BOOKING_DRAFT_KEY);
+      window.localStorage.removeItem(CART_STORAGE_KEY);
     } catch {
       /* ignore */
     }
