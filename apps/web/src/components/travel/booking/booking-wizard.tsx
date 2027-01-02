@@ -17,6 +17,7 @@ import { StepContact } from './step-contact';
 import { StepDetails } from './step-details';
 import { StepPackage } from './step-package';
 import { StepReview } from './step-review';
+import { StepServices } from './step-services';
 import { SuccessPanel } from './success-panel';
 
 const CHANNELS = [
@@ -68,10 +69,10 @@ export function BookingWizard() {
             {t('جاهزون لرحلتكم القادمة؟')}
           </p>
           <h2 className="mb-4 font-display text-3xl font-extrabold text-white md:text-4xl">
-            {t('احجزوا رحلتكم في أربع خطوات')}
+            {t('احجزوا رحلتكم في خمس خطوات')}
           </h2>
           <p className="mx-auto max-w-xl leading-relaxed text-sand-100/70">
-            {t('اختر باقة، حدد التواريخ، واترك بياناتكم — ونتكفل بالباقي معكم خطوة بخطوة.')}
+            {t('اختر باقة، أضف خدمات، حدد التواريخ، واترك بياناتكم — ونتكفل بالباقي معكم خطوة بخطوة.')}
           </p>
         </div>
 
@@ -109,11 +110,12 @@ export function BookingWizard() {
                 }}
               >
                 {state.step === 1 ? <StepPackage booking={booking} /> : null}
-                {state.step === 2 ? <StepDetails booking={booking} /> : null}
-                {state.step === 3 ? <StepContact booking={booking} /> : null}
-                {state.step === 4 ? <StepReview booking={booking} /> : null}
+                {state.step === 2 ? <StepServices booking={booking} /> : null}
+                {state.step === 3 ? <StepDetails booking={booking} /> : null}
+                {state.step === 4 ? <StepContact booking={booking} /> : null}
+                {state.step === 5 ? <StepReview booking={booking} /> : null}
                 {/* Turnstile needed for both fixed Stripe links and dynamic checkout when paying online */}
-                {state.step === 4 && state.payChannel === 'online' && state.payMode !== 'installments' ? (
+                {state.step === 5 && state.payChannel === 'online' && state.payMode !== 'installments' ? (
                   <div className="mt-4 flex justify-center">
                     <TurnstileWidget key={turnstileRound} onToken={setTurnstileToken} />
                   </div>
@@ -138,7 +140,7 @@ export function BookingWizard() {
                   ) : (
                     <span />
                   )}
-                  {state.step < 4 ? (
+                  {state.step < 5 ? (
                     <button
                       type="button"
                       onClick={booking.next}

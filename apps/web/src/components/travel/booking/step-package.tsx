@@ -40,23 +40,11 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
             ))}
           </optgroup>
         ))}
-        <optgroup label={t('خدمات إضافية')}>
-          {BOOKABLE_PRODUCTS.filter((entry) => entry.kind === 'service').map((entry) => {
-            const myr = livePriceFor(livePrices, entry.id, entry.myr);
-            return (
-              <option key={entry.id} value={entry.id}>
-                {t(entry.title)}
-                {myr !== null ? ' – ' + myr + ' ' + t('ر.م') : ''}
-              </option>
-            );
-          })}
-        </optgroup>
       </select>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-2" data-testid="wizard-package-cards">
-        {BOOKABLE_PRODUCTS.map((entry) => {
+        {grouped.flatMap((group) => group.products).map((entry) => {
           const selected = entry.id === state.packageId;
-          const isService = entry.kind === 'service';
           return (
             <button
               key={entry.id}
@@ -67,23 +55,15 @@ export function StepPackage({ booking }: { booking: UseBooking }) {
                 'group rounded-xl border px-4 py-3 text-start text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2',
                 selected
                   ? 'border-emerald-600 bg-emerald-50 shadow-sm ring-1 ring-emerald-500/40'
-                  : 'border-line-soft bg-white hover:-translate-y-0.5 hover:border-emerald-600 hover:bg-emerald-50/70 hover:shadow-md active:translate-y-0',
-                isService && 'bg-gold-50/30'
+                  : 'border-line-soft bg-white hover:-translate-y-0.5 hover:border-emerald-600 hover:bg-emerald-50/70 hover:shadow-md active:translate-y-0'
               ].join(' ')}
             >
-              <div className="flex items-start gap-2">
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${isService ? 'bg-gold-100 text-gold-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                  {isService ? t('خدمة') : t('باقة')}
-                </span>
-                <span className="block font-display font-bold text-ocean-700 transition-colors group-hover:text-ocean-900">
-                  {entry.kind === 'package'
-                    ? t(COUNTRIES.find((c) => c.key === entry.country)?.label ?? '') + ' · '
-                    : ''}
-                  {t(entry.title)}
-                </span>
-              </div>
+              <span className="block font-display font-bold text-ocean-700 transition-colors group-hover:text-ocean-900">
+                {t(COUNTRIES.find((c) => c.key === entry.country)?.label ?? '') + ' · '}
+                {t(entry.title)}
+              </span>
               <span className="mt-1 flex items-center justify-between gap-2 text-xs text-ocean-500">
-                <span>{entry.kind === 'package' ? t(entry.cities) : t(entry.subtitle ?? '')}</span>
+                <span>{t(entry.cities)}</span>
                 <span className="shrink-0 font-bold text-emerald-600 transition-colors group-hover:text-emerald-700">
                   {(() => {
                     const myr = livePriceFor(livePrices, entry.id, entry.myr);

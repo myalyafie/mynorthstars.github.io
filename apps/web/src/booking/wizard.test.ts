@@ -84,34 +84,39 @@ describe('validateStep', () => {
     expect(validateStep(booking({ step: 1 })).ok).toBe(true);
   });
 
-  it('step 2 requires a valid, non-past date', () => {
-    const step2 = (date: string) => validateStep(booking({ step: 2, date }), MIN_DATE);
-    expect(step2('').error).toBe('الرجاء تحديد تاريخ السفر.');
-    expect(step2('not-a-date').error).toBe('الرجاء تحديد تاريخ سفر صحيح.');
-    expect(step2('2027-01-01').error).toBe('لا يمكن اختيار تاريخ في الماضي.');
-    expect(step2(MIN_DATE).ok).toBe(true); // boundary is allowed
-    expect(step2('2027-03-01').ok).toBe(true);
+  it('step 2 (extra services) is always valid', () => {
+    expect(validateStep(booking({ step: 2 })).ok).toBe(true);
+    expect(validateStep(booking({ step: 2, extraServices: { 'services-0': true } })).ok).toBe(true);
   });
 
-  it('step 3 validates name, phone and email', () => {
-    const step3 = (fields: Partial<BookingState>) =>
-      validateStep(booking({ step: 3, ...validContact, ...fields }));
-    expect(step3({ name: 'A' }).field).toBe('name');
-    expect(step3({ phone: 'abc' }).field).toBe('phone');
-    expect(step3({ email: 'nope' }).field).toBe('email');
-    expect(step3({}).ok).toBe(true);
+  it('step 3 requires a valid, non-past date', () => {
+    const step3 = (date: string) => validateStep(booking({ step: 3, date }), MIN_DATE);
+    expect(step3('').error).toBe('الرجاء تحديد تاريخ السفر.');
+    expect(step3('not-a-date').error).toBe('الرجاء تحديد تاريخ سفر صحيح.');
+    expect(step3('2027-01-01').error).toBe('لا يمكن اختيار تاريخ في الماضي.');
+    expect(step3(MIN_DATE).ok).toBe(true); // boundary is allowed
+    expect(step3('2027-03-01').ok).toBe(true);
   });
 
-  it('step 4 requires consent', () => {
-    expect(validateStep(booking({ step: 4 })).field).toBe('consent');
-    expect(validateStep(booking({ step: 4, consent: true })).ok).toBe(true);
+  it('step 4 validates name, phone and email', () => {
+    const step4 = (fields: Partial<BookingState>) =>
+      validateStep(booking({ step: 4, ...validContact, ...fields }));
+    expect(step4({ name: 'A' }).field).toBe('name');
+    expect(step4({ phone: 'abc' }).field).toBe('phone');
+    expect(step4({ email: 'nope' }).field).toBe('email');
+    expect(step4({}).ok).toBe(true);
+  });
+
+  it('step 5 requires consent', () => {
+    expect(validateStep(booking({ step: 5 })).field).toBe('consent');
+    expect(validateStep(booking({ step: 5, consent: true })).ok).toBe(true);
   });
 });
 
 describe('navigation', () => {
-  it('moves between steps within 1–4', () => {
+  it('moves between steps within 1–5', () => {
     expect(goNext(booking({ step: 1 })).step).toBe(2);
-    expect(goNext(booking({ step: 4 })).step).toBe(4);
+    expect(goNext(booking({ step: 5 })).step).toBe(5);
     expect(goBack(booking({ step: 1 })).step).toBe(1);
     expect(goBack(booking({ step: 3 })).step).toBe(2);
   });
@@ -122,6 +127,7 @@ describe('navigation', () => {
     expect(canJumpTo(state, 2)).toBe(true);
     expect(canJumpTo(state, 3)).toBe(false);
     expect(canJumpTo(state, 4)).toBe(false);
+    expect(canJumpTo(state, 5)).toBe(false);
   });
 });
 
@@ -281,7 +287,8 @@ describe('handoff', () => {
       mode: 'deposit',
       ref: 'NS-1',
       email: '',
-      addons: ['insurance']
+      addons: ['insurance'],
+      extraServices: []
     });
   });
 });
@@ -370,7 +377,7 @@ describe('summary rows', () => {
     const rows = summaryRows(state, productById('malaysia-0'));
     expect(rows.find((row) => row.label === 'الموسم')?.suffix).toBe('(+30%)');
     expect(rows.find((row) => row.label === 'ملاحظات')?.value).toBe('note');
-    expect(rows.find((row) => row.label === 'الخدمات الإضافية')?.amount).toBe(120);
+    expect(rows.find((row) => row.label === 'الإضافات')?.amount).toBe(120);
   });
 });
 

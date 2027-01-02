@@ -28,10 +28,12 @@ import {
   paymentContext,
   serializeDraft,
   toggleAddon,
+  toggleExtraService,
+  activeExtraServiceIds,
   validateStep,
   whatsappUrl
 } from './wizard';
-import { initialBookingState, type AddonId, type BookingState, type WizardStep } from './types';
+import { initialBookingState, type AddonId, type BookingState, type ServiceId, type WizardStep } from './types';
 
 export interface BookingSuccess {
   reference: string;
@@ -56,6 +58,7 @@ export interface UseBooking {
   formatMoney: (myr: number) => string;
   set: <K extends keyof BookingState>(key: K, value: BookingState[K]) => void;
   toggleAddonSelection: (id: AddonId) => void;
+  toggleExtraServiceSelection: (id: ServiceId) => void;
   next: () => void;
   back: () => void;
   jumpTo: (step: WizardStep) => void;
@@ -194,6 +197,10 @@ export function useBooking(): UseBooking {
     setState((current) => toggleAddon(current, id));
   }, []);
 
+  const toggleExtraServiceSelection = useCallback((id: ServiceId) => {
+    setState((current) => toggleExtraService(current, id));
+  }, []);
+
   const next = useCallback(() => {
     const validation = validateStep(state, minDate);
     if (!validation.ok) {
@@ -225,7 +232,7 @@ export function useBooking(): UseBooking {
     async (turnstileToken = '') => {
       if (submittingRef.current || success) return; // duplicate-submission guard
       // Re-validate every step – a restored draft can bypass the stepper.
-      for (const step of [1, 2, 3, 4] as WizardStep[]) {
+      for (const step of [1, 2, 3, 4, 5] as WizardStep[]) {
         const validation = validateStep({ ...state, step }, minDate);
         if (!validation.ok) {
           setError(validation.error ?? '');
@@ -374,6 +381,7 @@ export function useBooking(): UseBooking {
     formatMoney,
     set,
     toggleAddonSelection,
+    toggleExtraServiceSelection,
     next,
     back,
     jumpTo,

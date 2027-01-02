@@ -6,9 +6,10 @@ import type { BookingState, WizardStep } from '@/booking/types';
 
 const STEPS = [
   { step: 1 as const, label: 'الباقة' },
-  { step: 2 as const, label: 'التفاصيل' },
-  { step: 3 as const, label: 'بياناتكم' },
-  { step: 4 as const, label: 'المراجعة' }
+  { step: 2 as const, label: 'الخدمات' },
+  { step: 3 as const, label: 'التفاصيل' },
+  { step: 4 as const, label: 'بياناتكم' },
+  { step: 5 as const, label: 'المراجعة' }
 ];
 
 export function BookingStepper({
@@ -23,7 +24,7 @@ export function BookingStepper({
   return (
     <ol
       data-testid="booking-stepper"
-      className="grid grid-cols-4 border-b border-line-soft text-center font-display text-xs font-bold select-none sm:text-sm"
+      className="grid grid-cols-5 border-b border-line-soft text-center font-display text-xs font-bold select-none sm:text-sm"
     >
       {STEPS.map(({ step, label }) => {
         const active = state.step === step;

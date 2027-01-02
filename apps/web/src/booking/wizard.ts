@@ -16,7 +16,7 @@ import {
   type ResolvedScheme
 } from '@northstars/travel-core';
 
-import { COUNTRIES, PAYMENT_LINKS, productById, isDateInSeasonalWindow, type TravelProduct } from '@/catalogue';
+import { BOOKABLE_PRODUCTS, COUNTRIES, PAYMENT_LINKS, productById, isDateInSeasonalWindow, type TravelProduct } from '@/catalogue';
 
 import {
   ADDONS,
@@ -24,9 +24,12 @@ import {
   initialBookingState,
   type AddonId,
   type BookingState,
+  type ExtraServiceDefinition,
+  type ExtraServiceSelection,
   type HandoffPlan,
   type OrderRecord,
   type SummaryRow,
+  type ServiceId,
   type WizardStep
 } from './types';
 
@@ -77,6 +80,9 @@ export function validateStep(state: BookingState, minDate = ''): StepValidation 
         : { ok: false, error: 'الرجاء اختيار الباقة أولًا.', field: 'package' };
     }
     case 2:
+      // Extra services step – always valid (optional selection)
+      return { ok: true };
+    case 3:
       if (!state.date) return { ok: false, error: 'الرجاء تحديد تاريخ السفر.', field: 'date' };
       if (!isIsoDate(state.date))
         return { ok: false, error: 'الرجاء تحديد تاريخ سفر صحيح.', field: 'date' };
@@ -93,7 +99,7 @@ export function validateStep(state: BookingState, minDate = ''): StepValidation 
         };
       }
       return { ok: true };
-    case 3:
+    case 4:
       if (state.name.trim().length < 2)
         return {
           ok: false,
@@ -109,7 +115,7 @@ export function validateStep(state: BookingState, minDate = ''): StepValidation 
       if (!EMAIL_PATTERN.test(state.email.trim()))
         return { ok: false, error: 'الرجاء إدخال بريد إلكتروني صحيح.', field: 'email' };
       return { ok: true };
-    case 4:
+    case 5:
       return state.consent
         ? { ok: true }
         : {
@@ -123,7 +129,7 @@ export function validateStep(state: BookingState, minDate = ''): StepValidation 
 /* ---------- Navigation ---------- */
 
 export function goNext(state: BookingState): BookingState {
-  return { ...state, step: Math.min(4, state.step + 1) as WizardStep };
+  return { ...state, step: Math.min(5, state.step + 1) as WizardStep };
 }
 
 export function goBack(state: BookingState): BookingState {
@@ -149,6 +155,35 @@ export function toggleAddon(state: BookingState, id: AddonId): BookingState {
   return { ...state, addons: { ...state.addons, [id]: !state.addons[id] } };
 }
 
+/* ---------- Extra Services ---------- */
+
+/** Get all bookable extra services from the catalogue. */
+export function getBookableExtraServices(): readonly ExtraServiceDefinition[] {
+  return BOOKABLE_PRODUCTS.filter((p) => p.kind === 'service' && p.category === 'bookable')
+    .map((p) => ({
+      id: p.id,
+      label: p.title,
+      subtitle: p.subtitle,
+      price: p.myr ?? 0,
+      priceUnit: p.priceUnit,
+      icon: p.icon
+    }));
+}
+
+export function extraServiceTotal(state: BookingState): number {
+  const services = getBookableExtraServices();
+  return services.reduce((sum, svc) => (state.extraServices[svc.id] ? sum + svc.price : sum), 0);
+}
+
+export function activeExtraServiceIds(state: BookingState): ServiceId[] {
+  const services = getBookableExtraServices();
+  return services.filter((svc) => state.extraServices[svc.id]).map((svc) => svc.id);
+}
+
+export function toggleExtraService(state: BookingState, id: ServiceId): BookingState {
+  return { ...state, extraServices: { ...state.extraServices, [id]: !state.extraServices[id] } };
+}
+
 /**
  * Keep the payment plan valid for the current selection: switching to a
  * cheaper package can remove the deposit/installment options.
@@ -171,12 +206,12 @@ export function quoteFor(
   product: TravelProduct | undefined = productById(state.packageId)
 ): Quote {
   if (!product || product.myr === null) {
-    return { total: 0, base: 0, season: null, addonTotal: addonTotal(state) };
+    return { total: 0, base: 0, season: null, addonTotal: addonTotal(state) + extraServiceTotal(state) };
   }
   return quote({
     base: product.myr,
     date: state.date,
-    addonTotal: addonTotal(state),
+    addonTotal: addonTotal(state) + extraServiceTotal(state),
     isService: product.kind === 'service'
   });
 }
@@ -376,6 +411,7 @@ export function summaryRows(
   const t = deps.t ?? identity;
   const quoted = quoteFor(state, product);
   const payment = paymentContext(state, product);
+  const extraTotal = extraServiceTotal(state);
 
   const rows: SummaryRow[] = [
     { label: 'الباقة', value: productLabel(product, t) },
@@ -399,7 +435,8 @@ export function summaryRows(
   if (state.notes) rows.push({ label: 'ملاحظات', value: state.notes });
   rows.push({ label: 'السعر التقديري', amount: quoted.total, emphasis: 'strong' });
   rows.push({ label: 'دفعة اليوم', amount: payment.amountDue });
-  if (quoted.addonTotal > 0) rows.push({ label: 'الخدمات الإضافية', amount: quoted.addonTotal });
+  if (quoted.addonTotal > 0) rows.push({ label: 'الإضافات', amount: quoted.addonTotal - extraTotal });
+  if (extraTotal > 0) rows.push({ label: 'الخدمات الإضافية', amount: extraTotal });
   return rows;
 }
 
@@ -456,6 +493,7 @@ export function checkoutRequestBody(state: BookingState, reference: string, turn
     ref: reference,
     email: state.email,
     addons: activeAddonIds(state),
+    extraServices: activeExtraServiceIds(state),
     // The Worker requires Turnstile whenever a secret is configured.
     ...(turnstileToken ? { turnstile_token: turnstileToken } : {})
   };
@@ -478,7 +516,8 @@ export function orderRecord(
     name: state.name,
     amount: amountDue,
     total,
-    addons: state.addons
+    addons: state.addons,
+    extraServices: state.extraServices
   };
 }
 
@@ -511,11 +550,12 @@ export function parseDraft(
   const step = Number(data.step);
   const guestsIndex = Number(data.guestsIndex);
   const addons = (data.addons ?? {}) as Partial<Record<AddonId, boolean>>;
+  const extraServices = (data.extraServices ?? {}) as Partial<Record<ServiceId, boolean>>;
   const date = typeof data.date === 'string' && isIsoDate(data.date) ? data.date : '';
   // A draft without a valid date cannot be on a later step: a foreign/stale
-  // draft (the key is shared with the legacy site) must not open step 3/4 with
+  // draft (the key is shared with the legacy site) must not open step 3/4/5 with
   // an impossible date and a price computed from it.
-  const restoredStep = ([1, 2, 3, 4] as const).includes(step as WizardStep)
+  const restoredStep = ([1, 2, 3, 4, 5] as const).includes(step as WizardStep)
     ? (step as WizardStep)
     : 1;
 
@@ -535,6 +575,10 @@ export function parseDraft(
     addons: ADDONS.reduce(
       (selection, addon) => ({ ...selection, [addon.id]: addons[addon.id] === true }),
       base.addons
+    ),
+    extraServices: Object.keys(extraServices).reduce(
+      (selection, id) => ({ ...selection, [id]: extraServices[id] === true }),
+      base.extraServices
     ),
     marketing: data.marketing === true,
     consent: data.consent === true,
