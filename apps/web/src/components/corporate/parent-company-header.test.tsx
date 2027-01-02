@@ -37,8 +37,8 @@ describe('ParentCompanyHeader', () => {
 
     expect(screen.getByText('Alyafie Group')).toBeInTheDocument();
     expect(screen.getByText('TRAVEL · MEDICAL · ECOMMERCE · VENTURES')).toBeInTheDocument();
-    // the group logo + name link back to the home page
-    expect(screen.getByText('Alyafie Group').closest('a')).toHaveAttribute('href', '/');
+    // the group logo + name link to the group page
+    expect(screen.getByText('Alyafie Group').closest('a')).toHaveAttribute('href', '/group/');
     // no booking/shop CTA at the parent level
     expect(screen.queryByText(/احجز|تسوّق|ابدأ شراكتك/)).toBeNull();
   });
