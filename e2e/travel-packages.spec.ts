@@ -37,8 +37,13 @@ test('hero and package cards lead with a Malaysia-only WhatsApp concierge', asyn
   await expect(familyGuide).toContainText('MPV');
   await expect(familyGuide).toContainText('Staria');
   const coreStarter = page.locator('[data-product-id="malaysia-9"]');
-  await expect(coreStarter).toContainText('3,990');
-  await expect(coreStarter).toContainText('5,490 MYR');
+  await expect(coreStarter).toContainText('4,690');
+  await expect(coreStarter).toContainText('6,290 MYR');
+  await expect(page.getByTestId('package-contract')).toHaveCount(12);
+  const firstContract = page.getByTestId('package-contract').first();
+  await firstContract.locator('summary').click();
+  await expect(firstContract).toContainText('8–10');
+  await expect(firstContract).toContainText('70–100');
 
   // Pricing basis, pacing warning and seasonal island warning are visible.
   const islands = page.locator('[data-product-id="malaysia-11"]');

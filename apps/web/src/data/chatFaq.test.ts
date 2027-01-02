@@ -61,7 +61,7 @@ describe('matchFaq', () => {
     const malaysia = matchFaq('how much for a malaysia package');
     expect(malaysia?.id).toBe('packages-malaysia');
     expect(malaysia?.answer.en).toContain('Malaysia family heart – 5 days / 4 nights');
-    expect(malaysia?.answer.en).toContain('3990 RM');
+    expect(malaysia?.answer.en).toContain('4690 RM');
     // medical keeps priority over destination lookup
     expect(matchFaq('medical trip to malaysia')?.id).toBe('medical');
     // out-of-scope destinations are no longer answered as package routes

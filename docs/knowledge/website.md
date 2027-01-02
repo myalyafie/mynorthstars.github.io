@@ -381,11 +381,11 @@ Malaysia Masjid & Islamic Life Experience – 7 Days / 6 Nights | Malaysia | 220
 
 **AR**
 
-ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (Malaysia family heart – 5 days / 4 nights) | ماليزيا | 3990 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-9 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · قلب ماليزيا العائلي – 5 أيام / 4 ليالٍ (Malaysia family heart – 5 days / 4 nights) | ماليزيا | 4690 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | كوالالمبور · بوتراجايا · جنتنغ هايلاندز · صنواي لاجون. الحجز والدفع: /?tab=malaysia#pkg-malaysia-9 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia family heart – 5 days / 4 nights | Malaysia | 3990 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-9 or WhatsApp +60 11-5782 9925.
+Malaysia family heart – 5 days / 4 nights | Malaysia | 4690 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-9 or WhatsApp +60 11-5782 9925.
 
 ## Malaysia highlands and west coast – 6 days / 5 nights
 
@@ -394,11 +394,11 @@ Malaysia family heart – 5 days / 4 nights | Malaysia | 3990 RM | Pay in full o
 
 **AR**
 
-ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ (Malaysia highlands and west coast – 6 days / 5 nights) | ماليزيا | 4890 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | إيبوه · كاميرون هايلاندز · بانكور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-10 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · المرتفعات والجانب الغربي – 6 أيام / 5 ليالٍ (Malaysia highlands and west coast – 6 days / 5 nights) | ماليزيا | 5690 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | إيبوه · كاميرون هايلاندز · بانكور. الحجز والدفع: /?tab=malaysia#pkg-malaysia-10 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia highlands and west coast – 6 days / 5 nights | Malaysia | 4890 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-10 or WhatsApp +60 11-5782 9925.
+Malaysia highlands and west coast – 6 days / 5 nights | Malaysia | 5690 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-10 or WhatsApp +60 11-5782 9925.
 
 ## Malaysia north and islands – 9 days / 8 nights
 
@@ -407,11 +407,11 @@ Malaysia highlands and west coast – 6 days / 5 nights | Malaysia | 4890 RM | P
 
 **AR**
 
-ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ (Malaysia north and islands – 9 days / 8 nights) | ماليزيا | 6990 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويمكن ترتيبه عند الطلب ويُسعّر منفصلًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-11 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · الشمال والجزر – 9 أيام / 8 ليالٍ (Malaysia north and islands – 9 days / 8 nights) | ماليزيا | 7990 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | بينانغ · لنكاوي · ريدانغ — وتيرة سريعة: 3 جزر وتنقلات داخلية؛ الطيران الداخلي غير مشمول ويمكن ترتيبه عند الطلب ويُسعّر منفصلًا. الحجز والدفع: /?tab=malaysia#pkg-malaysia-11 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia north and islands – 9 days / 8 nights | Malaysia | 6990 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-11 or WhatsApp +60 11-5782 9925.
+Malaysia north and islands – 9 days / 8 nights | Malaysia | 7990 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-11 or WhatsApp +60 11-5782 9925.
 
 ## Malaysia Melaka and Desaru Coast – 5 days / 4 nights
 
@@ -446,11 +446,11 @@ Malaysia Kota Kinabalu and Kundasang – 5 days / 4 nights | Malaysia | 4800 RM 
 
 **AR**
 
-ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي) (Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)) | ماليزيا | 4390 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR. الحجز والدفع: /?tab=malaysia#pkg-malaysia-14 أو عبر واتساب +60 11-5782 9925.
+ماليزيا · بيرهنتيان – 5 أيام / 4 ليالٍ (موسمي) (Malaysia Perhentian Islands – 5 days / 4 nights (seasonal)) | ماليزيا | 4990 RM إجمالي لشخصين (فندق 3–4 نجوم + سيارة خاصة مع سائق + جولات + استقبال مطار + شريحة إنترنت) — الطيران الدولي غير مشمول في سعر الباقة ويمكن ترتيبه عند الطلب بشكل منفصل؛ الدفع بالرينغت الماليزي وما يعرضه محوّل العملة تقديري | ميناء كوالا بيسوت · جزر بيرهنتيان — موسمي (منتصف أكتوبر–مارس)؛ البديل خارج الموسم: لنكاوي أو بينانغ؛ اصطحبوا نقدًا MYR. الحجز والدفع: /?tab=malaysia#pkg-malaysia-14 أو عبر واتساب +60 11-5782 9925.
 
 **EN**
 
-Malaysia Perhentian Islands – 5 days / 4 nights (seasonal) | Malaysia | 4390 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-14 or WhatsApp +60 11-5782 9925.
+Malaysia Perhentian Islands – 5 days / 4 nights (seasonal) | Malaysia | 4990 RM | Pay in full or 20% deposit. Book: /?tab=malaysia#pkg-malaysia-14 or WhatsApp +60 11-5782 9925.
 
 ## Arab restaurant tour
 

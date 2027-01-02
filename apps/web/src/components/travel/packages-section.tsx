@@ -94,6 +94,22 @@ const FAMILY_GUIDE = [
 const FAMILY_QUOTE_MESSAGE =
   'السلام عليكم، أرغب بعرض سعر لرحلة عائلية داخل ماليزيا. عدد الأفراد: … · أعمار الأطفال: … · تاريخ السفر التقريبي: … · الوجهات المقترحة: …';
 
+const CONTRACT_INCLUDED = [
+  'استقبال وتوديع خاصان من المطار إلى المطار (Meet & Greet)',
+  'سيارة خاصة مكيفة مع سائق (الوقود والرسوم والمواقف مشمولة)',
+  '8–10 ساعات يوميًا للجولات، بوتيرة تراعي أوقات الصلاة وراحة العائلة',
+  'فندق 3–4 نجوم (ستاندرد) أو 4–5 نجوم (راحة) مع إفطار يومي',
+  'منسّق عربي مخصص عبر واتساب طوال الرحلة'
+] as const;
+
+const CONTRACT_EXCLUDED = [
+  'الطيران الدولي والداخلي',
+  'الغداء والعشاء والمصاريف الشخصية',
+  'تذاكر دخول المعالم والملاهي والتلفريك',
+  'ساعات إضافية للسائق فوق 10 ساعات/اليوم (70–100 ر.م/ساعة، تُتفق عبر واتساب)',
+  'ضريبة السياحة الماليزية (10 ر.م/غرفة/ليلة للضيوف غير الماليزيين، تُدفع في الفندق)'
+] as const;
+
 export function PackagesSection({ locale }: { locale: Locale }) {
   const t = (source: string) => translate(source, locale);
   const { query, date, selectedPackageId, selectPackage, clearQuery } = useTravelSearch();
@@ -557,6 +573,37 @@ export function PackagesSection({ locale }: { locale: Locale }) {
                       );
                     })}
                   </ul>
+                  <details
+                    data-testid="package-contract"
+                    className={
+                      'mb-5 rounded-xl border p-3 text-xs ' +
+                      (featured
+                        ? 'border-white/15 bg-white/5 text-sand-100/90'
+                        : 'border-line-soft bg-sand-50 text-ocean-600')
+                    }
+                  >
+                    <summary className="cursor-pointer font-display font-bold">
+                      {t('ماذا يشمل وماذا لا يشمل؟')}
+                    </summary>
+                    <div className="mt-3 grid gap-3 text-start">
+                      <div>
+                        <p className="font-bold text-emerald-500">{t('المشمول في الخدمة')}</p>
+                        <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
+                          {CONTRACT_INCLUDED.map((item) => (
+                            <li key={item}>{t(item)}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-bold text-gold-600">{t('غير المشمول')}</p>
+                        <ul className="mt-1 list-disc space-y-1 ps-4 leading-relaxed">
+                          {CONTRACT_EXCLUDED.map((item) => (
+                            <li key={item}>{t(item)}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </details>
                   <div className="mt-auto flex flex-col gap-2">
                     <a
                       href={whatsappInquiry(product)}

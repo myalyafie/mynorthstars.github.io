@@ -122,6 +122,33 @@ zero-stress, airport-to-airport Arabic-hosted trip.
 - **Synced data:** `packages.ts`, chatbot fallback, knowledge snapshot and
   EN/MS dictionaries updated.
 
+## Round 5 margin protection & service contract
+
+Quality-first pricing protects driver hours, hotel quality and coordinator time:
+
+| Package | Standard (total for 2) | Comfort 4–5★ from |
+|---|---|---|
+| `malaysia-9` | MYR 4,690 | MYR 6,290 |
+| `malaysia-10` | MYR 5,690 | MYR 7,490 |
+| `malaysia-11` | MYR 7,990 | MYR 10,690 |
+| `malaysia-14` | MYR 4,990 | MYR 6,490 |
+
+Every Malaysia package card now has an expandable **"ماذا يشمل وماذا لا يشمل؟"**
+service contract:
+
+- **Included:** private airport-to-airport meet & greet transfers; private
+  air-conditioned vehicle with driver (fuel, tolls, parking); 8–10 tour hours
+  per day paced around prayer times and family breaks; 3–4★ Standard or 4–5★
+  Comfort hotel with daily breakfast; dedicated Arabic-speaking WhatsApp
+  coordinator throughout the trip.
+- **Not included:** international & domestic flights; lunches, dinners and
+  personal expenses; attraction/theme-park and cable-car tickets; driver
+  overtime beyond 10 hrs/day (MYR 70–100/hr, agreed on WhatsApp); Malaysia
+  Tourism Tax (MYR 10/room/night for non-Malaysian guests, paid at the hotel).
+
+Prices, fallback prompt, EN/MS translations and knowledge snapshot are synced
+to the Round 5 ladder.
+
 ## Verification
 
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check` — pass.
