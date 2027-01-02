@@ -35,7 +35,7 @@ Alyafie_Web_App/
 │   └── web/                 # Next.js site (public pages + /admin)
 │       └── src/
 │           ├── app/         # App Router routes
-│           ├── booking/     # Booking wizard state
+│           ├── booking/     # Booking wizard state + cart persistence (localStorage)
 │           ├── catalogue/   # Travel catalogue (single source of truth)
 │           ├── components/  # Reusable React components
 │           ├── experiences/ # Page experiences (travel, ecommerce, ventures…)

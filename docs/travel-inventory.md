@@ -72,14 +72,18 @@ Prices are MYR per the card `data-myr` (per two travellers unless stated).
 - **Reference**: `NS-YYMMDD-XXX` (YY MM DD + 3 base-36 chars), attached to Stripe as `client_reference_id`.
 - The Worker repeats the seasonal logic for dynamic checkout (`inDateRange`) – the two implementations must stay in sync (differential tests in `@northstars/travel-core`).
 
-## 4. Booking wizard (4 steps)
+## 4. Booking wizard (5 steps, 2027-01)
 
-1. **Package** – 26 options + visual package cards, preselected first package.
-2. **Details** – travel date (required, minimum today), guests select, notes.
-3. **Your details** – name, phone, email (all required, native validation), marketing opt-in.
-4. **Review** – summary rows, payment plan radio (full / deposit / installments), payment channel (online / transfer / call), add-ons checkboxes, bank details when transferring, consent checkbox, submit.
+1. **Package** – 12 travel packages (visual cards, add-to-cart auto-advance), preselected first package.
+2. **Extra services** – 6 bookable services, optional (skipped automatically for standalone services).
+3. **Details** – travel date (required for packages; optional for services; seasonal availability validated), guests select, notes.
+4. **Your details** – name, phone, email (all required, native validation), marketing opt-in.
+5. **Review** – summary rows, payment plan radio (full / deposit / installments), payment channel (online / transfer / call), add-ons checkboxes, bank details when transferring, consent checkbox, submit.
 
-Behaviour: draft persisted in `sessionStorage`, completed steps clickable, validation errors in `#wizError`, success screen with reference, WhatsApp confirmation link and optional Stripe pay button. Orders also appended to `localStorage['northstar-orders']`.
+Behaviour: a persistent **CartSidebar** (desktop) and mobile sticky bar show live cart items, quantity +/- , remove (X) buttons, price breakdown (package/services/add-ons/season), and deposit/installment preview. A header **mini-cart** (`CartSummary`) reads `localStorage['alyafie-cart']`. Draft persisted in `sessionStorage['alyafie-booking-draft']`, completed steps clickable, validation errors shown inline, success screen with reference, WhatsApp confirmation link and optional Stripe pay button. Orders appended to `localStorage['alyafie-orders']`.
+- Services use a shorter 3-step flow (item → contact → review).
+- `productType` (`package` | `service`) and `quantity` are tracked in the booking state, order record and `/api/checkout` body.
+- CTA label follows the handoff: `ادفع الآن` (fixed Stripe link), `متابعة للدفع` (dynamic checkout), `تأكيد الطلب` (WhatsApp/transfer/installments).
 
 ## 5. Payment handoff
 

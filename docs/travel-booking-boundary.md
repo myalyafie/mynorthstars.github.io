@@ -49,9 +49,9 @@ Currency comes from `CurrencyProvider` and never changes the MYR commercial pric
 5. **WhatsApp message** – the legacy field list (greeting, reference, package,
    cities, date, guests, name, phone, email, notes, season, add-ons, totals,
    plan, channel, marketing opt-in).
-6. **Persistence** – draft in `sessionStorage['northstar-booking-draft']`,
-   submitted orders in `localStorage['northstar-orders']` (same keys as the
-   legacy), reference kept in the URL.
+6. **Persistence** – draft in `sessionStorage['alyafie-booking-draft']`,
+   submitted orders in `localStorage['alyafie-orders']`, cart in
+   `localStorage['alyafie-cart']`, reference kept in the URL.
 7. **Success screen** – reference, WhatsApp follow-up link, optional Stripe pay
    button (same behaviour as `renderSuccess()` in the legacy module).
 

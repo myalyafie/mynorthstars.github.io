@@ -1,14 +1,15 @@
 # Alyafie Group – Company Structure (as stated by the owner)
 
-Recorded: 2026-12-21 · Source: the owner's instructions in this project chat.
+Recorded: 2026-12-21 · Updated: 2027-01-02 · Source: the owner's instructions in this project chat.
 This is the authoritative description of the group hierarchy.
 
 ## Apex
 
 **Alyafie Group** is the mother company and sits at the top (apex).
-- **Owner & Managing Director: Yusof Nasir Al-Gharamah, BBA** – Founder and Managing Director (MD).
-- There is no ambiguity about who is in charge: Yusof is the boss of the group.
+- **Founder & Chief Executive Officer (CEO): Maryam Alyafie** – BHS (Hons), IIUM, with diverse multinational experience.
+- There is no ambiguity about who is in charge: Maryam Alyafie is the Founder & CEO of the group.
 - The group has no "Book now" button – that is a Travel property, not a group property.
+- The public `/group/` page includes an "About Alyafie Group" section with the group logo, the four current businesses (travel & tourism, medical tourism, ecommerce, ventures), a statement that the group is continuously expanding, and a Founder & CEO profile + message.
 
 ## Four sub-groups (threads)
 

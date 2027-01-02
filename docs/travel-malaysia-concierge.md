@@ -170,6 +170,25 @@ to the Round 5 ladder.
   WhatsApp and Email sit in a compact secondary two-column row (email opens a
   pre-filled `sales@alyafie.my` inquiry).
 
+## Round 7 — Hero pitch + booking UX & cart
+
+- **Hero pitch:** "Discover Malaysia with Alyafie: Arabian hospitality — Your trip,
+  fully handled" (replaces the old "Airport to airport" line); supporting copy reads
+  "Your trip, fully handled — an Arabic-speaking driver and coordinator…".
+- **Booking wizard (5 steps):** Package → Extra Services → Details → Contact → Review.
+  Standalone services skip extra services and the date step (3-step flow).
+- **Cart sidebar (Amazon/McDonald's pattern):** desktop fixed sidebar with quantity
+  +/- controls, remove (X) buttons, price breakdown (package/services/add-ons/season),
+  deposit/installment preview; mobile sticky bar with count + total.
+- **Header mini-cart:** `CartSummary` reads `localStorage['alyafie-cart']` on every page.
+- **Package cards:** add-to-cart with auto-advance; urgency badge (`stock <= 5`);
+  price comparison (`comfortFrom` strikethrough); Stripe trust badge.
+- **Storage keys:** `alyafie-cart`, `alyafie-booking-draft`, `alyafie-orders`
+  (formerly `northstar-*`).
+- **Bug fixes:** CTA label matches handoff; seasonal date validation
+  (`seasonalAvailability` – Perhentian 04-01 → 10-15); no double-charging of the
+  selected service as an extra; Turnstile on all online payments.
+
 ## Verification
 
 - `pnpm typecheck`, `pnpm lint`, `pnpm format:check` — pass.

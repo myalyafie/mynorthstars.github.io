@@ -2,7 +2,28 @@
 
 Status: migration record · The implementation described here has been ported to React; the static site it came from has been retired. This document records its behaviour for reference.
 
-## 1. Steps and stepper
+## Current React implementation (2027-01)
+
+The booking flow is now a **5-step, cart-style wizard** (McDonald's/Amazon pattern):
+
+| Step | Title | Panel |
+| --- | --- | --- |
+| 1 | الباقة | 12 travel packages (visual cards, "أضف للسلة" / add-to-cart) |
+| 2 | الخدمات | Extra services grid (6 bookable services, optional) |
+| 3 | التفاصيل | travel date, guests, notes (seasonal date validation) |
+| 4 | بياناتكم | name, phone, email |
+| 5 | المراجعة | summary, payment plan, channel, add-ons, consent, marketing |
+
+- Standalone **services** (`services-*`) skip step 2 and step 3 date is optional → 3-step flow (item → contact → review).
+- A persistent **CartSidebar** (desktop, fixed right) shows live items, quantity +/- controls, remove (X) buttons, price breakdown (package/services/add-ons/season), and deposit/installments preview. A mobile sticky bar shows item count + total.
+- A header **mini-cart** (`CartSummary`) reads the persisted cart (`localStorage['alyafie-cart']`) on every page.
+- Package cards show an "add to cart" button with auto-advance, urgency badge when `stock <= 5`, strikethrough price comparison (`comfortFrom`), and a Stripe trust badge.
+- Storage keys: `alyafie-booking-draft` (sessionStorage), `alyafie-orders` (localStorage), `alyafie-cart` (localStorage).
+- `canPayOnlineNow()`/`hasFixedStripeLink()` gate the CTA label: `ادفع الآن` (fixed link), `متابعة للدفع` (dynamic checkout), `تأكيد الطلب` (WhatsApp/transfer/installments).
+- Seasonal availability: `PackageProduct.seasonalAvailability` (e.g. Perhentian 04-01 → 10-15) validated in step 3.
+- Product type (`package` vs `service`) and `quantity` are tracked in `BookingState`, `OrderRecord`, and the `/api/checkout` request body.
+
+## 1. Steps and stepper (legacy baseline)
 
 | Step | Title | Panel |
 | --- | --- | --- |
@@ -80,13 +101,13 @@ On submit (step 4, consent checked):
    - fixed link (`<pkg>:<mode>` → `<pkg>` → generic `full/deposit`) only when no season and (deposit rate = 20% or full) → open with `client_reference_id` + `prefilled_email`;
    - else `POST /api/checkout` (Worker) → open the returned URL, else WhatsApp.
 4. Other cases → WhatsApp with the message.
-5. Order appended to `localStorage['northstar-orders']`; draft cleared; success panel shown with the ref, the WhatsApp follow-up and the pay button when a link exists.
+5. Order appended to `localStorage['alyafie-orders']`; draft cleared; success panel shown with the ref, the WhatsApp follow-up and the pay button when a link exists.
 
 **Confirmation states:** the success panel means *request received / payment pending*. A paid state is only shown by `booking-confirmed.html`, which verifies `?session_id=` against `GET /api/order/session/:id` (authoritative Worker/KV). The wizard never claims a payment succeeded.
 
 ## 8. Draft persistence
 
-`sessionStorage['northstar-booking-draft']` stores the whole state object on every change (`syncState`), restored on load (package, date, guests, notes, name, phone, email, plan, channel, add-ons, marketing). Orders go to `localStorage['northstar-orders']` (ref, date, package, name, amount, add-ons).
+`sessionStorage['alyafie-booking-draft']` stores the whole state object on every change (`syncState`), restored on load (package, date, guests, notes, name, phone, email, plan, channel, add-ons, marketing). Orders go to `localStorage['alyafie-orders']` (ref, date, package, name, amount, add-ons). The React implementation also persists the cart in `localStorage['alyafie-cart']`.
 
 ## 9. Language and currency
 
